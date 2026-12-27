@@ -1,4 +1,4 @@
-"""Extra devices (stage 13.5): rules "on start / end / pause / error -> action".
+"""Extra devices: rules "on start / end / pause / error -> action".
 
 Action kinds: gcode (sent to the controller, e.g. M8 for the fan), macro (a macro of
 the Macros panel by name), url (an address in the home network, e.g. a Home Assistant

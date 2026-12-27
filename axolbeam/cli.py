@@ -1,8 +1,8 @@
 """Command line for trying the driver.
 
-  python -m laserwerk sim-server [--port 2323] [--log verkehr.log] [--hz-bug] [--schnell 10]
-  python -m laserwerk konsole  --an sim|tcp://127.0.0.1:2323|COM7
-  python -m laserwerk senden   --an ... datei.gcode [--homing]
+  python -m axolbeam sim-server [--port 2323] [--log traffic.log] [--hz-bug] [--speed 10]
+  python -m axolbeam console  --target sim|tcp://127.0.0.1:2323|COM7
+  python -m axolbeam send     --target sim sample.gcode [--homing]
 """
 from __future__ import annotations
 
@@ -31,7 +31,7 @@ def _print_response(r) -> None:
 
 def cmd_sim_server(a) -> None:
     sim = GrblSim(time_scale=a.schnell, hz_bug=a.hz_bug)
-    print(f"GRBL-Simulator (TS2) auf tcp://127.0.0.1:{a.port}  Protokoll: {a.log or '-'}  Strg+C beendet")
+    print(f"GRBL simulator (TS2) at tcp://127.0.0.1:{a.port}  Log: {a.log or '-'}  Ctrl+C to stop")
     stop = threading.Event()
     try:
         serve_tcp(sim, port=a.port, log_path=a.log, stop=stop)
@@ -43,14 +43,14 @@ def _connect(spec: str, schnell: float) -> GrblDriver:
     sim = GrblSim(time_scale=schnell) if spec == "sim" else None
     drv = GrblDriver(open_transport(spec, sim=sim))
     drv.on(_print_response)
-    print(f"Verbinde mit {spec} ...")
+    print(f"Connecting to {spec} ...")
     drv.connect()
     return drv
 
 
 def cmd_konsole(a) -> None:
     drv = _connect(a.an, a.schnell)
-    print("Befehle eingeben. Sonderbefehle: ?=Status  !=Pause  ~=Weiter  reset  ende")
+    print("Enter a command. Shortcuts: ? status, ! pause, ~ resume, reset, exit")
     try:
         while True:
             try:
@@ -92,17 +92,17 @@ def cmd_senden(a) -> None:
             now = time.monotonic()
             if now - last[0] > 0.5 or job.finished:
                 last[0] = now
-                print(f"\r  {job.lines_acked}/{job.lines_total} Zeilen  {drv.status.state:6}", end="", flush=True)
+                print(f"\r  {job.lines_acked}/{job.lines_total} lines  {drv.status.state:6}", end="", flush=True)
 
         job = drv.start_job(lines, on_progress=progress)
         drv.wait_job()
         print()
         if job.finished:
-            print(f"Fertig: {job.lines_total} Zeilen in {job.seconds:.1f} s")
+            print(f"Done: {job.lines_total} lines in {job.seconds:.1f} s")
         else:
-            print(f"Nicht fertig. Fehler: {job.errors[:3]}  Alarm: {job.alarm}  Abgebrochen: {job.aborted}")
+            print(f"Incomplete. Errors: {job.errors[:3]}  Alarm: {job.alarm}  Aborted: {job.aborted}")
     except KeyboardInterrupt:
-        print("\nAbbruch ...")
+        print("\nAborting ...")
         drv.abort()
     finally:
         drv.disconnect()
@@ -111,19 +111,19 @@ def cmd_senden(a) -> None:
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(prog="axolbeam")
     sub = p.add_subparsers(dest="cmd", required=True)
-    s = sub.add_parser("sim-server", help="GRBL-Simulator über TCP bereitstellen")
+    s = sub.add_parser("sim-server", help="Serve the GRBL simulator over TCP")
     s.add_argument("--port", type=int, default=2323)
     s.add_argument("--log")
-    s.add_argument("--hz-bug", action="store_true", help="TS2-Firmwarefehler bei $HX/$HY/$HZ nachbilden")
-    s.add_argument("--schnell", type=float, default=1.0, help="Zeitraffer-Faktor")
+    s.add_argument("--hz-bug", action="store_true", help="Simulate the TS2 firmware issue with $HX/$HY/$HZ")
+    s.add_argument("--speed", "--schnell", dest="schnell", metavar="FACTOR", type=float, default=1.0, help="Simulation speed multiplier")
     s.set_defaults(fn=cmd_sim_server)
     for name, fn in (("konsole", cmd_konsole), ("senden", cmd_senden)):
-        c = sub.add_parser(name)
-        c.add_argument("--an", default="sim", help="sim, tcp://host:port oder COMx")
-        c.add_argument("--schnell", type=float, default=1.0, help="Zeitraffer nur für --an sim")
+        c = sub.add_parser("console" if name == "konsole" else "send", aliases=[name])
+        c.add_argument("--target", "--an", dest="an", metavar="PORT", default="sim", help="sim, tcp://host:port or COMx")
+        c.add_argument("--speed", "--schnell", dest="schnell", metavar="FACTOR", type=float, default=1.0, help="Speed multiplier for --target sim")
         c.set_defaults(fn=fn)
         if name == "senden":
-            c.add_argument("datei")
+            c.add_argument("datei", metavar="FILE")
             c.add_argument("--homing", action="store_true")
     a = p.parse_args(argv)
     a.fn(a)

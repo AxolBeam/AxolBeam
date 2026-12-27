@@ -1,5 +1,5 @@
-"""Pairing data of the PC (plan 2.4): <config>/pi.json with host, port, certificate fingerprint,
-client id and token per Laserwerk-Pi. <config> is LASERWERK_CONFIG or ~/.laserwerk.
+"""Pairing data of the PC: <config>/pi.json with host, port, certificate fingerprint,
+client id and token per AxolBeam-Pi. <config> is AXOLBEAM_CONFIG or ~/.axolbeam.
 Discovery: UDP "LWPI?" to port 7421, the Pi answers with name, port and fingerprint."""
 from __future__ import annotations
 
@@ -14,7 +14,8 @@ DISCOVERY_PORT = 7421
 
 
 def config_dir() -> str:
-    return os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    return profile_dir()
 
 
 def pi_file() -> str:
@@ -81,7 +82,7 @@ def get_by_fingerprint(fp: str) -> dict | None:
 
 
 def get(host: str, port: int) -> dict | None:
-    """The pairing for host:port. The same Pi may be reached by name (laserwerk-pi.local) or by its address
+    """The pairing for host:port. The same Pi may be reached by name (axolbeam-pi.local) or by its address
     (as returned by discovery): then the entry of the same port whose name resolves to the same
     address counts too."""
     d = load_all()
@@ -152,7 +153,7 @@ def display_name(name: str) -> str:
 
 
 def discover(timeout: float = 1.0, targets: list[tuple[str, int]] | None = None) -> list[dict]:
-    """Ask for Laserwerk-Pis. Default: broadcast in the home network; tests give 127.0.0.1."""
+    """Ask for AxolBeam-Pis. Default: broadcast in the home network; tests give 127.0.0.1."""
     targets = targets or [("255.255.255.255", DISCOVERY_PORT), ("axolbeam-pi.local", DISCOVERY_PORT),
                           ("laserwerk-pi.local", DISCOVERY_PORT)]
     found: dict[str, dict] = {}
@@ -176,7 +177,7 @@ def discover(timeout: float = 1.0, targets: list[tuple[str, int]] | None = None)
                 info = json.loads(data.decode())
             except ValueError:
                 continue
-            if info.get("service") != "laserwerk-pi":
+            if info.get("service") not in ("axolbeam-pi", "laserwerk-pi"):
                 continue
             info["host"] = addr[0]
             found[f"{addr[0]}:{info.get('port')}"] = info

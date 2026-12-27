@@ -1,6 +1,6 @@
-"""Test mode (LASERWERK_SIM_VIA_PI=1): 'Simulator' connects through a Laserwerk-Pi service that
+"""Test mode (AXOLBEAM_SIM_VIA_PI=1): 'Simulator' connects through a AxolBeam-Pi service that
 runs in this process on 127.0.0.1 with the same simulator. So the window's tests run a second time
-over the network path (plan R2.3) without a Pi."""
+over the network path without a Pi."""
 from __future__ import annotations
 
 import os
@@ -22,7 +22,7 @@ def _cert():
 
 
 def wanted() -> bool:
-    return bool(os.environ.get("LASERWERK_SIM_VIA_PI"))
+    return bool(os.environ.get("AXOLBEAM_SIM_VIA_PI"))
 
 
 def start_local_pi(sim, name: str = "AxolBeam-Test") -> RemoteDriver:
@@ -42,7 +42,7 @@ def start_local_pi(sim, name: str = "AxolBeam-Test") -> RemoteDriver:
     pairing.save_entry("127.0.0.1", port, cred, name="Test-Pi")
     drv = RemoteDriver("127.0.0.1", port, cred["client_id"], cred["token"], cred["fingerprint"], name=name)
     drv._local_service = svc
-    log = os.environ.get("LASERWERK_SIM_VIA_PI_LOG")
+    log = os.environ.get("AXOLBEAM_SIM_VIA_PI_LOG")
     if log:                                   # test proof that the window really went over the Pi
         with open(log, "a", encoding="utf-8") as f:
             f.write(f"{port}\n")

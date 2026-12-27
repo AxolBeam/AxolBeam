@@ -1,4 +1,4 @@
-"""Laserwerk-Pi in the window (plan R2/R3): pairing dialog (Suchen, Koppeln …), the red bar while
+"""AxolBeam-Pi in the window: pairing dialog (Suchen, Koppeln …), the red bar while
 the link to the Pi is down, upload progress, and the offer to resume an interrupted job.
 
 The laser operations (laser_ops.py) stay unchanged: the RemoteDriver has the GrblDriver interface."""
@@ -20,11 +20,11 @@ from .texts import t as _t
 
 
 def _no_prompts() -> bool:
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 class PiPairDialog(QDialog):
-    """Search a Laserwerk-Pi in the network, enter the 6-digit code from the Pi, pair.
+    """Search a AxolBeam-Pi in the network, enter the 6-digit code from the Pi, pair.
     Result: self.spec = 'lwpi://host:port', entry in <config>/pi.json."""
 
     def __init__(self, parent=None, host: str = "", port: int = DEFAULT_PORT, discover_targets=None):
@@ -246,8 +246,8 @@ class PiMixin:
         dlg = PiPairDialog(self)
         if dlg.exec() and dlg.spec:
             self.console.write(f"AxolBeam-Pi gekoppelt: {dlg.spec}", "")
-            if self.device.connection == "laserwerk_pi" or not self.device.address:
-                self.device.connection = "laserwerk_pi"
+            if self.device.connection == "axolbeam_pi" or not self.device.address:
+                self.device.connection = "axolbeam_pi"
                 self.device.address = dlg.spec
                 from ..camera.still import register_device
                 register_device(self.device)
@@ -339,7 +339,7 @@ class PiMixin:
         return QMessageBox.question(self, "Trennen", "Auftrag läuft am Pi weiter. Trotzdem trennen?") \
             == QMessageBox.Yes
 
-    # ---------------------------------------------------------- resume (plan 2.7, R3.6)
+    # ---------------------------------------------------------- resume
     def pi_resume_ready(self) -> str:
         """Why a resume is not possible yet ('' = possible)."""
         d = self._pi_remote()

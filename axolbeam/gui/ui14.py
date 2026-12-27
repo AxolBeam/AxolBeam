@@ -1,4 +1,4 @@
-"""Stage 14 in the window: menus as in the reference, Edit Hotkeys, Window menu with every
+"""menus as in the reference, Edit Hotkeys, Window menu with every
 bar and panel, Settings, status bar, Language, Help, files (recent, templates, auto-save,
 package, print, clipboard with other programs, watched folder, drag and drop), Art Library,
 Pages, preferences and bundles."""
@@ -50,11 +50,12 @@ def _without_gone(saved: dict) -> dict:
 
 
 def _no_prompts():
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 def config_dir() -> str:
-    return os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    return profile_dir()
 
 
 def _try_lock(path: str):
@@ -281,7 +282,7 @@ HELP = {
 }
 
 
-# Set only in a reviewed public build. Never point users to the private repository.
+# Public support URL.
 COMMUNITY_URL = "https://github.com/rhiemo/AxolBeam"
 
 
@@ -307,20 +308,33 @@ def license_directory():
 
 def _help_file() -> str:
     return os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
-                        "docs", "HILFE.md")
+                        "docs", "de", "HILFE.md")
 
 
-def help_topics() -> dict:
+def help_topics(lang="de") -> dict:
     ""
     import re
     out = {}
     try:
         from . import glossary
-        for e in glossary.GLOSSARY:         # jeder Eintrag: ein Satz unter allen seinen Namen
+        for e in glossary.GLOSSARY:
             for n in [e["key"], e["de_name"], e["en_name"]] + e["aliases"]:
-                out.setdefault(n.replace("&", "").rstrip(".").strip(), e["de_short"])
+                out.setdefault(n.replace("&", "").rstrip(".").strip(), e[f"{lang}_short"])
     except Exception:  # noqa: BLE001 - Hilfe darf das Programm nie stoeren
         pass
+    if lang == "en":
+        actions = {
+            "Links": "Align left edges", "Mitte ↔": "Center horizontally",
+            "Rechts": "Align right edges", "Oben": "Align top edges",
+            "Mitte ↕": "Center vertically", "Unten": "Align bottom edges",
+            "Mitten": "Align centers", "Verteilen ↔": "Distribute horizontally",
+            "Verteilen ↕": "Distribute vertically", "Abstand ↔": "Equal horizontal gaps",
+            "Abstand ↕": "Equal vertical gaps",
+            "Rotary / Taper Warp": "Use Laser Tools to set up a rotary axis or adapt the drawing to a tapered object.",
+        }
+        out.update(actions)
+        out.update({label: label for label in actions.values() if not label.endswith(".")})
+        return out
     out.update(HELP)
     try:
         with open(_help_file(), encoding="utf-8") as f:
@@ -335,7 +349,7 @@ def help_topics() -> dict:
 # ====================================================================== dialogs
 def _no_prompts_env() -> bool:
     import os as _os
-    return bool(_os.environ.get("LASERWERK_NO_PROMPTS")) or bool(_os.environ.get("PYTEST_CURRENT_TEST"))
+    return bool(_os.environ.get("AXOLBEAM_NO_PROMPTS")) or bool(_os.environ.get("PYTEST_CURRENT_TEST"))
 
 
 class HotkeysDialog(QDialog):
@@ -679,7 +693,7 @@ class ArtLibraryPanel(QWidget):
     def save(self):
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         with open(self.path, "w", encoding="utf-8") as f:
-            json.dump({"format": "laserwerk-art", "items": self.items}, f, indent=1)
+            json.dump({"format": "axolbeam-art", "items": self.items}, f, indent=1)
 
     def refresh(self):
         self.list.clear()
@@ -1022,8 +1036,8 @@ class UiMixin:
             except ValueError:
                 pass
         self.prefs["nudge_step_v2"] = True
-        self.language = self.settings.value("language", os.environ.get("LASERWERK_LANG", "de"))
-        self.log = logging.getLogger("laserwerk")
+        self.language = self.settings.value("language", os.environ.get("AXOLBEAM_LANG", "en"))
+        self.log = logging.getLogger("axolbeam")
         try:                                    # clicks, windows and messages go to the running record
             from . import trace
             from PySide6.QtWidgets import QApplication as _QA
@@ -1052,7 +1066,7 @@ class UiMixin:
             a.triggered.connect(lambda _=False, c=code: self.set_language(c))
             grp.addAction(a)
             lm.addAction(a)
-        # everything the console shows also goes to the logger "laserwerk" (the always-on history of
+        # everything the console shows also goes to the logger "axolbeam" (the always-on history of
         # core/diagnose.py listens there when the program was started normally)
         if not getattr(self.console, "_history", False):
             _orig = self.console.write
@@ -1102,7 +1116,7 @@ class UiMixin:
         self._autosave_claim()              # own backup file, locked while this window runs
         QTimer.singleShot(0, self.check_recovery)
         if not _no_prompts_env() and not hasattr(QApplication.instance(), "_hang_timer"):
-            from .app import _hang_watchdog           # stalls of 2 s and more leave their stack in ~/Laserwerk_haenger.log
+            from .app import _hang_watchdog           # stalls of 2 s and more leave their stack in ~/AxolBeam_freeze.log
             _hang_watchdog(QApplication.instance())
 
     # ---------------------------------------------------------------- File menu
@@ -1304,19 +1318,20 @@ class UiMixin:
             d = self.auto_backup_dir()
             os.makedirs(d, exist_ok=True)
             now = _dt.datetime.now()
-            name = "laserwerk_" + (now.strftime("%Y-%m-%d_%H%M%S_") + tag if tag else now.strftime("%Y-%m-%d"))
+            name = "axolbeam_" + (now.strftime("%Y-%m-%d_%H%M%S_") + tag if tag else now.strftime("%Y-%m-%d"))
             path = os.path.join(d, name + ".lwbundle")
             if not tag and os.path.exists(path):
                 return ""
             tmp = path + ".tmp"
             self.export_bundle(tmp)
             os.replace(tmp, path)
-            old = sorted(n for n in os.listdir(d) if n.endswith(".lwbundle"))
+            old = sorted((n for n in os.listdir(d) if n.endswith(".lwbundle")),
+                         key=lambda n: os.path.getmtime(os.path.join(d, n)))
             for n in old[:-self.AUTO_BACKUPS]:
                 os.remove(os.path.join(d, n))
             return path
         except Exception:  # noqa: BLE001 - a failed backup must never stop the program
-            logging.getLogger("laserwerk").exception("automatic backup failed")
+            logging.getLogger("axolbeam").exception("automatic backup failed")
             return ""
 
     def restore_auto_backup(self):
@@ -1347,7 +1362,7 @@ class UiMixin:
 
     def export_bundle(self, path: str | None = None):
         if path is None:
-            path, _ = QFileDialog.getSaveFileName(self, _txt("filedlg.export_bundle"), "laserwerk.lwbundle",
+            path, _ = QFileDialog.getSaveFileName(self, _txt("filedlg.export_bundle"), "axolbeam.lwbundle",
                                                   "AxolBeam-Bundle (*.lwbundle)")
             if not path:
                 return
@@ -1460,7 +1475,7 @@ class UiMixin:
         return None
 
     # system clipboard
-    CLIP_MARK = "application/x-laserwerk-shapes"     # set by our own Copy: paste the internal shapes
+    CLIP_MARK = "application/x-axolbeam-shapes"     # set by our own Copy: paste the internal shapes
 
     def _clip_token(self) -> bytes:
         return f"{os.getpid()}:{id(self)}".encode()
@@ -2266,7 +2281,7 @@ class UiMixin:
     def help_topic_for(self, w) -> str:
         """The F1 topic for a widget: its button (with the bar's name first, e.g. Modes/Move),
         tooltip, panel or bar, else the current drawing tool."""
-        topics = help_topics()
+        topics = help_topics(self.language)
         names = []
         while w is not None:
             if isinstance(w, QToolButton) and w.defaultAction() is not None:
@@ -2296,7 +2311,7 @@ class UiMixin:
 
     def quick_help(self):
         topic = self.help_topic_under_mouse()
-        text = help_topics().get(topic, "Die Maus über ein Element halten und F1 drücken zeigt Hilfe dazu.")
+        text = help_topics(self.language).get(topic, "Hover over a control and press F1 for help." if self.language == "en" else "Die Maus über ein Element halten und F1 drücken zeigt Hilfe dazu.")
         notes = self.doc.notes
         import html
         body = f"<h3>{html.escape(topic or 'Schnellhilfe')}</h3><p>{html.escape(text)}</p>"
@@ -2313,7 +2328,7 @@ class UiMixin:
             from .glossary_dialog import entry_html
             ge = glossary.find(topic) if topic else None
             if ge is not None:
-                body = entry_html(ge)       # the glossary entry says it once; no second paragraph repeating it
+                body = entry_html(ge, self.language)       # the glossary entry says it once; no second paragraph repeating it
         except Exception:  # noqa: BLE001
             pass
         if notes:                       # plain text, never HTML (M-24)
@@ -2355,11 +2370,11 @@ class UiMixin:
             if not _no_prompts() and not self._support_preview():       # first show what goes in, then ask where
                 return None
             path, _ = QFileDialog.getSaveFileName(self, t("support.preview.title"),
-                                                  f"axolbeam_fehlerbericht_{_dt.date.today()}.zip", "ZIP (*.zip)")
+                                                  f"axolbeam_report_{_dt.date.today()}.zip", "ZIP (*.zip)")
             if not path:
                 return None
         clean = scrub_private
-        info = {"laserwerk": __version__, "python": platform.python_version(), "os": platform.platform(),
+        info = {"axolbeam": __version__, "python": platform.python_version(), "os": platform.platform(),
                 "qt": __import__("PySide6").__version__}
         # A new preference or user script must never silently become part of a support report.
         dev = {k: getattr(self.device, k) for k in ("width", "height", "enable_z", "swap_xy",
@@ -2374,17 +2389,19 @@ class UiMixin:
             # for reports of other users: the always-on history, unhandled errors, hangs, the controller
             from ..core import diagnose
             logs = diagnose.log_dir(config_dir())
-            for name, src, n in (("verlauf.txt", os.path.join(logs, diagnose.HISTORY), 1500),
-                                 ("fehler.txt", os.path.join(logs, diagnose.ERRORS), 400),
-                                 ("haenger.txt", os.path.join(os.path.expanduser("~"), "Laserwerk_haenger.log"), 400)):
+            for name, src, n in (("history.txt", os.path.join(logs, diagnose.HISTORY), 1500),
+                                 ("errors.txt", os.path.join(logs, diagnose.ERRORS), 400),
+                                 ("freeze.txt", os.path.join(os.path.expanduser("~"), "AxolBeam_freeze.log"), 400)):
                 text = diagnose.tail(src, n)
                 if text:
                     z.writestr(name, clean(text))
             ctl = self._support_controller()
             if ctl:
-                z.writestr("steuerung.json", clean(json.dumps(ctl, indent=1, ensure_ascii=False)))
-            z.writestr("LIESMICH.txt", "Fehlerbericht von AxolBeam\n\nEnthalten:\n- " + "\n- ".join(diagnose.CONTENTS_DE) +
-                       "\n\nNicht enthalten:\n- " + "\n- ".join(diagnose.LEFT_OUT_DE) + "\n")
+                z.writestr("controller.json", clean(json.dumps(ctl, indent=1, ensure_ascii=False)))
+            included = [t(f"support.in.{i}", "en") for i in range(len(diagnose.CONTENTS_DE))]
+            excluded = [t(f"support.out.{i}", "en") for i in range(len(diagnose.LEFT_OUT_DE))]
+            z.writestr("README.txt", "AxolBeam support report\n\nIncluded\n- " + "\n- ".join(included) +
+                       "\n\nExcluded\n- " + "\n- ".join(excluded) + "\n")
         if interactive and not _no_prompts():
             self._support_done(path)
         return path

@@ -1,5 +1,5 @@
 """Running record for error reports: what was clicked, which windows and messages came up, what the
-assistants did and what the controller answered. Everything goes to the logger "laserwerk" (the rolling
+assistants did and what the controller answered. Everything goes to the logger "axolbeam" (the rolling
 history of core/diagnose.py, logs/verlauf.log) and stays on this computer. Never recorded: what is typed
 into fields (names, WLAN data, keys), camera pictures, drawings."""
 from __future__ import annotations
@@ -9,7 +9,7 @@ import logging
 from PySide6.QtCore import QEvent, QObject
 from PySide6.QtWidgets import QAbstractButton, QDialog, QMessageBox
 
-_log = logging.getLogger("laserwerk")
+_log = logging.getLogger("axolbeam")
 _state = {"filter": None}
 
 

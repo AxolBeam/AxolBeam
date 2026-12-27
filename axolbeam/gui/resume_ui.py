@@ -1,11 +1,11 @@
-"""Continue a job after an abort, like a 3D printer (USB drop, alarm, Stop, Laserwerk or Pi
+"""Continue a job after an abort, like a 3D printer (USB drop, alarm, Stop, AxolBeam or Pi
 restart), and the registration marks for a workpiece that was moved or put back.
 
 * Every job gets a checkpoint (core/checkpoint.py): G-code, acknowledged lines, device, Z
   reference and thickness, Start From / origin, layers, marks.
-* After a reconnect or when Laserwerk starts with an open checkpoint a window asks:
+* After a reconnect or when AxolBeam starts with an open checkpoint a window asks:
   "Auftrag X wurde bei 63 % unterbrochen (Zeile N, Grund). Fortsetzen?" (Fortsetzen,
-  Verwerfen, Später). Jobs the Laserwerk-Pi interrupted (service restart) come into the same
+  Verwerfen, Später). Jobs the AxolBeam-Pi interrupted (service restart) come into the same
   window.
 * Fortsetzen only after homing, a valid Z reference as at the start, the same device and
   origin, and either "Material nicht bewegt" or the marks found again (camera or by hand).
@@ -35,7 +35,7 @@ from .texts import num, t as _t
 
 
 def _no_prompts() -> bool:
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 class ResumeDialog(QDialog):

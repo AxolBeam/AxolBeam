@@ -1,4 +1,4 @@
-"""Node operations on a subpath (Edit Nodes, stage 8).
+"""Node operations on a subpath (Edit Nodes).
 
 Node k: k = 0 is the start, k >= 1 the end point of segs[k-1]. Segment j runs
 from node j to node j+1. In a closed subpath the last segment ends on the start

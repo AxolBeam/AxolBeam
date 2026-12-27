@@ -5,8 +5,8 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Globalization;
 [assembly: System.Reflection.AssemblyProduct("AxolBeam")]
-[assembly: System.Reflection.AssemblyFileVersion("0.1.0.1")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.1.0-beta.1")]
+[assembly: System.Reflection.AssemblyFileVersion("0.1.0.2")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.1.0-beta.2")]
 class Start {
     static readonly string root = AppDomain.CurrentDomain.BaseDirectory;
     static readonly bool de = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de";
@@ -65,7 +65,7 @@ class Start {
             string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if(String.IsNullOrEmpty(local)) return 1;
             string mode=File.Exists(Path.Combine(root,"Uninstall.exe")) ? "Installed" : "Portable";
-            app.EnvironmentVariables["LASERWERK_CONFIG"]=Path.Combine(local,"AxolBeam",mode);
+            app.EnvironmentVariables["AXOLBEAM_CONFIG"]=Path.Combine(local,"AxolBeam",mode);
             if(args.Length==1 && File.Exists(args[0])) app.Arguments+=" \""+Path.GetFullPath(args[0])+"\"";
             Process.Start(app);
             return 0;

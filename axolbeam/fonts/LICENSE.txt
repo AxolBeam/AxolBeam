@@ -1,10 +1,10 @@
-Hershey-Einlinienschriften (*.jhf) in diesem Ordner
-===================================================
-Quelle: https://github.com/kamalmostafa/hershey-fonts (Verzeichnis hershey-fonts/), einmalig als Datendateien geladen am 2026-12-19.
-Dateien: futural, futuram, rowmans, rowmand, rowmant, scripts, scriptc, cursive, timesr, timesrb, timesi, gothiceng.
-Autoren: Dr. A. V. Hershey, James Hurt, Kamal Mostafa (Datenformat .jhf).
+Hershey single-line fonts (*.jhf)
+=================================
+Source: https://github.com/kamalmostafa/hershey-fonts (hershey-fonts/), retrieved 2026-12-19.
+Files: futural, futuram, rowmans, rowmand, rowmant, scripts, scriptc, cursive, timesr, timesrb, timesi, gothiceng.
+Authors: Dr. A. V. Hershey, James Hurt, Kamal Mostafa (.jhf data format).
 
-Lizenz der Schriftdaten (Auszug aus COPYING der Quelle, wortgetreu):
+Font data license (verbatim excerpt from COPYING):
 
  Hershey fonts (hershey-fonts/*.jhf) license
 
@@ -33,4 +33,4 @@ Lizenz der Schriftdaten (Auszug aus COPYING der Quelle, wortgetreu):
  		in eight bytes as "xxx yyy:", where xxx and yyy are
  		the coordinate values as ASCII numbers.
 
-Die Datenformate-Beschreibung und der Parser in laserwerk/core/singleline.py sind eigener Code und stehen nicht unter dieser Lizenz.
+The format description and parser in axolbeam/core/singleline.py are original code outside this font license.

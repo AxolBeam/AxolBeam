@@ -5,7 +5,7 @@ from axolbeam.gui import theme
 
 
 def test_empty_window_and_help(monkeypatch):
-    monkeypatch.setenv("LASERWERK_NO_PROMPTS", "1")
+    monkeypatch.setenv("AXOLBEAM_NO_PROMPTS", "1")
     app = QApplication.instance() or QApplication([])
     theme.apply(app)
     window = MainWindow()
@@ -36,7 +36,7 @@ def test_empty_window_and_help(monkeypatch):
                 tabs = dialog.findChild(QTabWidget)
                 assert "Mozilla Public License Version 2.0" in tabs.widget(0).toPlainText()
                 assert "pypdf" in tabs.widget(1).toPlainText()
-                assert "Axolotl" in tabs.widget(2).toPlainText()
+                assert "axolotl" in tabs.widget(2).toPlainText().casefold()
                 dialog.close()
             assert window.quick_help()[1]
     finally:

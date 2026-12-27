@@ -9,12 +9,12 @@ The stream (laserwerk-cam@N) is stopped for the moment, the camera switched to i
 the picture settings of the stream (CTRLS of /etc/laserwerk-pi/cam-N.env) applied, a few frames
 skipped (exposure settles), one frame taken, and the stream started again (about 3-5 s).
 
-2. Exposure, gain, focus and white balance of the camera behind a stream port, for the sliders in Laserwerk.
+2. Exposure, gain, focus and white balance of the camera behind a stream port, for the sliders in AxolBeam.
 
     GET  http://<pi>:8090/controls?port=8080      what the camera offers and its values now
     POST http://127.0.0.1:8090/controls?port=8080 JSON {"exposure": 400, "gain": null}; null = automatic
 
-Changing is only accepted from the Pi itself: Laserwerk asks the job server (laserwerk-pi, login with the pairing),
+Changing is only accepted from the Pi itself: AxolBeam asks the job server (laserwerk-pi, login with the pairing),
 and that passes the wish on. Nobody else in the network can change the camera.
 
 Only these four settings, only whole numbers, only inside the range the camera reports. They work at once in the
@@ -50,7 +50,7 @@ def env_of(cam: int) -> dict:
             k, sep, v = line.strip().partition("=")
             if sep and not k.startswith("#"):
                 d[k] = v
-    try:                                     # set in Laserwerk, for exactly this camera
+    try:                                     # set in AxolBeam, for exactly this camera
         with open(os.path.join(KEEP, f"cam-{cam}.env"), encoding="utf-8") as f:
             kept = f.read().splitlines()
         if f"# DEVICE={d.get('DEVICE')}" in kept:
@@ -77,7 +77,7 @@ def largest_mjpeg(dev: str) -> tuple[int, int]:
 
 
 # ---------------------------------------------------------------- picture settings
-# name for Laserwerk -> (V4L2 value, V4L2 switch, switch value automatic, switch value by hand); each with the
+# name for AxolBeam -> (V4L2 value, V4L2 switch, switch value automatic, switch value by hand); each with the
 # names of newer and older kernels
 SETTINGS = {
     "exposure": (("exposure_time_absolute", "exposure_absolute"), ("auto_exposure", "exposure_auto"), 3, 1),
@@ -103,7 +103,7 @@ def _first(have: dict, names) -> str | None:
 
 
 def offered(have: dict) -> dict:
-    """What Laserwerk may set on this camera, with range, value and whether it is automatic now."""
+    """What AxolBeam may set on this camera, with range, value and whether it is automatic now."""
     out = {}
     for key, (values, switches, _auto, hand) in SETTINGS.items():
         name, sw = _first(have, values), _first(have, switches)
@@ -117,13 +117,13 @@ def offered(have: dict) -> dict:
 
 
 def to_ctrls(have: dict, wish: dict) -> dict:
-    """The V4L2 settings for a wish of Laserwerk; ValueError for anything that is not one of ours."""
+    """The V4L2 settings for a wish of AxolBeam; ValueError for anything that is not one of ours."""
     out, can = {}, offered(have)
     if not isinstance(wish, dict):
-        raise ValueError("keine Einstellungen")
+        raise ValueError("No settings supplied")
     for key, v in wish.items():
         if key not in can:
-            raise ValueError(f"Einstellung gibt es an dieser Kamera nicht: {str(key)[:40]}")
+            raise ValueError(f"Setting unavailable for this camera: {str(key)[:40]}")
         values, switches, auto, hand = SETTINGS[key]
         name, sw = _first(have, values), _first(have, switches)
         if v is None:
@@ -133,7 +133,7 @@ def to_ctrls(have: dict, wish: dict) -> dict:
                 out[name] = can[key]["default"]
             continue
         if isinstance(v, bool) or not isinstance(v, int):
-            raise ValueError(f"{key}: keine ganze Zahl")
+            raise ValueError(f"{key}: expected an integer")
         if sw is not None:
             out[sw] = hand                    # first the switch: the value is locked while it is automatic
         c = can[key]
@@ -164,7 +164,7 @@ def cam_of_port(port: int) -> int:
         m = re.search(r"cam-(\d+)\.env$", path)
         if m and env_of(int(m.group(1))).get("PORT") == str(port):
             return int(m.group(1))
-    raise LookupError("an diesem Anschluss gibt es keine Kamera mit Einstellungen")
+    raise LookupError("No adjustable camera on this port")
 
 
 def read_ctrls(dev: str) -> dict:
@@ -225,7 +225,7 @@ def grab(cam: int) -> bytes:
     dev = e["DEVICE"]
     w, h = largest_mjpeg(dev)
     if not w:
-        raise RuntimeError("Kamera kann kein MJPEG")
+        raise RuntimeError("Camera does not support MJPEG")
     stream("stop", cam)
     try:
         if e.get("CTRLS"):
@@ -242,7 +242,7 @@ def grab(cam: int) -> bytes:
     i = data.find(b"\xff\xd8")
     j = data.rfind(b"\xff\xd9")
     if i < 0 or j < 0:
-        raise RuntimeError("kein JPEG von der Kamera")
+        raise RuntimeError("Camera returned no JPEG")
     return data[i:j + 2]
 
 
@@ -278,7 +278,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         if self.client_address[0] not in ("127.0.0.1", "::1"):
-            self._json(403, {"error": "Ändern nur über AxolBeam mit gekoppeltem Raspberry"})
+            self._json(403, {"error": "Use AxolBeam with a paired Raspberry Pi to change settings"})
             return
         size = int(self.headers.get("Content-Length") or 0)
         # JSON only: a web page of somebody else cannot send that here without asking first
@@ -321,5 +321,5 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    print(f"Vollbild-Schnappschuss auf Port {PORT}", flush=True)
+    print(f"Full-resolution snapshot on port {PORT}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()

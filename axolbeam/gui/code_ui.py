@@ -14,8 +14,8 @@ from .pattern_ui import BURNT, WOOD
 from .tool_window import Picture, ToolDialog, bind, ispin, on_change, spin, t
 
 VT_DEFAULT_FMT = {"serial": "0ddd", "datetime": "dd.MM.yyyy", "merge": "%0", "cutsetting": "P 's' s",
-                  "laserwerk": "%3n", "normal": ""}
-COUNTING = ("serial", "merge", "laserwerk")         # these change from job to job
+                  "axolbeam": "%3n", "normal": ""}
+COUNTING = ("serial", "merge", "axolbeam")         # these change from job to job
 
 
 def core_text(message: str) -> str:
@@ -198,7 +198,7 @@ class VarTextWindow(ToolDialog):
         if self.fmt.text() in VT_DEFAULT_FMT.values():
             self.fmt.setText(VT_DEFAULT_FMT.get(m, ""))
         self.hint.setText(t("var.hint." + m))
-        count, csv = m in COUNTING, m in ("merge", "laserwerk")
+        count, csv = m in COUNTING, m in ("merge", "axolbeam")
         self.nav.setVisible(count)
         for w in (self.cur, self.auto):
             self.main.show_row(w, count)

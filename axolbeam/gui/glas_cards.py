@@ -2279,7 +2279,7 @@ class DeviceCard(_CardBody):
             check()
             dlg.boxes, dlg.note, dlg.ok = boxes, note, bb.button(QDialogButtonBox.Ok)
             self._goto_dialog = dlg
-            if os.environ.get("LASERWERK_NO_PROMPTS") == "1":       # tests: the dialog is built, never shown
+            if os.environ.get("AXOLBEAM_NO_PROMPTS") == "1":       # tests: the dialog is built, never shown
                 return False
             if dlg.exec() != QDialog.Accepted:
                 return False

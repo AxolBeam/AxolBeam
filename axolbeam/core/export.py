@@ -99,7 +99,7 @@ def _cut_setting(l, sub: bool = False, prio: int | None = None, report: list | N
         report.extend(extra)
     if extra:
         import json
-        rows.append(("LaserwerkLayer", html.escape(json.dumps(extra, ensure_ascii=False), quote=True)))
+        rows.append(("AxolBeamLayer", html.escape(json.dumps(extra, ensure_ascii=False), quote=True)))
     body = "".join(f'        <{k} Value="{v}"/>\n' for k, v in rows)
     tag = "CutSetting_Img" if mode == "image" else "CutSetting"
     return f'    <{tag} type="{typ}">\n{body}    </{tag}>\n'
@@ -127,7 +127,7 @@ def _mask_attr(p) -> str:
     if not (p.get("mask_local") or p.get("mask")):
         return ""
     import json
-    key = "LaserwerkMaskLocal" if p.get("mask_local") else "LaserwerkMask"
+    key = "AxolBeamMaskLocal" if p.get("mask_local") else "AxolBeamMask"
     return f' {key}="{html.escape(json.dumps(p.get("mask_local") or p["mask"]), quote=True)}"'
 
 
@@ -444,7 +444,7 @@ def _bulge_polyline(sp: dict):
 def save_dxf(doc: Document, path: str, arcs_to_lines: bool = False, tol: float = 0.05) -> None:
     """DXF R2010 in mm. Circles as CIRCLE, ellipses as ELLIPSE, rounded rectangles
     as LWPOLYLINE with arc bulges, straight runs as LWPOLYLINE, other curves as
-    cubic SPLINE; one DXF layer per Laserwerk layer (C00 ...), coloured like the
+    cubic SPLINE; one DXF layer per AxolBeam layer (C00 ...), coloured like the
     palette. arcs_to_lines: everything as polylines (for programs without curves)."""
     import ezdxf
     from ezdxf import colors

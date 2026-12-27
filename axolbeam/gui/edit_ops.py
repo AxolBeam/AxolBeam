@@ -1,4 +1,4 @@
-"""Editing commands of the main window (stage 7): numeric edits, handles,
+"""Editing commands of the main window: numeric edits, handles,
 align / distribute / size / move / dock, z-order, arrays, mirror across line,
 two-point transform, auto-group, selections, lock, measure, snapping settings."""
 from __future__ import annotations
@@ -309,7 +309,7 @@ class EditOpsMixin:
     @staticmethod
     def _no_prompts():
         import os
-        return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+        return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
     # --------------------------------------------------- numeric edits
     def _selection_changed(self):

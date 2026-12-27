@@ -1,4 +1,4 @@
-"""Bearbeiten II (stage 8): Convert to Path, booleans, weld, offset, path tools,
+"""Bearbeiten II: Convert to Path, booleans, weld, offset, path tools,
 cut shapes, rubber band, resize slots, apply path to text, view style.
 
 The interactive tools (Edit Nodes, Trim, Radius, Tangent Circle, Warp, Deform,

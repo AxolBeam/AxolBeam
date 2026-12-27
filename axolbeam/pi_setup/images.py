@@ -3,7 +3,7 @@ names, addresses and checksums all come from the list of the day, so the menu st
 
 Choice: for a model (device tag such as "pi3-64bit") the newest "Raspberry Pi OS Lite" with 64 bit,
 else Lite 32 bit, else the Legacy Lite of the same width. Everything else (desktop, other systems)
-is ignored: Laserwerk needs no screen on the Pi."""
+is ignored: AxolBeam needs no screen on the Pi."""
 from __future__ import annotations
 
 import json
@@ -13,7 +13,7 @@ import urllib.request
 from dataclasses import dataclass, field
 
 OS_LIST_URL = "https://downloads.raspberrypi.com/os_list_imagingutility_v4.json"
-USER_AGENT = "Laserwerk-PiSetup/1"
+USER_AGENT = "AxolBeam-PiSetup/1"
 
 
 @dataclass

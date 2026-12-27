@@ -12,6 +12,6 @@ Halte die Maus über ein Bedienelement und drücke **F1**. Probiere es mit **Vor
 
 ![Glossar mit den beschrifteten Symbolen einer Ebene](../../images/glossary-de.png)
 
-Die Suche versteht deutsche und englische Begriffe. Die [Bedienhilfe](../../docs/HILFE.md) enthält weitere Erklärungen zu den Werkzeugen und Fenstern. Das [Glossar](../../docs/de/GLOSSARY.md) zeigt die passenden englischen Begriffe.
+Die Suche versteht deutsche und englische Begriffe. Die [Bedienhilfe](HILFE.md) enthält weitere Erklärungen zu den Werkzeugen und Fenstern. Das [Glossar](../../docs/de/GLOSSARY.md) zeigt die passenden englischen Begriffe.
 
 [Zur deutschen Projektseite](../../README.de.md)

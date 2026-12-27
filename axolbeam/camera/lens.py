@@ -1,7 +1,7 @@
 """Lens (fisheye) calibration with a printed chessboard, via OpenCV.
 
 Workflow (LensWizard): print the chessboard, hold it in 10-15 positions and
-angles under the camera, Laserwerk finds the inner corners in each photo and
+angles under the camera, AxolBeam finds the inner corners in each photo and
 fits the lens model. Two models:
 
 * "standard": pinhole + radial/tangential (k1 k2 p1 p2 k3), good up to ~100°

@@ -284,7 +284,7 @@ def _project(p, grid, moves, flip, f, cx, cy, nk):
 
 
 def _lm(fun, p0, iters: int = 200):
-    """Small Levenberg-Marquardt with a numerical Jacobian (no SciPy in Laserwerk)."""
+    """Small Levenberg-Marquardt with a numerical Jacobian (no SciPy in AxolBeam)."""
     p = np.asarray(p0, float).copy()
     r = fun(p)
     cost = float(r @ r)

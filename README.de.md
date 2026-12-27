@@ -1,14 +1,14 @@
 <img src="images/header.png" width="342" alt="AxolBeam">
 
-# AxolBeam · 0.1.0 Beta 1
+# AxolBeam · 0.1.0 Beta 2
 
-[English](README.md) · [Anleitung](docs/HILFE.md) · [F1-Hilfe](docs/de/HELP.md) · [Glossar](docs/de/GLOSSARY.md) · [Neuerungen](docs/de/CHANGELOG.md) · [Mitmachen](docs/de/CONTRIBUTING.md) · [Fehler melden](docs/de/SUPPORT.md)
+[English](README.md) · [Anleitung](docs/de/HILFE.md) · [F1-Hilfe](docs/de/HELP.md) · [Glossar](docs/de/GLOSSARY.md) · [Neuerungen](docs/de/CHANGELOG.md) · [Mitmachen](docs/de/CONTRIBUTING.md) · [Fehler melden](docs/de/SUPPORT.md)
 
 [Raspberry Pi](docs/de/RASPBERRY.md) · [Vertraulich melden](docs/de/SECURITY.md) · [Bildrundgang (Englisch)](DEMO.md) · [Windows](docs/de/WINDOWS.md) · [Geräte](docs/de/DEVICES.md) · [Roadmap](docs/de/ROADMAP.md)
 
 [Quellcode (ZIP)](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip) · [Diskussionen](https://github.com/rhiemo/AxolBeam/discussions) · [Problem melden](https://github.com/rhiemo/AxolBeam/issues/new/choose) · [Geräteberichte](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice)
 
-**[Windows 10/11 x64 · Setup, portable ZIP und Quellcode](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1)**. Beide Windows-Pakete enthalten Python und laden beim ersten Start einmalig rund 275 MB von PyPI.
+**[Windows 10/11 x64 · Setup, portable ZIP und Quellcode](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.2)**. Beide Windows-Pakete enthalten Python und laden beim ersten Start einmalig rund 275 MB von PyPI.
 
 **Deine erste Herausforderung** · Öffne die [Rosette aus zwei Ebenen](examples/Rosette.lwk) und zeig uns einen Screenshot aus dem Simulator. Welcher Schritt hat dich aufgehalten? Eine kurze Rückmeldung auf Deutsch oder Englisch reicht.
 

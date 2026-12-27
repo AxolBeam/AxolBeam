@@ -1,4 +1,4 @@
-"""Numeric Edits bar (stage 7.1): XPos, YPos, lock, Width, Height, %-fields,
+"""Numeric Edits bar: XPos, YPos, lock, Width, Height, %-fields,
 3x3 anchor, Rotate, corner radius and the mm / in switch. Fields take formulas
 (100/3, 2in, sqrt(2)*10 ...); nonsense turns the field red and changes nothing."""
 from __future__ import annotations

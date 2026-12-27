@@ -381,7 +381,7 @@ class Document:
     # ------------------------------------------------------------ file io
     def to_json(self) -> str:
         return json.dumps({
-            "format": "laserwerk", "version": 1, "width": self.width, "height": self.height,
+            "format": "axolbeam", "version": 1, "width": self.width, "height": self.height,
             "thickness": self.thickness, "material": self.material, "thickness_set": self.thickness_set,
             "notes": self.notes, "notes_show": self.notes_show,
             "guides": [list(g) for g in getattr(self, "guides", [])],

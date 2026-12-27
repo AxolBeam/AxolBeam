@@ -1,4 +1,4 @@
-"""Dialogs of stage 9: Optimization Settings, Device Settings (Dimensions /
+"""Dialogs: Optimization Settings, Device Settings (Dimensions /
 Basic Settings / G-code / Additional Settings / Extensions), Machine Settings
 ($-values) with backup, compare and axis calibration, Job Log, Job Checklist."""
 from __future__ import annotations
@@ -36,7 +36,8 @@ def _dsb(lo, hi, dec, suffix="", value=0.0, step=None):
 
 
 def _defaults_path() -> str:
-    base = os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    base = profile_dir()
     return os.path.join(base, "optimize_defaults.json")
 
 
@@ -212,7 +213,7 @@ class OptimizationDialog(QDialog):
 
 
 # ===================================================================== device
-NOT_YET = {       # shown, locked: no effect in Laserwerk (yet); the tooltip says why
+NOT_YET = {       # shown, locked: no effect in AxolBeam (yet); the tooltip says why
     "cnc_machine": "nicht umgesetzt", "machine_coords": "nicht umgesetzt",
     "tab_pulse_width": "GRBL im M4-Modus fährt Teilleistung direkt; Pulsen würde den Planer fluten",
     "rotary_in_project": "Rotary gehört zum Gerät, nicht zum Projekt",

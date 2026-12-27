@@ -1004,7 +1004,7 @@ class Canvas(QGraphicsView):
 
     # ------------------------------------------------------------ set-up
     def _init_tools(self):
-        """State of the editing tools (stage 7)."""
+        """State of the editing tools."""
         self.modes = {"move": True, "size": True, "rotate": True, "shear": True}
         self.snap_objects = True
         self.snap_grid = True
@@ -1027,7 +1027,7 @@ class Canvas(QGraphicsView):
         self._circle_pts: list[tuple] = []
         self._index = None
         self._flash = None
-        self.ext_tools = {}               # tool name -> controller (stage 8: nodes, trim, fillet, text ...)
+        self.ext_tools = {}               # tool name -> controller (nodes, trim, fillet, text ...)
         self.preview_paths = []           # [(QPainterPath in scene mm, colour)] e.g. live offset preview
         self.view_filled = True           # View Style: fill layers drawn filled
         self.view_coarse = False          # View Style: coarse edges (faster)

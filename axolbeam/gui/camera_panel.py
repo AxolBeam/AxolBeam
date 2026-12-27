@@ -60,7 +60,7 @@ TOOL_LAYER_T1 = 30
 
 
 def _no_prompts() -> bool:
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 def cross_shape(x: float, y: float, size: float, layer: int) -> Shape:
@@ -655,7 +655,7 @@ def board_key(cam: CameraConfig) -> str:
 
 class OverviewWizard(GlasBackground, QDialog):
     """Align to Workspace in four steps: sample piece, place each mark by hand and burn the confirmed positions,
-    photo (Laserwerk finds the marks, clicking them is the fallback), check."""
+    photo (AxolBeam finds the marks, clicking them is the fallback), check."""
 
     MARK_MM = 10.0
     MAX_ALIGN_MM = 2.0              # a photo that fits its marks worse than this gives no alignment at all
@@ -1237,7 +1237,7 @@ class OverviewWizard(GlasBackground, QDialog):
         if self._homes:
             self._pad.home()                    # one zero run, locked until it has ended, STOPP ends it hard
             return
-        if os.environ.get("LASERWERK_NO_PROMPTS"):
+        if os.environ.get("AXOLBEAM_NO_PROMPTS"):
             return
         from ..core import setup_wizard as sw
         if QMessageBox.question(self, "Kopf in die Nullpunkt-Ecke", sw.MANUAL_ZERO_QUESTION,
@@ -1385,7 +1385,7 @@ class OverviewWizard(GlasBackground, QDialog):
         return burn_place.ground(self.host, self.host.driver() if hasattr(self.host, "driver") else None)
 
     def _from_first(self) -> None:
-        """All marks are set again: now in the order of their numbers, also those of an older Laserwerk."""
+        """All marks are set again: now in the order of their numbers, also those of an older AxolBeam."""
         self.place_i, self._placed, self._spots_of = 0, set(), None
         self.marks = [m for _n, m in sorted(zip(numbers(self.marks), self.marks))]
         self.map.marks, self.map.numbers = list(self.marks), None
@@ -1700,7 +1700,7 @@ class OverviewWizard(GlasBackground, QDialog):
 
     # ----------------------------------------------------------------- focus on the sample
     def _can_probe(self) -> bool:
-        """A Z motor with the probe needle: Laserwerk can set the focus on the sample itself."""
+        """A Z motor with the probe needle: AxolBeam can set the focus on the sample itself."""
         return z_height.can_probe(self.host)
 
     def focus_sample(self) -> None:
@@ -2030,7 +2030,7 @@ class OverviewWizard(GlasBackground, QDialog):
         i = min((k for k in range(n, len(far)) if k not in self._early), key=far.__getitem__)
         if i == n or sure and far[i] <= near:
             return i
-        if os.environ.get("LASERWERK_NO_PROMPTS"):
+        if os.environ.get("AXOLBEAM_NO_PROMPTS"):
             return n
         box = QMessageBox(self)
         box.setWindowTitle(t("align.which.title"))
@@ -3553,7 +3553,7 @@ class CameraPanel(QWidget):
             return t("headlens.replace.unknown") if v is None else f"{float(v):.2f}".replace(".", ",")
         text = t("headlens.replace.ask", old=px(c.lens), new=px(new)) + (
             " " + t("headlens.replace.measured_in") if c.alignments else "")
-        if os.environ.get("LASERWERK_NO_PROMPTS"):
+        if os.environ.get("AXOLBEAM_NO_PROMPTS"):
             return True
         return QMessageBox.question(self, t("headlens.title"), text, QMessageBox.Yes | QMessageBox.No,
                                     QMessageBox.No) == QMessageBox.Yes
@@ -3917,7 +3917,7 @@ class CameraPanel(QWidget):
         if c is None or not c.head_orient_open():
             return ""
         why = t("camera.head.orient.open")
-        if os.environ.get("LASERWERK_NO_PROMPTS"):
+        if os.environ.get("AXOLBEAM_NO_PROMPTS"):
             return why
         busy = self.moving()                            # it blocks nothing, so what is known is enough
         if busy:

@@ -15,7 +15,7 @@ from .tool_window import Picture, ToolDialog, bind, on_change, t
 
 
 def _no_prompts():
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 class BedPicture(Picture):

@@ -1,9 +1,9 @@
-"""More file formats (stage 14.7).
+"""More file formats.
 
 Import: PDF and AI (vector part, via pypdf; AI files since CS are PDF inside), EPS (through
 Ghostscript when it is installed), HPGL/PLT, G-code (the burnt geometry). Export: PDF and AI.
 Project package: one file with the project, images embedded, text turned into paths.
-Coordinates in Laserwerk: millimetres, Y up, origin bottom left."""
+Coordinates in AxolBeam: millimetres, Y up, origin bottom left."""
 from __future__ import annotations
 
 from collections.abc import Callable

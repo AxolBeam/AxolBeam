@@ -15,14 +15,14 @@ from .main_window import MainWindow
 
 def _hang_watchdog(app) -> None:
     """If the window thread does not react for 2 s, write all thread stacks to a log file
-    (~/Laserwerk_haenger.log) so a freeze can be diagnosed afterwards."""
+    (~/AxolBeam_freeze.log) so a freeze can be diagnosed afterwards."""
     from PySide6.QtCore import QTimer
     beat = [time.monotonic()]
     t = QTimer(app)
     t.timeout.connect(lambda: beat.__setitem__(0, time.monotonic()))
     t.start(500)
     app._hang_timer = t
-    path = os.path.join(os.path.expanduser("~"), "Laserwerk_haenger.log")
+    path = os.path.join(os.path.expanduser("~"), "AxolBeam_freeze.log")
 
     def watch():
         dumped = False
@@ -48,7 +48,7 @@ def main(argv=None) -> int:
     from . import branding
     branding.windows_identity()
     app = QApplication.instance() or QApplication(argv)
-    app.setApplicationName("Laserwerk")  # Stable Qt paths for existing profiles
+    app.setApplicationName("AxolBeam")
     app.setApplicationDisplayName("AxolBeam")
     app.setWindowIcon(branding.application_icon())
     theme.apply(app)

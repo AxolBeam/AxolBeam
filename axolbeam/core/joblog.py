@@ -1,4 +1,4 @@
-"""Job log: one line per job in ~/.laserwerk/jobs.csv (plan 9.13)."""
+"""Job log: one line per job in ~/.axolbeam/jobs.csv."""
 from __future__ import annotations
 
 import csv
@@ -8,7 +8,8 @@ FIELDS = ["start", "end", "file", "seconds", "estimated", "cut_mm", "result", "d
 
 
 def path() -> str:
-    base = os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    base = profile_dir()
     return os.path.join(base, "jobs.csv")
 
 

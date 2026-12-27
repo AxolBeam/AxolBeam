@@ -93,7 +93,7 @@ def test_first_run_in_editor(tmp_path, monkeypatch):
     from axolbeam.gui.main_window import MainWindow
     from axolbeam.gui.glas_cards import LayerRow
 
-    monkeypatch.setenv("LASERWERK_NO_PROMPTS", "1")
+    monkeypatch.setenv("AXOLBEAM_NO_PROMPTS", "1")
     app = QApplication.instance() or QApplication([])
     theme.apply(app)
     win = MainWindow()

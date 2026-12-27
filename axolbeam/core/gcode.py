@@ -1,12 +1,12 @@
 """G-code generation for GRBL laser mode ($32=1).
 
-What the output contains, in this order (plan 9.22):
+What the output contains, in this order:
   comment header, Start G-code, the layers, M5/M9, the move to the finish
   position, End G-code.
 
 Line layers cut along the outlines, fill layers scan horizontal lines inside
 closed shapes (even-odd rule). The order of shapes and paths follows the
-Optimization Settings (plan 9.1); where the job sits follows Start From and
+Optimization Settings; where the job sits follows Start From and
 Job Origin (9.2); every layer setting of the Cut Settings Editor (passes, Z
 offset and step, kerf, perforation, tabs, pauses, overcut, lead-in/out, air,
 constant power, sub-layers) has its effect here (9.15 - 9.21).
@@ -51,7 +51,7 @@ class GcodeOptions:
     kinematics: Kinematics = field(default_factory=Kinematics)
     rules: Rules | None = None        # plate thickness decides the values of auto cut layers
     focus: FocusSettings | None = None  # Z control with the probe: head starts at surface focus
-    # ---- plan 9: device, optimisation, job placement
+    # ---- device, optimisation, job placement
     device: object | None = None      # DeviceProfile: start/end code, S max, air, Z, origin ...
     optimize: object | None = None    # OptimizeSettings; None = the device's, or the classic order
     start_from: str = "absolute"      # absolute / user / current

@@ -2,7 +2,7 @@
 # Not root: stopping and starting the stream service for the moment of the picture is allowed by
 # /etc/sudoers.d/laserwerk-cam (so no NoNewPrivileges here). Installed by install/pi/cameras.sh.
 [Unit]
-Description=AxolBeam Kamera-Vollbild (Port 8090)
+Description=AxolBeam full-resolution snapshot (port 8090)
 After=network-online.target
 
 [Service]

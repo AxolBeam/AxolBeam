@@ -1,10 +1,10 @@
-"""Interface for other programs (stage 13.6): a text line protocol on TCP, only on
+"""Interface for other programs: a text line protocol on TCP, only on
 this computer (127.0.0.1), off by default.
 
     PING                -> OK PONG
     STATUS              -> OK <state> <file>
     LOAD <path>         -> OK / ERR <reason>       (opens or imports a file)
-    START               -> OK started / ERR ...     (only after the user confirms in Laserwerk)
+    START               -> OK started / ERR ...     (only after the user confirms in AxolBeam)
 
 The handler runs the commands in the window's thread and answers."""
 from __future__ import annotations

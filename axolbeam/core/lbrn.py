@@ -110,8 +110,9 @@ def _shapes(el, parent_xf, out: list[Shape], groups=(), unknown=None) -> None:
         elif t == "Bitmap":
             bp = {"w": float(sh.get("W")), "h": float(sh.get("H")), "data": sh.get("Data", ""),
                   "file": sh.get("File", "")}
-            for attr, key in (("LaserwerkMaskLocal", "mask_local"), ("LaserwerkMask", "mask")):
-                if sh.get(attr):
+            for attr, key in (("AxolBeamMaskLocal", "mask_local"), ("AxolBeamMask", "mask"),
+                              ("LaserwerkMaskLocal", "mask_local"), ("LaserwerkMask", "mask")):
+                if key not in bp and sh.get(attr):
                     import json
                     try:
                         bp[key] = json.loads(sh.get(attr))
@@ -156,7 +157,7 @@ MODE_ATTRS = {"line": LINE_ATTRS, "fill": FILL_ATTRS, "offset": OFFSET_ATTRS, "i
 
 
 KNOWN_CUT = ({"index", "name", "minPower", "maxPower", "speed", "numPasses", "priority", "doOutput",
-              "overscanning", "overscan", "maxPower2", "minPower2", "fgPathAlgorithm", "LaserwerkLayer",
+              "overscanning", "overscan", "maxPower2", "minPower2", "fgPathAlgorithm", "AxolBeamLayer", "LaserwerkLayer",
               "manualTabs", "tabCountMax", "tabSpacing", "tabsUseSpacing", "scanOpt", "dotWidth",
               "useDotCorrection", "dpi"} | {a[0] for a in ALL_ATTRS})
 KNOWN_TOP = {"CutSetting", "CutSetting_Img", "Shape", "Notes", "Thumbnail", "VariableText", "UIPrefs"}
@@ -191,7 +192,7 @@ def layer_from_cut_setting(cs, sub: bool = False, main_label: str = "") -> Layer
         l.sub_output = out
     else:
         l.output = out
-    l.overscan = _val(cs, "overscanning", _val(cs, "overscan", l.overscan))     # older Laserwerk files
+    l.overscan = _val(cs, "overscanning", _val(cs, "overscan", l.overscan))     # older AxolBeam files
     for xml, fld, kind in ALL_ATTRS:
         c = cs.find(xml)
         if c is None:
@@ -226,7 +227,7 @@ def layer_from_cut_setting(cs, sub: bool = False, main_label: str = "") -> Layer
         if cs.find("useDotCorrection") is not None or cs.find("dotWidth") is not None:
             l.dot_width = _val(cs, "dotWidth", 0.0) if _val(cs, "useDotCorrection", 1, int) else 0.0
     l.action = infer_action(l.mode, l.max_power)
-    extra = _val(cs, "LaserwerkLayer", None, str)
+    extra = _val(cs, "AxolBeamLayer", None, str) or _val(cs, "LaserwerkLayer", None, str)
     if extra:
         import json
         try:

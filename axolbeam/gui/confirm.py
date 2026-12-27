@@ -10,7 +10,7 @@ from .texts import t
 
 def ask_delete(parent, name: str) -> bool:
     """Ask before ``name`` is deleted; Cancel is the default answer. Without prompts (scripts) the answer is yes."""
-    if os.environ.get("LASERWERK_NO_PROMPTS"):
+    if os.environ.get("AXOLBEAM_NO_PROMPTS"):
         return True
     box = QMessageBox(QMessageBox.Question, t("delete.title"), t("delete.text", name=name), parent=parent)
     yes = box.addButton(t("delete.yes"), QMessageBox.DestructiveRole)

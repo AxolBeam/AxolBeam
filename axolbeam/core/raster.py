@@ -1,4 +1,4 @@
-"""Images (stage 11): decoding, adjustments, dithering, the burn grid of an
+"""Images: decoding, adjustments, dithering, the burn grid of an
 image shape, raster G-code rows and Trace Image.
 
 Grey values are floats 0 (black) .. 1 (white). A burn grid is a 2-D array of

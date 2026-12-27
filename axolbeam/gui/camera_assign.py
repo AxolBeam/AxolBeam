@@ -173,7 +173,7 @@ class CameraTile(QFrame):
 
 def find_streams(stop):
     """Use only connected IPv4 links, without enumerating the addresses in a subnet."""
-    if os.environ.get("LASERWERK_NO_PROMPTS"):
+    if os.environ.get("AXOLBEAM_NO_PROMPTS"):
         return Result()
     from PySide6.QtNetwork import QNetworkInterface
     flags = QNetworkInterface.InterfaceFlag
@@ -538,7 +538,7 @@ class CameraCheck(QWidget):
         self.text.setText(text)
 
     def no_picture_help(self) -> str:
-        """What to try when no picture comes; Laserwerk keeps trying meanwhile."""
+        """What to try when no picture comes; AxolBeam keeps trying meanwhile."""
         from .texts import t
         if self.cam.source.startswith(("http", "rtsp")):
             tips = ("Ist die Kamera (oder der Raspberry Pi) eingeschaltet und im selben WLAN?",

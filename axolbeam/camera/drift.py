@@ -1,7 +1,7 @@
 """Fixed frame marks: notice and correct a camera that has slipped since the alignment.
 
 Set up once: four high-contrast marks (round stickers) on the machine frame in the corners of
-the picture, clicked in a photo taken while the alignment is still valid. Laserwerk keeps a small
+the picture, clicked in a photo taken while the alignment is still valid. AxolBeam keeps a small
 picture of each mark and where it was.
 
 On every overview photo the marks are searched again near their old place (template matching,

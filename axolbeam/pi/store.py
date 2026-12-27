@@ -1,4 +1,4 @@
-"""Job store on the Pi (plan 2.6).
+"""Job store on the Pi.
 
 jobs/<id>/job.gcode, meta.json, state.json. Every file is written as name.tmp + fsync +
 rename, so a power cut leaves either the old or the new file. An upload runs into
@@ -23,7 +23,7 @@ _ID = re.compile(r"^[0-9A-Za-z_-]{1,64}$")
 MAX_JOB_BYTES = 512 * 1024 * 1024     # decompressed G-code
 BOMB_RATIO = 500                      # real G-code packs 5-50:1; zlib at most ~1000:1
 BOMB_FLOOR = 16 * 1024 * 1024         # small jobs may pack better (one line repeated)
-MAX_STORE_BYTES = 2 * 1024 ** 3       # all jobs together (plan 2.6: 20 jobs or 2 GB)
+MAX_STORE_BYTES = 2 * 1024 ** 3       # all jobs together (20 jobs or 2 GB)
 STATE_EVERY = 2.0                     # seconds between state.json writes (SD card wear)
 RUNNING = ("läuft", "pausiert", "stoppt")
 

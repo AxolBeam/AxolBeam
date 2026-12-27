@@ -25,7 +25,7 @@ WOOD, BURNT = QColor("#d9b27c"), QColor("#2b1608")
 
 def _no_prompts() -> bool:
     import os
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 class PatternPicture(Picture):
@@ -482,7 +482,7 @@ class MaterialTestDialog(_RunDialog):
             return
         i = self.preset.findText(name)
         if i >= 0 and self.preset.itemData(i):
-            self.say(t("mtest.preset.builtin"))     # the two templates of Laserwerk keep their names
+            self.say(t("mtest.preset.builtin"))     # the two templates of AxolBeam keep their names
             return
         d = load_json(self.PRESETS, {})
         d[name] = asdict(self.test())
@@ -507,7 +507,7 @@ class MaterialTestDialog(_RunDialog):
 
 
 class TestPatternsDialog(_RunDialog):
-    """Focus test, interval test and the kerf comb of Laserwerk, one page each."""
+    """Focus test, interval test and the kerf comb of AxolBeam, one page each."""
 
     WIDTH = 600
     PAGES = ("focus", "interval", "kerf")

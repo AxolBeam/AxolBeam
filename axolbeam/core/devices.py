@@ -1,9 +1,9 @@
-"""Devices (stage 13.1): several device profiles, one active, one default.
+"""Devices: several device profiles, one active, one default.
 
 Each profile is a file in <config>/devices/. Besides the device settings it carries
 the cameras, macros and saved positions of that machine ("bundle"): switching the
 device stores the current ones into the old profile and brings back the new one's.
-The active profile is also written to device.json, where the rest of Laserwerk reads it."""
+The active profile is also written to device.json, where the rest of AxolBeam reads it."""
 from __future__ import annotations
 
 import json
@@ -17,7 +17,8 @@ BUNDLE_FILES = ("cameras.json", "macros.json", "positions.json", "rotary.json")
 
 
 def config_dir() -> str:
-    return os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    return profile_dir()
 
 
 def devices_dir() -> str:
@@ -257,7 +258,7 @@ def export(name: str, path: str) -> None:
     d = _read(name)
     if name == _index().get("active"):
         d["bundle"] = _current_bundle()
-    d["format"] = "laserwerk-device"
+    d["format"] = "axolbeam-device"
     with open(path, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, indent=1)
 

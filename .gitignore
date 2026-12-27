@@ -11,7 +11,7 @@ dist/
 .env
 *.env
 .env.*
-!install/pi/files/laserwerk-pi.env
+!install/pi/files/axolbeam-pi.env
 *.mp4
 *.mov
 *.m4v

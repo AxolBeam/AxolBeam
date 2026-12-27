@@ -85,7 +85,7 @@ def profile_focus(device, rules):
 
 @dataclass
 class FixedFocus(FocusSettings):
-    """Z reference without the probe needle (plan 9.24): the bed height is set once by
+    """Z reference without the probe needle: the bed height is set once by
     hand (laser focus on the empty bed) and stored as machine Z. Focus on the plate
     surface = bed + plate thickness. Cutting never focuses below the bed."""
     bed_z: float = 0.0
@@ -106,7 +106,7 @@ class FixedFocus(FocusSettings):
 
 
 def plate(thickness: float) -> float:
-    """The thickness every part of Laserwerk reckons with: hundredths of a millimetre. The field, the table of values and
+    """The thickness every part of AxolBeam reckons with: hundredths of a millimetre. The field, the table of values and
     the probing round here and nowhere else, so that none of them takes 3.054 mm for another plate than the others."""
     return round(float(thickness), 2)
 
@@ -187,7 +187,8 @@ class Rules:
 
 
 def default_rules_path() -> str:
-    base = os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    base = profile_dir()
     return os.path.join(base, "rules.json")
 
 

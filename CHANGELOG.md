@@ -1,3 +1,10 @@
+# v0.1.0-beta.2 · AxolBeam
+
+- New profiles start in English. Existing language preferences are retained.
+- English help and glossary entries now show the English title and description. German documentation is grouped under docs/de.
+- Updated the Windows icon path, support reports, export labels and Raspberry Pi setup messages. Earlier profiles and project files remain readable.
+- Use one version at a time. Beta 1 and Beta 2 share settings within the same Windows edition. Back up your projects before switching.
+
 # v0.1.0-beta.1 · AxolBeam
 
 ### Try the beta

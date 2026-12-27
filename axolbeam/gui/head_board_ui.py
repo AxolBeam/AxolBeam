@@ -877,7 +877,7 @@ class BoardPage:
         return q is not None and self.hc_way is not None and q[0] is self.hc_way[0] and q[1] == self._hc_cam_key()
 
     def find_spot(self) -> None:
-        """One cross into the middle of the head picture by hand: then Laserwerk knows roughly where the camera sits."""
+        """One cross into the middle of the head picture by hand: then AxolBeam knows roughly where the camera sits."""
         d = self.driver()
         if d is None or self.moving or self.burning() or self.checklist_needed() or not self._position_ready(d):
             return

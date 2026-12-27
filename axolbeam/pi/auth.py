@@ -1,4 +1,4 @@
-"""Pairing with a 6-digit code, login with a token, TLS certificate (plan 2.4).
+"""Pairing with a 6-digit code, login with a token, TLS certificate.
 
 * Pairing: SPAKE2 (a password-authenticated key exchange) over the 2048-bit MODP group of
   RFC 3526 with the 6-digit code as password. Whoever listens or plays the Pi learns nothing to

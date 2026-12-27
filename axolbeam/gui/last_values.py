@@ -41,4 +41,4 @@ def keep(laser: str, kind: str, speed: float, power: float) -> None:
             json.dump(d, f, ensure_ascii=False, indent=1)
         os.replace(path + ".new", path)             # whole or not at all
     except OSError:
-        pass                                        # no disk space: the values hold until Laserwerk is closed
+        pass                                        # no disk space: the values hold until AxolBeam is closed

@@ -1,4 +1,4 @@
-"""Image import (stage 11.1): PNG, JPG, BMP, GIF, TIF, WEBP as an embedded bitmap
+"""Image import: PNG, JPG, BMP, GIF, TIF, WEBP as an embedded bitmap
 shape on an Image layer. Size from the file's DPI (96 DPI when it has none)."""
 from __future__ import annotations
 

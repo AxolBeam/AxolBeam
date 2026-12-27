@@ -1,4 +1,4 @@
-"""Dialogs of stage 7: Grid Array, Circular Array, Copy Along Path, Select Circles."""
+"""Dialogs: Grid Array, Circular Array, Copy Along Path, Select Circles."""
 from __future__ import annotations
 
 from .dialog_actions import DialogActions

@@ -427,7 +427,7 @@ def job_steps(lines, limits: CheckLimits | None = None, start: tuple[float, ...]
 
 def limits_from_device(device, cap_percent: float = 100.0, rotary: bool = False,
                        allow_m3: bool = False, z_min: float | None = None) -> CheckLimits:
-    """Limits for a job of this Laserwerk device profile (PC side)."""
+    """Limits for a job of this AxolBeam device profile (PC side)."""
     w = float(getattr(device, "width", 443.0))
     h = float(getattr(device, "height", 397.0))
     if getattr(device, "swap_xy", False):

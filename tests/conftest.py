@@ -1,7 +1,7 @@
 import os
 
-# Die Tests prüfen die englischen Beschriftungen; Standard der Anwendung ist Deutsch.
-os.environ.setdefault("LASERWERK_LANG", "en")
+# Die Tests prüfen die englischen Beschriftungen; Standard der Anwendung ist Englisch.
+os.environ.setdefault("AXOLBEAM_LANG", "en")
 
 
 import pytest  # noqa: E402
@@ -20,8 +20,8 @@ import tempfile  # noqa: E402
 
 
 
-_SETDIR = tempfile.mkdtemp(prefix="laserwerk_test_settings_")
-os.environ["LASERWERK_CONFIG"] = _SETDIR
+_SETDIR = tempfile.mkdtemp(prefix="axolbeam_test_settings_")
+os.environ["AXOLBEAM_CONFIG"] = _SETDIR
 
 try:
     from PySide6 import QtCore as _QC
@@ -32,7 +32,7 @@ try:
 
     class QSettings(_QS):
         """setDefaultFormat() does not reach QSettings(organisation, program): on Windows that is always the registry. The
-        program asks core/usersettings.py and with it LASERWERK_CONFIG; this is the second lock, for a test that takes the
+        program asks core/usersettings.py and with it AXOLBEAM_CONFIG; this is the second lock, for a test that takes the
         variable away."""
 
         def __init__(self, *args, **kw):
@@ -62,9 +62,9 @@ def _reset_dialog_language(request, monkeypatch, tmp_path):
               "test_setup_wizard", "test_wizard_connect", "test_resize_slots", "test_rest_lows",
               "test_gui_material", "test_gui_stage9", "test_gui_stage10_fixes", "test_rework_1213c", "test_rework_1213d")
     if request.path.stem.startswith(german):
-        monkeypatch.setenv("LASERWERK_LANG", "de")
+        monkeypatch.setenv("AXOLBEAM_LANG", "de")
     # A previous window may have explicitly saved a language in its INI file.
-    monkeypatch.setenv("LASERWERK_CONFIG", str(tmp_path))
+    monkeypatch.setenv("AXOLBEAM_CONFIG", str(tmp_path))
     try:
         from axolbeam.gui import i18n_de
         i18n_de.LANGUAGE = "de"

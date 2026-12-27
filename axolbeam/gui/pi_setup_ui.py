@@ -1,8 +1,8 @@
-"""Assistant "Raspberry Pi einrichten" (menu Laser Tools): from an empty card to a paired Laserwerk-Pi.
+"""Assistant "Raspberry Pi einrichten" (menu Laser Tools): from an empty card to a paired AxolBeam-Pi.
 
 Pages: Start (model, newest image from the official list) -> Karte (only removable cards, explicit
 "erase" tick) -> Einstellungen (name, WLAN) -> Schreiben (download, check, write with one Windows
-admin question) -> Einschalten (card into the Pi; Laserwerk service, cameras and pairing over SSH)
+admin question) -> Einschalten (card into the Pi; AxolBeam service, cameras and pairing over SSH)
 -> Fertig. All work runs in threads; the window polls a queue. The logic is in axolbeam.pi_setup."""
 from __future__ import annotations
 from .winfit import PageStack, fit_resize, wizard_body
@@ -41,11 +41,12 @@ STAGE_TEXT = {"download": "Lade das Image", "verify": "Prüfe das Image", "clear
 
 
 def _no_prompts() -> bool:
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 def config_dir() -> str:
-    return os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    return profile_dir()
 
 
 SMALL_CARD = 8 << 30          # below this the card is tight; 16 GB recommended
@@ -770,7 +771,7 @@ class PiSetupWizard(QDialog):
             self.wifi_pw.setFocus()
 
     def check_existing(self) -> None:
-        """Is a Laserwerk-Pi already on the network? Then the new one needs another name. In the test mode only
+        """Is a AxolBeam-Pi already on the network? Then the new one needs another name. In the test mode only
         with a hook (never the real network)."""
         fn = self.discover_hook
         if fn is None:
@@ -858,7 +859,7 @@ class PiSetupWizard(QDialog):
 
 
         import secrets
-        job_dir = os.path.join(tempfile.gettempdir(), "laserwerk-flash-" + secrets.token_hex(16))
+        job_dir = os.path.join(tempfile.gettempdir(), "axolbeam-flash-" + secrets.token_hex(16))
         try:
             os.mkdir(job_dir)
             self._job = os.path.join(job_dir, "job.json")
@@ -1064,7 +1065,7 @@ class PiSetupWizard(QDialog):
         if w is None or not spec:
             return
         try:
-            w.device.connection = "laserwerk_pi"
+            w.device.connection = "axolbeam_pi"
             w.device.address = spec
             from ..camera.still import register_device
             register_device(w.device)

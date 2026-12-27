@@ -1,9 +1,9 @@
 #!/bin/sh
-# Laserwerk-Pi helper (installed as /usr/local/bin/laserwerk-pi). Run with sudo.
-#   laserwerk-pi koppeln            new 6-digit pairing code (10 minutes, 3 tries), also into the log
-#   laserwerk-pi geraete            paired PCs
-#   laserwerk-pi entfernen NAME     remove a paired PC
-#   laserwerk-pi status | log | neustart | hilfe
+# AxolBeam-Pi helper (installed as /usr/local/bin/axolbeam-pi). Run with sudo.
+#   axolbeam-pi pair               new 6-digit pairing code (10 minutes, 3 tries), also into the log
+#   axolbeam-pi clients            paired PCs
+#   axolbeam-pi remove NAME     remove a paired PC
+#   axolbeam-pi status | log | restart | help
 set -eu
 PREFIX=@PREFIX@
 DATA=@DATA@
@@ -20,7 +20,7 @@ as_service() {
 
 need_root() {
     if [ "$(id -u)" != 0 ]; then
-        echo "Bitte mit sudo aufrufen: sudo laserwerk-pi $1" >&2
+        echo "Run with sudo: sudo axolbeam-pi $1" >&2
         exit 1
     fi
 }
@@ -29,20 +29,20 @@ cmd=${1:-hilfe}
 [ $# -gt 0 ] && shift
 case "$cmd" in
     koppeln|pair)
-        need_root koppeln
+        need_root pair
         cd "$PREFIX/current"
         out=$(runuser -u "$SERVICE_USER" -- "$PY" -m axolbeam.pi pair --data "$DATA" "$@")
         echo "$out"
         logger -t laserwerk-pi -- "$out" 2>/dev/null || true
-        echo "In Laserwerk: Laser Tools > Laserwerk-Pi koppeln... > Suchen, Code eingeben, Koppeln."
+        echo "In AxolBeam, open Laser Tools and select Pi pairing. Search for the Pi, enter the code and select Pair."
         ;;
     geraete|clients)
-        need_root geraete
+        need_root clients
         as_service clients --data "$DATA" --list
         ;;
     entfernen|remove)
-        need_root entfernen
-        [ $# -ge 1 ] || { echo "Name fehlt: sudo laserwerk-pi entfernen NAME" >&2; exit 2; }
+        need_root remove
+        [ $# -ge 1 ] || { echo "Missing name: sudo axolbeam-pi remove NAME" >&2; exit 2; }
         as_service clients --data "$DATA" --remove "$1"
         ;;
     status)
@@ -52,7 +52,7 @@ case "$cmd" in
         exec journalctl -t laserwerk-pi -n 100 --no-pager
         ;;
     neustart|restart)
-        need_root neustart
+        need_root restart
         exec systemctl restart laserwerk-pi
         ;;
     hilfe|help|-h|--help)
@@ -61,7 +61,7 @@ case "$cmd" in
         cd "$PREFIX/current" && "$PY" -m axolbeam.pi --help
         ;;
     *)
-        echo "Unbekannt: $cmd (laserwerk-pi hilfe)" >&2
+        echo "Unknown command: $cmd (axolbeam-pi help)" >&2
         exit 2
         ;;
 esac

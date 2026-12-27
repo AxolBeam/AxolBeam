@@ -122,7 +122,7 @@ class MaterialLibrary:
         if not path:
             raise ValueError("Kein Dateiname")
         with open(path, "w", encoding="utf-8") as f:
-            json.dump({"format": "laserwerk-material-library", "version": 1,
+            json.dump({"format": "axolbeam-material-library", "version": 1,
                        "entries": [asdict(e) for e in self.entries]}, f, ensure_ascii=False, indent=1)
         self.path = path
         self.modified = False
@@ -215,6 +215,7 @@ class MaterialLibrary:
 
 
 def default_path() -> str:
-    base = os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    base = profile_dir()
     os.makedirs(base, exist_ok=True)
     return os.path.join(base, "material_library.lwlib")

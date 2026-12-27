@@ -2,7 +2,7 @@
 # camera %i (DEVICE, FORMAT, ENCODER, RES, FPS, PORT, CTRLS) are in /etc/laserwerk-pi/cam-%i.env.
 # Nice=10: the laser job server always comes first.
 [Unit]
-Description=AxolBeam Kamera %i (MJPEG-Stream)
+Description=AxolBeam camera %i (MJPEG stream)
 After=network-online.target
 
 [Service]

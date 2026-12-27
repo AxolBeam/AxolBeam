@@ -2,7 +2,7 @@
 
 speak(text) says the text in German (Microsoft neural voice via edge-tts, needs internet);
 without edge-tts or offline it falls back to a short beep. Never blocks the GUI.
-Switched off with LASERWERK_NO_SPEECH=1 (tests set it).
+Switched off with AXOLBEAM_NO_SPEECH=1 (tests set it).
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ class _Speaker(QObject):
         self._n = 0
 
     def say(self, text: str):
-        if os.environ.get("LASERWERK_NO_SPEECH") or os.environ.get("LASERWERK_NO_PROMPTS"):
+        if os.environ.get("AXOLBEAM_NO_SPEECH") or os.environ.get("AXOLBEAM_NO_PROMPTS"):
             return
         self._n += 1
         n = self._n
@@ -38,7 +38,7 @@ class _Speaker(QObject):
         try:
             import asyncio
             import edge_tts
-            path = os.path.join(tempfile.gettempdir(), f"laserwerk_say_{int(time.time() * 1000)}.mp3")
+            path = os.path.join(tempfile.gettempdir(), f"axolbeam_say_{int(time.time() * 1000)}.mp3")
             asyncio.run(edge_tts.Communicate(text, VOICE).save(path))
             if n == self._n:                 # only the newest message is spoken
                 self.ready.emit(path)

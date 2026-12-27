@@ -1,4 +1,4 @@
-"""Interactive tools of stage 8 on the work area: Edit Nodes, Trim, Radius,
+"""Interactive tools on the work area: Edit Nodes, Trim, Radius,
 Tangent Circle, Warp / Deform and Text. Each tool gets press / move / release /
 double / key / paint from the canvas while it is the active tool."""
 from __future__ import annotations

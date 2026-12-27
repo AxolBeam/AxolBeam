@@ -1,4 +1,4 @@
-"""Macros panel for the macros saved with this Laserwerk device."""
+"""Macros panel for the macros saved with this AxolBeam device."""
 from __future__ import annotations
 from .dialog_actions import DialogActions
 from .winfit import fit_resize

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Laserwerk-Pi: update. Runs on the Pi as root, three ways:
+# AxolBeam-Pi: update. Runs on the Pi as root, three ways:
 #
 #   sudo bash install/pi/update.sh                        git pull in this checkout, then install.sh --update
-#   sudo bash install/pi/update.sh laserwerk-pi.tar.gz    bundle from install_pi.ps1 (uses its own install.sh)
-#   sudo bash install/pi/update.sh laserwerk-0.2.0-py3-none-any.whl
+#   sudo bash install/pi/update.sh axolbeam-pi.tar.gz    bundle from install_pi.ps1 (uses its own install.sh)
+#   sudo bash install/pi/update.sh axolbeam-0.2.0-py3-none-any.whl
 #                                                         wheel of the axolbeam package (only unpacked, no pip)
 #
 # Other options (--dry-run, --force, --yes, --usb-port) go to install.sh. While a job runs the update
@@ -31,7 +31,7 @@ if [ -z "$ARCHIVE" ]; then
     if [ -d "$REPO/.git" ]; then
         owner=$(stat -c %U "$REPO")
         if [ "$DRY" = 1 ]; then
-            echo "  [Trockenlauf] git pull --ff-only in $REPO (als $owner)"
+            echo "  [Dry run] git pull --ff-only in $REPO (as $owner)"
         else
             echo "git pull in $REPO"
             if [ "$(id -u)" = 0 ] && [ "$owner" != root ]; then
@@ -41,31 +41,31 @@ if [ -z "$ARCHIVE" ]; then
             fi
         fi
     else
-        echo "Kein git-Checkout in $REPO: installiere die Dateien von hier."
+        echo "No Git checkout at $REPO. Installing local files."
     fi
     exec bash "$HERE/install.sh" --update "${PASS[@]}"
 fi
 
-[ -f "$ARCHIVE" ] || { echo "FEHLER: Datei nicht gefunden: $ARCHIVE" >&2; exit 1; }
-WORK=$(mktemp -d /tmp/laserwerk-update.XXXXXX)
+[ -f "$ARCHIVE" ] || { echo "ERROR: File not found: $ARCHIVE" >&2; exit 1; }
+WORK=$(mktemp -d /tmp/axolbeam-update.XXXXXX)
 cleanup() {
     case "$WORK" in
-        /tmp/laserwerk-update.??????) rm -r --one-file-system -- "$WORK" ;;
+        /tmp/axolbeam-update.??????) rm -r --one-file-system -- "$WORK" ;;
     esac
 }
 trap cleanup EXIT
 
 case "$ARCHIVE" in
     *.whl)
-        echo "Wheel entpacken: $ARCHIVE"
+        echo "Extract wheel: $ARCHIVE"
         python3 -m zipfile -e "$ARCHIVE" "$WORK"
-        [ -f "$WORK/axolbeam/pi/__init__.py" ] || { echo "FEHLER: kein laserwerk-Paket im Wheel" >&2; exit 1; }
+        [ -f "$WORK/axolbeam/pi/__init__.py" ] || { echo "ERROR: wheel does not contain the axolbeam package" >&2; exit 1; }
         bash "$HERE/install.sh" --update --source "$WORK" "${PASS[@]}"
         ;;
     *)
-        echo "Paket entpacken: $ARCHIVE"
+        echo "Extract package: $ARCHIVE"
         tar -xzf "$ARCHIVE" -C "$WORK"
-        [ -f "$WORK/install/pi/install.sh" ] || { echo "FEHLER: install/pi/install.sh fehlt im Paket" >&2; exit 1; }
+        [ -f "$WORK/install/pi/install.sh" ] || { echo "ERROR: install/pi/install.sh missing from package" >&2; exit 1; }
         bash "$WORK/install/pi/install.sh" --update "${PASS[@]}"
         ;;
 esac

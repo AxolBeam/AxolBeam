@@ -83,7 +83,7 @@ BY_ROWS = [0, 1, 2, 4, 7, 6, 5, 3]
 
 
 def numbers(marks) -> list[int]:
-    """The number shown at each mark. Marks of an older Laserwerk are stored row by row: they get their numbers once
+    """The number shown at each mark. Marks of an older AxolBeam are stored row by row: they get their numbers once
     around the bed as well. Their order in the list stays, measured places and the key stroke belong to it."""
     out = list(range(1, len(marks) + 1))
     if len(marks) == len(BY_ROWS):

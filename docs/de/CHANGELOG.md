@@ -1,3 +1,10 @@
+# AxolBeam Beta 2 · Neuerungen
+
+- Neue Profile starten auf Englisch. Deine gespeicherte Sprache bleibt erhalten.
+- Englische Hilfe und Glossar zeigen englische Überschriften und Erklärungen. Deutsche Anleitungen liegen unter docs/de.
+- Symbolpfad, Supportberichte, Exportnamen und Raspberry-Pi-Einrichtung wurden aktualisiert. Ältere Profile und Projektdateien bleiben lesbar.
+- Öffne nur eine Version gleichzeitig. Beide Betas verwenden innerhalb derselben Windows-Variante dasselbe Profil. Sichere deine Projekte vor dem Wechsel.
+
 # AxolBeam Beta 1 · Neuerungen
 
 - Kopf und Schriftzug stehen über dem Menü. Die Anzeige unterscheidet zwischen Pi-Ausfall, getrennter Lasersteuerung und reinem Lesezugriff. Prüfe nach einem Verbindungsverlust den Nullpunkt erneut. Das vollständige Maskottchen begrüßt dich beim ersten Start, am Anfang und Ende der Einrichtung und unter „Über AxolBeam“. Die Lizenztexte findest du offline unter Hilfe → Updates und Lizenz.

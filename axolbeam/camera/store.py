@@ -1,5 +1,5 @@
 """Camera list with sources, lens calibration and workspace alignments,
-kept in ~/.laserwerk/cameras.json; single cameras export to .lwcam files.
+kept in ~/.axolbeam/cameras.json; single cameras export to .lwcam files.
 
 Roles
   overview  fixed above the bed ("Overhead"); one of them is the main camera
@@ -25,13 +25,14 @@ from . import orient as OR
 from .calib import HeadCalibration, OverviewCalibration
 
 def config_dir() -> str:
-    """Read at every use: a test (or a second program) that sets LASERWERK_CONFIG after this
-    module was imported must never write into the user's real ~/.laserwerk."""
-    return os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    """Read at every use: a test (or a second program) that sets AXOLBEAM_CONFIG after this
+    module was imported must never write into the user's real ~/.axolbeam."""
+    from axolbeam import profile_dir
+    return profile_dir()
 
 
 CONFIG_DIR = config_dir()      # kept for old imports; use config_dir()
-USER_OVERVIEW_CALIB = os.environ.get("LASERWERK_TEST_CALIB", "")
+USER_OVERVIEW_CALIB = os.environ.get("AXOLBEAM_TEST_CALIB", "")
 ROLES = {"overview": "Overhead", "head": "Head", "other": "Other"}
 
 
@@ -458,7 +459,7 @@ class CameraConfig:
                             or "orient" in a and not OR.same(a["orient"], self.orient()))
 
     def head_orient_open(self) -> bool:
-        """The measuring-in was stored before Laserwerk noted how the picture was turned, and nobody was asked yet."""
+        """The measuring-in was stored before AxolBeam noted how the picture was turned, and nobody was asked yet."""
         return self.kind == "head" and bool(self.alignments) and self.alignments[-1].get("orient_unknown") == "ask"
 
     def answer_head_orient(self, as_now: bool) -> None:
@@ -494,7 +495,7 @@ class CameraConfig:
 
     def export(self, path: str) -> None:
         with open(path, "w", encoding="utf-8") as f:
-            json.dump({"laserwerk_camera": 1, "camera": self.to_dict()}, f, indent=1)
+            json.dump({"axolbeam_camera": 1, "camera": self.to_dict()}, f, indent=1)
 
     @classmethod
     def import_file(cls, path: str) -> "CameraConfig":

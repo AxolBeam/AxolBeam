@@ -14,11 +14,11 @@ ASSETS = files("axolbeam").joinpath("branding")
 def windows_identity():
     if sys.platform == "win32":
         import ctypes
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Laserwerk.Desktop")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("AxolBeam.Desktop")
 
 
 def application_icon():
-    return QIcon(str(ASSETS.joinpath("laserwerk.ico")))
+    return QIcon(str(ASSETS.joinpath("axolbeam.ico")))
 
 
 def artwork(name):

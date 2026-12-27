@@ -74,7 +74,7 @@ def controls(source: str) -> dict:
 
 
 def controls_supported(source: str) -> bool:
-    """Only USB cameras (DirectShow) let Laserwerk set exposure, focus and white balance."""
+    """Only USB cameras (DirectShow) let AxolBeam set exposure, focus and white balance."""
     return source.startswith("dshow:")
 
 
@@ -405,7 +405,7 @@ def load_endoskop(folder: str = DEFAULT_ENDOSKOP_DIR):
         lib = os.path.join(folder, "lib")
         if os.path.isdir(lib) and lib not in sys.path:
             sys.path.insert(0, lib)
-        spec = importlib.util.spec_from_file_location("laserwerk_endoskop_%d" % len(_endoskop_mods), path)
+        spec = importlib.util.spec_from_file_location("axolbeam_endoskop_%d" % len(_endoskop_mods), path)
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         _endoskop_mods[key] = mod

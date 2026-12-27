@@ -1,4 +1,4 @@
-"""Resume a job that the Pi interrupted (service or Pi restarted, plan 2.7).
+"""Resume a job that the Pi interrupted (service or Pi restarted).
 
 The new job comes from the PC with the existing start_here, from the move that belongs to job
 line max(0, N - BACK): N acknowledged lines only means "in the controller's buffer", not "burnt",

@@ -112,7 +112,7 @@ def _q(s: str) -> str:
 
 
 def cloud_init_files(st: Settings, instance_id: str | None = None) -> dict[str, str]:
-    iid = instance_id or f"laserwerk-{int(time.time())}"
+    iid = instance_id or f"axolbeam-{int(time.time())}"
     lines = ["#cloud-config", "manage_resolv_conf: false", "",
              f"hostname: {st.hostname}", "manage_etc_hosts: true",
              "packages:", "- avahi-daemon",
@@ -168,8 +168,8 @@ else
    echo 'PasswordAuthentication no' >> /etc/ssh/sshd_config
    systemctl enable ssh
 fi
-echo {q(st.user + " ALL=(ALL) NOPASSWD:ALL")} > /etc/sudoers.d/010_laserwerk-nopasswd
-chmod 440 /etc/sudoers.d/010_laserwerk-nopasswd
+echo {q(st.user + " ALL=(ALL) NOPASSWD:ALL")} > /etc/sudoers.d/010_axolbeam-nopasswd
+chmod 440 /etc/sudoers.d/010_axolbeam-nopasswd
 """
     if st.wifi_ssid:
         sh += f"if [ -f $IC ]; then $IC set_wlan {q(st.wifi_ssid)} {q(st.wifi_password)} {q(st.country)}; fi\n"
@@ -219,7 +219,7 @@ def ssh_key_pair(folder: str) -> tuple[str, str]:
     key = os.path.join(folder, "id_ed25519")
     if not os.path.exists(key):
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "laserwerk-pi-setup", "-f", key],
+        subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-C", "axolbeam-pi-setup", "-f", key],
                        check=True, capture_output=True, timeout=60, creationflags=flags)
     with open(key + ".pub", encoding="utf-8") as f:
         return key, f.read().strip()

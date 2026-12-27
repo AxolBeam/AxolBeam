@@ -1,4 +1,4 @@
-"""G-code for the controller kinds of a device profile (stage 13.2 - 13.4).
+"""G-code for the controller kinds of a device profile.
 
 The generator writes GRBL 1.1. This last step adapts it:
 * grbl_m3: no M4 (laser mode without dynamic power) -> M3
@@ -18,11 +18,11 @@ FIRMWARES = {
     "marlin": "Marlin",
     "smoothie": "Smoothieware",
 }
-# kinds of the reference program Laserwerk does not drive (shown, not selectable)
+# kinds of the reference program AxolBeam does not drive (shown, not selectable)
 LATER = ("Ruida", "K40 (Lihuiyu)", "Galvo (EZCAD)", "Trocen", "TopWisdom", "GCode Galvo", "Epilog", "xTool",
          "ACCELaser", "EZCad3")
 GRBL_LIKE = ("grbl", "grblhal", "fluidnc", "grbl_m3", "grbl_lpc")
-LIVE = GRBL_LIKE                 # these Laserwerk can drive directly; the others: file output
+LIVE = GRBL_LIKE                 # these AxolBeam can drive directly; the others: file output
 _S = re.compile(r"S(-?\d+(?:\.\d+)?)")
 
 

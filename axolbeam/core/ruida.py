@@ -301,7 +301,7 @@ def decode_rd(data: bytes, key: int | None = None) -> RuidaJob:
     return job
 
 
-# ------------------------------------------------------------------ Laserwerk document -> job
+# ------------------------------------------------------------------ AxolBeam document -> job
 def job_from_document(doc, device=None, key: int = DEFAULT_KEY, flip_y: bool = True, tol: float = 0.05,
                       selection_only=None) -> RuidaJob:
     """Paths of the output layers. Line layers become their outlines, fill layers scan lines (serpentine),

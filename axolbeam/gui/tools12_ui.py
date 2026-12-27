@@ -1,4 +1,4 @@
-"""Stage 12 in the window: Nesting, Material Test, Focus / Interval / Kerf test,
+"""Nesting, Material Test, Focus / Interval / Kerf test,
 Variable Text, Create Bar Code, Print and Cut (also with the head camera), Center
 Finder, Rotary Setup, Add Tabs, User Tools and the Material Library."""
 from __future__ import annotations
@@ -36,7 +36,7 @@ from .tool_window import save_json as _save_json
 
 
 def _no_prompts_env() -> bool:
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 def _apply_xf(m, xf):
@@ -279,7 +279,7 @@ class TextCodesMixin:
         return T.render_variable(params, self.vartext, self.doc, layer, laser_name=getattr(dev, "name", "") or "",
                                  lang=getattr(self, "language", "de"))
 
-    def make_variable_text(self, fmt: str, mode: str = "laserwerk") -> int:
+    def make_variable_text(self, fmt: str, mode: str = "axolbeam") -> int:
         """Selected texts become variable in this mode (expression fmt; empty = the text itself).
         mode 'normal' turns them back into plain text with the expression as text."""
         n = 0
@@ -1216,7 +1216,7 @@ class MaterialLibraryPanel(QWidget):
         return self.lib.find(key) if key else None
 
     def _ask_save(self) -> bool:
-        if not self.lib.modified or os.environ.get("LASERWERK_NO_PROMPTS"):
+        if not self.lib.modified or os.environ.get("AXOLBEAM_NO_PROMPTS"):
             return True
         a = QMessageBox.question(self, "Material Library", "Die Bibliothek wurde geändert. Speichern?",
                                  QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel)

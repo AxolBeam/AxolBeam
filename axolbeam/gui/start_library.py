@@ -1,7 +1,7 @@
 """Abfragen beim Start eines Auftrags: Materialwerte je Ebene (Bibliothek) und Fokus (Z-Achse).
 
 Die Logik steht in reinen Funktionen (ohne Oberfläche, testbar). Der Dialog ganz unten
-wird nur gebraucht, wenn wirklich gefragt wird (nicht bei Test / LASERWERK_NO_PROMPTS)."""
+wird nur gebraucht, wenn wirklich gefragt wird (nicht bei Test / AXOLBEAM_NO_PROMPTS)."""
 from __future__ import annotations
 
 from .dialog_actions import DialogActions

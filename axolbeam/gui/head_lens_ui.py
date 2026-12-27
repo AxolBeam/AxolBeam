@@ -449,7 +449,7 @@ class HeadLensWizard(WizardBase):
     def _lock(self, on: bool):
         """While the row runs only STOP is free: no arrows, no Home, no second "Messen", no page change."""
         self.pad.arrows.setEnabled(not on)
-        if hasattr(self.pad, "hint"):           # separate Home button in design-nova
+        if hasattr(self.pad, "hint"):           # separate Home button
             self.pad.hint.setEnabled(not on)
         self.keep_z.setEnabled(not on)
         self._offer_measure()

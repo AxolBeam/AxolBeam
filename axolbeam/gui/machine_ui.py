@@ -25,7 +25,8 @@ GRBL_UNITS = {
 
 
 def backup_dir() -> str:
-    base = os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    base = profile_dir()
     return os.path.join(base, "machine_backups")
 
 

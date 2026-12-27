@@ -2,7 +2,7 @@
 # Type=notify: the service sends READY=1 when it listens, then WATCHDOG=1 every second;
 # if that stops for WatchdogSec, systemd kills and restarts it (Restart=always).
 [Unit]
-Description=AxolBeam-Pi Jobserver
+Description=AxolBeam Pi job server
 After=network-online.target
 Wants=network-online.target
 StartLimitIntervalSec=0

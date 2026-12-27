@@ -1,7 +1,7 @@
-"""Client for the Laserwerk-Pi (LWP/1), synchronous on the outside.
+"""Client for the AxolBeam-Pi (LWP/1), synchronous on the outside.
 
 The connection runs in its own asyncio loop thread (one TLS stream, never touched from two
-threads). Used by the tests now and by the RemoteDriver on the PC later (stage R2).
+threads). Used by the tests now and by the RemoteDriver on the PC later.
 """
 from __future__ import annotations
 

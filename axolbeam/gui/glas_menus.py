@@ -623,16 +623,16 @@ def item_tip(obj: QWidget, gpos: QPoint):
 
 
 def _tiplog(*ws):
-    """LASERWERK_TIPLOG=1: every tooltip decision goes to ~/laserwerk_tips.log (for hunting wrong tips)."""
+    """AXOLBEAM_TIPLOG=1: every tooltip decision goes to ~/axolbeam_tips.log (for hunting wrong tips)."""
     import os
-    if not os.environ.get("LASERWERK_TIPLOG"):
+    if not os.environ.get("AXOLBEAM_TIPLOG"):
         return
     def d(w):
         if isinstance(w, QWidget):
             return f"{type(w).__name__}#{w.objectName()}[{w.toolTip()[:30]!r}]"
         return repr(w)
     try:
-        with open(os.path.join(os.path.expanduser("~"), "laserwerk_tips.log"), "a", encoding="utf-8") as f:
+        with open(os.path.join(os.path.expanduser("~"), "axolbeam_tips.log"), "a", encoding="utf-8") as f:
             f.write(" | ".join(d(w) for w in ws) + f" | cursor={QCursor.pos().x()},{QCursor.pos().y()}\n")
     except Exception:  # noqa: BLE001
         pass

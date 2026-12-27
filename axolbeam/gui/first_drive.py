@@ -54,7 +54,7 @@ class Consent:
         return self._driver() is self.d and self._counted() == self.at
 
     def homed(self) -> None:
-        """Laserwerk's own homing run belongs to this consent: one drive, but no STOP and no other link."""
+        """AxolBeam's own homing run belongs to this consent: one drive, but no STOP and no other link."""
         if self.at[3] is not None:
             self.at = (*self.at[:3], self.at[3] + 1)
 

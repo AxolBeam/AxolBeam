@@ -1,4 +1,4 @@
-"""After the first start of a freshly written card: find the Pi, install the Laserwerk service and the
+"""After the first start of a freshly written card: find the Pi, install the AxolBeam service and the
 camera streams over SSH (the key the card got), and pair this PC. Everything the window shows comes
 through log(line).
 
@@ -16,27 +16,27 @@ import time
 from ..pi import DEFAULT_PORT
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REMOTE_DIR = "laserwerk-pi-setup"
-CODE_RE = re.compile(r"Kopplungscode:\s*(\d{6})")
-CAM_RE = re.compile(r"^KAMERA (\d+) (.+)$", re.M)
+REMOTE_DIR = "axolbeam-pi-setup"
+CODE_RE = re.compile(r"(?:Pairing code|Kopplungscode):\s*(\d{6})")
+CAM_RE = re.compile(r"^(?:CAMERA|KAMERA) (\d+) (.+)$", re.M)
 
 
 PI_ASSETS = (
     "install/pi/cameras.sh",
-    "install/pi/files/99-laserwerk-laser.rules",
-    "install/pi/files/cam/99-laserwerk-endoskop.rules",
+    "install/pi/files/99-axolbeam-laser.rules",
+    "install/pi/files/cam/99-axolbeam-endoskop.rules",
     "install/pi/files/cam/endoskop_server.py",
-    "install/pi/files/cam/laserwerk-cam.sudoers",
-    "install/pi/files/cam/laserwerk-cam@.service",
-    "install/pi/files/cam/laserwerk-endoskop.service",
-    "install/pi/files/cam/laserwerk-snapshot.service",
+    "install/pi/files/cam/axolbeam-cam.sudoers",
+    "install/pi/files/cam/axolbeam-cam@.service",
+    "install/pi/files/cam/axolbeam-endoskop.service",
+    "install/pi/files/cam/axolbeam-snapshot.service",
     "install/pi/files/cam/libusb_package.py",
     "install/pi/files/cam/snapshot_full.py",
-    "install/pi/files/laserwerk-pi",
-    "install/pi/files/laserwerk-pi.env",
-    "install/pi/files/laserwerk-pi.service",
-    "install/pi/files/laserwerk-watchdog.conf",
-    "install/pi/files/laserwerk-wifi-powersave.conf",
+    "install/pi/files/axolbeam-pi",
+    "install/pi/files/axolbeam-pi.env",
+    "install/pi/files/axolbeam-pi.service",
+    "install/pi/files/axolbeam-watchdog.conf",
+    "install/pi/files/axolbeam-wifi-powersave.conf",
     "install/pi/install.sh",
     "install/pi/release_files.txt",
     "install/pi/uninstall.sh",
@@ -51,7 +51,7 @@ def bundle_files(root: str = ROOT) -> list[str]:
     if any(not re.fullmatch(r"axolbeam/(?:\w+/)*\w+\.py", name) for name in files):
         raise ValueError("Invalid service manifest")
     files.extend(PI_ASSETS)
-    files.append("docs/ANLEITUNG_RASPBERRY.md")
+    files.append("docs/RASPBERRY_PI.md")
     return files
 
 
@@ -171,17 +171,17 @@ def provision(host: str, user: str, key: str, known_hosts: str, log=print, stop=
         raise RuntimeError("Anmelden am Pi geht nicht (SSH-Schlüssel abgelehnt): " + out.strip()[-200:])
     log("Angemeldet. Warte, bis der Pi mit dem ersten Start fertig ist …")
     ssh.run("sudo cloud-init status --wait >/dev/null 2>&1 || true", 1200)
-    tmp_dir = tmp_dir or os.path.join(os.environ.get("TEMP", "."), "laserwerk-pi-setup")
+    tmp_dir = tmp_dir or os.path.join(os.environ.get("TEMP", "."), "axolbeam-pi-setup")
     os.makedirs(tmp_dir, exist_ok=True)
-    bundle = os.path.join(tmp_dir, "laserwerk-pi.tar.gz")
+    bundle = os.path.join(tmp_dir, "axolbeam-pi.tar.gz")
     endo = endoskop
     n = build_bundle(bundle, endoskop=endo or None)
     log(f"Übertrage AxolBeam ({n} Dateien) …")
-    rc, out = ssh.put(bundle, "laserwerk-pi.tar.gz")
+    rc, out = ssh.put(bundle, "axolbeam-pi.tar.gz")
     if rc:
         raise RuntimeError("Kopieren zum Pi ging nicht: " + out.strip()[-300:])
     rc, out = ssh.run(f"set -e; rm -rf ~/{REMOTE_DIR}; mkdir ~/{REMOTE_DIR}; "
-                      f"tar -xzf ~/laserwerk-pi.tar.gz -C ~/{REMOTE_DIR}", 120)
+                      f"tar -xzf ~/axolbeam-pi.tar.gz -C ~/{REMOTE_DIR}", 120)
     if rc:
         raise RuntimeError("Entpacken auf dem Pi ging nicht: " + out.strip()[-300:])
     log("Installiere den AxolBeam-Dienst (Pakete laden, 2–5 Minuten) …")
@@ -200,7 +200,7 @@ def provision(host: str, user: str, key: str, known_hosts: str, log=print, stop=
         for c in cams:
             log(f"Kamera {c['name']}: {c['url']}")
     if not m:
-        rc, out = ssh.run("sudo laserwerk-pi koppeln 2>&1", 60)
+        rc, out = ssh.run("sudo axolbeam-pi pair 2>&1", 60)
         m = CODE_RE.search(out)
     if not m:
         raise RuntimeError("Kein Kopplungscode vom Pi bekommen: " + out.strip()[-300:])
@@ -209,7 +209,7 @@ def provision(host: str, user: str, key: str, known_hosts: str, log=print, stop=
     if pair_fn is None:
         from ..remote import pairing
         pair_fn = pairing.pair
-    name = pc_name or os.environ.get("COMPUTERNAME", "Laserwerk-PC")
+    name = pc_name or os.environ.get("COMPUTERNAME", "AxolBeam-PC")
     pair_fn(host, DEFAULT_PORT, code, name)
     from ..remote.pairing import spec_of
     log("Gekoppelt.")

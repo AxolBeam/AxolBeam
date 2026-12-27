@@ -6,7 +6,7 @@ $INSUNITS (default mm).
 
 Layers: the colour of the entity (true colour, or colour number, or the colour
 of its DXF layer) goes to the nearest of the 30 palette colours. A DXF layer
-named like ours (C00 … C29, written by Laserwerk) keeps its number.
+named like ours (C00 … C29, written by AxolBeam) keeps its number.
 
 Loose LINE / ARC / open polylines whose ends meet (within 0.01 mm) are joined
 into one path; a path whose ends lie that close is closed. TEXT and MTEXT are

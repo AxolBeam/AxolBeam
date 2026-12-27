@@ -204,9 +204,9 @@ STYLE = _style(C)
 
 def apply(app) -> None:
     """Fusion style with the colours of the look, once per program: restyling every window is slow."""
-    if app.property("laserwerk_look"):
+    if app.property("axolbeam_look"):
         return
-    app.setProperty("laserwerk_look", True)
+    app.setProperty("axolbeam_look", True)
     try:
         from .glass import load_fonts
         load_fonts()

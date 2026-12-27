@@ -80,7 +80,7 @@ def write_error(kind: str, text: str) -> None:
             f.write(f"\n=== {time.strftime('%Y-%m-%d %H:%M:%S')} {kind} ===\n{text.rstrip()}\n")
     except OSError:
         pass
-    logging.getLogger("laserwerk").error("%s: %s", kind, text.strip().splitlines()[-1] if text.strip() else "")
+    logging.getLogger("axolbeam").error("%s: %s", kind, text.strip().splitlines()[-1] if text.strip() else "")
 
 
 class _History(logging.handlers.RotatingFileHandler):
@@ -104,7 +104,7 @@ def install(config_dir: str, version: str = "", on_error=None) -> str:
     """Start the rolling history and catch unhandled errors (main thread and worker threads).
     on_error(text) is called after an error was written (the window shows a hint). Safe to call twice."""
     d = log_dir(config_dir)
-    log = logging.getLogger("laserwerk")
+    log = logging.getLogger("axolbeam")
     if _state["handler"] is not None:
         log.removeHandler(_state["handler"])
         _state["handler"].close()
@@ -135,7 +135,7 @@ def install(config_dir: str, version: str = "", on_error=None) -> str:
 
 def uninstall() -> None:
     if _state["handler"] is not None:
-        logging.getLogger("laserwerk").removeHandler(_state["handler"])
+        logging.getLogger("axolbeam").removeHandler(_state["handler"])
         _state["handler"].close()
     _state.update(dir=None, handler=None)
     sys.excepthook = sys.__excepthook__

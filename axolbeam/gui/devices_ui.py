@@ -1,4 +1,4 @@
-"""Stage 13 in the window: Devices (Alt+Shift+D) with Find My Laser and Create Manually,
+"""Devices (Alt+Shift+D) with Find My Laser and Create Manually,
 controller kinds and connections, Custom GCode, extra devices (rules), the interface for
 other programs (port 19000, only this computer) and the File List of the controller."""
 from __future__ import annotations
@@ -24,7 +24,7 @@ from .small_tools_ui import FileListDialog
 
 
 def _no_prompts():
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 class WelcomeDialog(QDialog):
@@ -76,20 +76,20 @@ class CreateDeviceDialog(QDialog):
             it.setEnabled(False)
         self.conn = QComboBox()
         for k, t in (("serial", "Seriell / USB"), ("tcp", "Netzwerk (TCP/Telnet)"), ("websocket", "WebSocket"),
-                     ("laserwerk_pi", "Netzwerk (AxolBeam-Pi)")):
+                     ("axolbeam_pi", "Netzwerk (AxolBeam-Pi)")):
             self.conn.addItem(t, k)
         self.address = QLineEdit()
         examples = {"serial": "COM7", "tcp": "192.168.1.50:23", "websocket": "ws://192.168.1.50:81",
-                    "laserwerk_pi": "lwpi://axolbeam-pi.local"}
+                    "axolbeam_pi": "lwpi://axolbeam-pi.local"}
         self.conn.currentIndexChanged.connect(
             lambda: self.address.setPlaceholderText(examples.get(self.conn.currentData(), "")))
         self.address.setPlaceholderText(examples["serial"])
-        # Laserwerk-Pi: search and pair (6-digit code shown by the Pi), the address becomes lwpi://host:port
+        # AxolBeam-Pi: search and pair (6-digit code shown by the Pi), the address becomes lwpi://host:port
         self.b_pi_pair = QPushButton("Suchen / Koppeln …")
         self.b_pi_pair.clicked.connect(self.pi_pair)
         self.b_pi_pair.setVisible(False)
         self.conn.currentIndexChanged.connect(
-            lambda _i: self.b_pi_pair.setVisible(self.conn.currentData() == "laserwerk_pi"))
+            lambda _i: self.b_pi_pair.setVisible(self.conn.currentData() == "axolbeam_pi"))
         self.name = QLineEdit()
         self.name.setPlaceholderText(_tx("device.new.name_hint"))
         self.w, self.h = ExactSpin(), ExactSpin()
@@ -210,7 +210,7 @@ class CreateDeviceDialog(QDialog):
         p.firmware = self.kind.currentData() or "grbl"
         p.connection = self.conn.currentData()
         p.address = self.address.text().strip()
-        if p.connection == "laserwerk_pi" and p.address and not p.address.startswith("lwpi://"):
+        if p.connection == "axolbeam_pi" and p.address and not p.address.startswith("lwpi://"):
             from ..remote import pairing
             try:
                 p.address = pairing.spec_of(*pairing.parse_spec(p.address))
@@ -444,7 +444,7 @@ class DevicesMixin:
         from .pi_setup_ui import PiSetupWizard
         dlg = PiSetupWizard(self)
         self._pi_setup_dlg = dlg
-        if not os.environ.get("LASERWERK_NO_PROMPTS"):
+        if not os.environ.get("AXOLBEAM_NO_PROMPTS"):
             dlg.exec()
         return dlg
 

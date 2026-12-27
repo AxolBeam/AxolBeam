@@ -13,7 +13,7 @@ _LIMIT = 32 * 1024 * 1024
 
 
 def register_device(device):
-    if getattr(device, "connection", "") == "laserwerk_pi":
+    if getattr(device, "connection", "") in ("axolbeam_pi", "laserwerk_pi"):
         host = urlsplit(getattr(device, "address", "")).hostname
         if host:
             _hosts.add(host)

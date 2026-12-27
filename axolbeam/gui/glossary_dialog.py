@@ -42,7 +42,7 @@ def entry_html(e: dict, lang: str | None = None) -> str:
     other = e["en_name"] if lang == "de" else e["de_name"]
     mine = e[f"{lang}_name"].lower()
     core = other.split(" (")[0].lower()                 # "Rahmen (Frame)" beside "Frame": show "Rahmen" only
-    sub = "" if other.lower() in mine or core in mine else f" <span style='color:gray'>({html.escape(other.split(' (')[0])})</span>"
+    sub = "" if lang == "en" or other.lower() in mine or core in mine else f" <span style='color:gray'>({html.escape(other.split(' (')[0])})</span>"
     from .texts import t as _tx
     label = "Was macht es" if lang == "de" else "What it does"
     return (f"<h3>{head}{sub}</h3><p><b>{label}:</b> {html.escape(e[f'{lang}_short'])}</p>"

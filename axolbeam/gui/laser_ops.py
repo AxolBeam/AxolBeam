@@ -1,4 +1,4 @@
-"""Laser operations of the main window (stage 9): job options from the device
+"""Laser operations of the main window: job options from the device
 profile, Start From / Job Origin, checks before the start, frame (rectangle
 and rubber band, with laser on request), Fire, overrides, origins, finish
 position, continuous jog, machine settings, job log, start point tool,
@@ -37,7 +37,7 @@ def _rotary_on_a(r) -> bool:
 
 
 def _no_prompts() -> bool:
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 _STATE_DE = {"Idle": "Leerlauf", "Run": "Läuft", "Hold": "Pause", "Jog": "Fährt", "Home": "Referenzfahrt",
@@ -173,7 +173,7 @@ class LaserOpsMixin:
             self.canvas.refresh_page() if hasattr(self.canvas, "refresh_page") else None
 
     def tell_air_replaced(self, dev) -> None:
-        """The file of this device held an air command that Laserwerk does not know, M7 took its place."""
+        """The file of this device held an air command that AxolBeam does not know, M7 took its place."""
         old, dev.air_replaced = dev.air_replaced, ""
         if not old:
             return
@@ -730,7 +730,7 @@ class LaserOpsMixin:
         need = start_prep.needed(self, from_move)
         if not any(need.values()):
             return True
-        # one window for the answers and "Start" where the check is; the simulator and the Laserwerk-Pi as before
+        # one window for the answers and "Start" where the check is; the simulator and the AxolBeam-Pi as before
         marks = from_move is None and getattr(self, "_doc_override", None) is None \
             and not (hasattr(self, "_rotary_out") and _rotary_on_a(getattr(self, "rotary", None))) \
             and (getattr(self, "prefs", {}) or {}).get("marks_answer", "ask") == "yes"
@@ -1118,7 +1118,7 @@ class LaserOpsMixin:
             from .pattern_place import height_word      # a pattern burns at the height the user confirmed: the last word,
             self._warn("Start", height_word(self.device))       # on the lines that go out (leaves_height asks earlier)
             return
-        check = getattr(d, "check_job", None)     # Laserwerk-Pi: the same check as on the Pi (jobcheck)
+        check = getattr(d, "check_job", None)     # AxolBeam-Pi: the same check as on the Pi (jobcheck)
         if callable(check):
             refused = check(lines)
             if refused:
@@ -1239,7 +1239,7 @@ class LaserOpsMixin:
         """The yes before a job. False: no. A Check (start_check.py): yes to exactly these lines, checked already.
         After it there is only _hand_over(): whatever has to be reckoned or saved for the start is done by prep(),
         in a thread of its own while the check runs (no widgets in there), so that a STOP is never late.
-        True: yes on a way without that check (simulator, Laserwerk-Pi)."""
+        True: yes on a way without that check (simulator, AxolBeam-Pi)."""
         if beam and unsafe_switches(self.device):
             self._warn("Start", _txt("start.switches"))
             return False
@@ -1983,7 +1983,7 @@ class LaserOpsMixin:
         threading.Thread(target=deadline, daemon=True, name="laser-dot-end").start()
 
     def _mark_beam(self, d, token) -> None:
-        """Before the first line of a dot or of Fire, in the thread that sends it: should Laserwerk break down while the
+        """Before the first line of a dot or of Fire, in the thread that sends it: should AxolBeam break down while the
         beam is on, the next start says so, as after a job (_job_begins). Goes with the confirmed off. Not over the Pi,
         whose dead man switches off, and not for the simulator. Raises: the beam stays off."""
         if not self.bridge.is_real or getattr(d, "remote", False) is True:

@@ -101,7 +101,7 @@ HEAD_FEED = 3000.0      # mm/min for the moves of the head camera (laser off)
 
 
 def _no_prompts() -> bool:
-    return bool(os.environ.get("LASERWERK_NO_PROMPTS"))
+    return bool(os.environ.get("AXOLBEAM_NO_PROMPTS"))
 
 
 def state_path(device: str = "") -> str:
@@ -232,7 +232,7 @@ def _arrow(p: QPainter, a: QPointF, b: QPointF, color: QColor, width: float = 2.
 
 class BedSketch(QWidget):
     """The bed seen from above, front (where the user stands) at the bottom. Shows the corner
-    of the zero run (house), the zero point of the Laserwerk picture with its X/Y arrows,
+    of the zero run (house), the zero point of the AxolBeam picture with its X/Y arrows,
     the head and the directions of the test. In pick mode a click picks a corner."""
 
     cornerPicked = Signal(str)
@@ -247,7 +247,7 @@ class BedSketch(QWidget):
         self.head_corner: str | None = None
         self.moves: list[str] = []          # directions answered in the test
         self.pick = False
-        self.suggest: str | None = None     # the corner Laserwerk proposes while the question is open
+        self.suggest: str | None = None     # the corner AxolBeam proposes while the question is open
         self.hover: str | None = None
         self.setMouseTracking(True)
         self._t = 0.0
@@ -704,7 +704,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         return dlg
 
     def open_pi_pair(self):
-        """Opens the pairing dialog of the Laserwerk-Pi."""
+        """Opens the pairing dialog of the AxolBeam-Pi."""
         if self.win is not None and hasattr(self.win, "pi_pair_dialog"):
             return self.win.pi_pair_dialog()
         from .pi_ui import PiPairDialog
@@ -1689,7 +1689,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self._fill_card()
 
     def laser_facts(self) -> list[tuple[str, str, str]]:
-        """What Laserwerk knows about this laser: (name, value, source); source reported / typed / unknown."""
+        """What AxolBeam knows about this laser: (name, value, source); source reported / typed / unknown."""
         from ..core.dialect import FIRMWARES
         d, s = self.driver(), self.settings
         fw = FIRMWARES.get(getattr(self.profile, "firmware", ""), "GRBL")
@@ -3263,7 +3263,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self._who_changed()
 
     def _fresh_default(self) -> bool:
-        """Only the device Laserwerk made by itself at the first start, and it was never set up."""
+        """Only the device AxolBeam made by itself at the first start, and it was never set up."""
         try:
             return (len(D.names()) == 1 and not self.saved_state
                     and self.profile.name == DeviceProfile().name)
@@ -3515,7 +3515,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self.conn_label.setStyleSheet(_st(style))
         can = d is None and self.win is not None and not danger
         self.b_find.setVisible(can and not self._pending_found and self.current_key() == "connect")
-        self.b_sim.setVisible(can and bool(os.environ.get("LASERWERK_DEV")))
+        self.b_sim.setVisible(can and bool(os.environ.get("AXOLBEAM_DEV")))
         for b in (self.b_find, self.b_sim):
             b.setEnabled(not self.who_open())
         if d is not None and not self.settings and not getattr(self, "_auto_read", False):
@@ -4347,7 +4347,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self._update_safety()
 
     def suggested_corner(self) -> str:
-        """The corner Laserwerk proposes for the question "Steht der Kopf hier?". With homing: what the
+        """The corner AxolBeam proposes for the question "Steht der Kopf hier?". With homing: what the
         controller's $23 says with the usual directions (+X right, +Y back). Without: the zero corner of the
         profile, front left on most diode lasers. "" = no idea, the plain click question."""
         if self.homing():

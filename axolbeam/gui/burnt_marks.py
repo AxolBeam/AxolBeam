@@ -1,4 +1,4 @@
-"""The places of the marks that lie burnt on the bed, kept over a restart of Laserwerk.
+"""The places of the marks that lie burnt on the bed, kept over a restart of AxolBeam.
 
 <config>/marken_gebrannt.json. Only "marken_mm" (bed mm, mark 1 first) is needed; "bett" and "kamera", when they are there,
 must be those of now. The board itself nobody can check after a restart: the page asks the user to make sure."""
@@ -30,7 +30,7 @@ def _write(d: dict) -> None:
             json.dump(d, f)
         os.replace(path() + ".neu", path())
     except OSError:
-        pass                                    # then they last until Laserwerk is closed, as before
+        pass                                    # then they last until AxolBeam is closed, as before
 
 
 def _read() -> dict:

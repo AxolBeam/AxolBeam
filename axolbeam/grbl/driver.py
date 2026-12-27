@@ -529,7 +529,7 @@ class GrblDriver(DriveWatch, OffWatch, PowerWait, check.StartCheck, FirmwareGate
                     pass
 
     def _to_work(self, st) -> None:
-        """Controllers with a G54 offset in the profile: Laserwerk works in work coordinates everywhere.
+        """Controllers with a G54 offset in the profile: AxolBeam works in work coordinates everywhere.
         $10=0 controllers report WPos only: that is the work position already."""
         st.machine = st.mpos
         if st.mpos is None and st.wpos is not None:
@@ -777,7 +777,7 @@ class GrblDriver(DriveWatch, OffWatch, PowerWait, check.StartCheck, FirmwareGate
 
     def _confirm_status(self, timeout: float) -> None:
         """A greeting alone is not a connection: only a status report with a state and a position is. The word for
-        the state is not checked against a list: other firmware has more of them, and what Laserwerk does not know
+        the state is not checked against a list: other firmware has more of them, and what AxolBeam does not know
         never counts as idle."""
         end = time.monotonic() + timeout
         seq = self._status_seq

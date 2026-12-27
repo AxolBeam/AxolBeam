@@ -713,7 +713,7 @@ SIM_KINDS = {
 
 def from_env(time_scale: float = 1.0) -> "GrblSim":
     ""
-    kind = SIM_KINDS.get(os.environ.get("LASERWERK_SIM", "").strip().lower())
+    kind = SIM_KINDS.get(os.environ.get("AXOLBEAM_SIM", "").strip().lower())
     if not kind:
         return GrblSim(time_scale=time_scale)
     sim = GrblSim(time_scale=time_scale, **{k: v for k, v in kind.items() if k != "settings"})

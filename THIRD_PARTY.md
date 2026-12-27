@@ -17,7 +17,7 @@ This inventory covers selected source dependencies. See the [package notices](no
 | [edge-tts 7.4.3](https://pypi.org/project/edge-tts/7.4.3/) | Optional online speech | LGPL-3.0-only AND MIT |
 | [cryptography 51.0.1](https://pypi.org/project/cryptography/51.0.1/) | Optional Pi TLS support | Apache-2.0 OR BSD-3-Clause |
 | [pytest](https://docs.pytest.org/en/stable/license.html) | Development tests | MIT |
-| Hershey | Single-line fonts | axolbeam/fonts/LIZENZ.txt |
+| Hershey | Single-line fonts | axolbeam/fonts/LICENSE.txt |
 
 Optional integrations depend on separately supplied software. The EPS converter uses a local Ghostscript installation if present. No third-party endoscope driver is included. Check the dependencies of optional speech, media and Raspberry Pi integrations before distribution.
 

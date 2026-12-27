@@ -2,7 +2,7 @@
 license = "MPL-2.0"
 license-files = ["LICENSE", "BRANDING.md", "THIRD_PARTY.md", "notices/*.txt"]
 name = "axolbeam"
-version = "0.1.0b1"
+version = "0.1.0b2"
 description = "AxolBeam desktop workspace for GRBL design, camera alignment and job preparation"
 requires-python = ">=3.13"
 dependencies = ["pypdf>=7.4.2,<8", "pillow"]

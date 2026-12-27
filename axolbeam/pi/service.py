@@ -1,4 +1,4 @@
-"""The Laserwerk-Pi service (plan 2.2 - 2.6, 4.1): asyncio for the network, the unchanged
+"""The AxolBeam-Pi service: asyncio for the network, the unchanged
 GrblDriver with its own threads for GRBL. The bridge is loop.call_soon_threadsafe.
 
 Session flow: TLS -> server sends 'challenge' (nonce) -> client answers with 'hello'
@@ -8,7 +8,7 @@ answered. Requests carry 'id', answers 'type': 'result', 're': id, 'ok'.
 Stop, pause and resume go past every queue: they write the realtime bytes straight to the
 controller, from every logged-in client (also one that only watches).
 
-Guards (plan 4.2, 4.3): dead man for jogs and Fire of a client that sends keepalives (500 ms),
+Guards: dead man for jogs and Fire of a client that sends keepalives (500 ms),
 optional feed hold when the operator is gone for N s, send stall (5 s) -> feed hold, laser silent
 for 3 s -> job aborted and the port is opened again every 2 s (never resumed), systemd watchdog
 over NOTIFY_SOCKET, discovery answer on UDP 7421.
@@ -45,7 +45,7 @@ from ..grbl.off_watch import may_burn
 from ..grbl.protocol import Kind, Response, clean_gcode_line
 from ..transport import open_transport
 
-# realtime bytes a client may send (plan 2.3): ? ! ~ Ctrl-X, jog cancel, overrides
+# realtime bytes a client may send: ? ! ~ Ctrl-X, jog cancel, overrides
 RT_ALLOWED = {0x3F, 0x21, 0x7E, 0x18, 0x85} | set(range(0x90, 0x9E))
 RT_FOR_VIEWERS = {0x3F, 0x21, 0x18, 0x85}     # status, hold, stop, jog cancel (go on: operator only)
 RT_STOPS = {0x21, 0x18, 0x85}
@@ -1336,7 +1336,7 @@ class PiService:
             except BaseException as e:  # noqa: BLE001
                 self.start_error = e
                 self._ready.set()
-        self._thread = threading.Thread(target=run, daemon=True, name="laserwerk-pi")
+        self._thread = threading.Thread(target=run, daemon=True, name="axolbeam-pi")
         self._thread.start()
         if not self._ready.wait(timeout):
             raise RuntimeError("AxolBeam-Pi startet nicht")
@@ -1391,7 +1391,7 @@ class _DaemonExecutor(concurrent.futures.Executor):
                 fut.set_result(fn(*args, **kwargs))
             except BaseException as e:  # noqa: BLE001
                 fut.set_exception(e)
-        threading.Thread(target=run, daemon=True, name="laserwerk-pi-call").start()
+        threading.Thread(target=run, daemon=True, name="axolbeam-pi-call").start()
         return fut
 
 

@@ -48,7 +48,7 @@ def read_macros(path):
                     add(rec.get("name", ""), "\n".join(code))
         else:
             for rec in data if isinstance(data, list) else [data]:
-                # Legacy Laserwerk collections have no purpose. The cycle is
+                # Legacy AxolBeam collections have no purpose. The cycle is
                 # always checked separately, regardless of type or label.
                 if rec.get("purpose", "surface_focus") == "surface_focus":
                     add(rec.get("label", ""), rec.get("content"))

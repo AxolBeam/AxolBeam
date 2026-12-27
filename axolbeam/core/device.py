@@ -121,12 +121,12 @@ class DeviceProfile:
     # ---- Extensions
     api_port_enabled: bool = False
     api_port: int = 19000
-    # ---- device kind and connection (stage 13)
+    # ---- device kind and connection
     firmware: str = "grbl"                   # grbl, grblhal, fluidnc, grbl_m3, grbl_lpc, marlin, smoothie
-    connection: str = "serial"               # serial, tcp, websocket, laserwerk_pi
+    connection: str = "serial"               # serial, tcp, websocket, axolbeam_pi
     address: str = ""                        # COM port, host:port, ws://host:81 or lwpi://host:7420
     auto_connect: bool = False
-    pi_pause_on_loss: bool = False           # Laserwerk-Pi: feed hold after 10 s without the PC (plan 4.2)
+    pi_pause_on_loss: bool = False           # AxolBeam-Pi: feed hold after 10 s without the PC
     # ---- Custom GCode (empty = the firmware's usual command)
     cmd_laser_on: str = ""                   # replaces "M3 S0" / "M4 S0"
     cmd_laser_off: str = ""                  # replaces "M5 S0"
@@ -135,7 +135,7 @@ class DeviceProfile:
     # ---- extra devices: rules "on start / end / pause / error -> action"
     aux_rules: list = field(default_factory=list)   # dicts: event, kind (gcode/macro/url), value, delay
     rotary: dict = field(default_factory=dict)
-    # ---- Laser safety (Laserwerk)
+    # ---- Laser safety (AxolBeam)
     fire_max_power: float = 5.0              # Fire button is locked above this
     # ---- Optimization Settings
     optimize: OptimizeSettings = field(default_factory=OptimizeSettings)
@@ -173,6 +173,8 @@ class DeviceProfile:
     def from_dict(cls, d: dict) -> "DeviceProfile":
         known = {f.name for f in fields(cls)}
         p = cls(**{k: v for k, v in d.items() if k in known and k != "optimize"})
+        if p.connection == "laserwerk_pi":
+            p.connection = "axolbeam_pi"
         if isinstance(d.get("optimize"), dict):
             ok = {f.name for f in fields(OptimizeSettings)}
             p.optimize = OptimizeSettings(**{k: v for k, v in d["optimize"].items() if k in ok})
@@ -219,7 +221,8 @@ class DeviceProfile:
 
 
 def default_path() -> str:
-    base = os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    base = profile_dir()
     return os.path.join(base, "device.json")
 
 

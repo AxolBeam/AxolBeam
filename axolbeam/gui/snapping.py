@@ -1,4 +1,4 @@
-"""Snapping (stage 7.5): object snap to nodes, segment midpoints, centres,
+"""Snapping: object snap to nodes, segment midpoints, centres,
 intersections and lines, guide lines, alignment helper lines (Alt) and the grid.
 Pure geometry, no Qt, so it can be tested on its own."""
 from __future__ import annotations

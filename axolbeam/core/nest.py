@@ -1,4 +1,4 @@
-"""Nesting (stage 12.1): parts packed onto one plate with the packing tool of the
+"""Nesting: parts packed onto one plate with the packing tool of the
 project (packen_a3.py, Sparrow via spyrrow). A part is a group or a single shape;
 shapes lying inside another part's outline travel with it ("Innenformen mitnehmen").
 Parts that do not fit stay where they are and are reported."""

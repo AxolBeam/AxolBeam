@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 
 with tempfile.TemporaryDirectory() as profile:
-    os.environ.update(QT_QPA_PLATFORM="offscreen", LASERWERK_CONFIG=profile, LASERWERK_NO_PROMPTS="1")
+    os.environ.update(QT_QPA_PLATFORM="offscreen", AXOLBEAM_CONFIG=profile, AXOLBEAM_NO_PROMPTS="1")
     import av, cv2, ezdxf, numba, pypdf, serial, pyclipr, spyrrow, shiboken6
     from PySide6 import QtNetwork, QtMultimedia, QtPrintSupport, QtSerialPort, QtSvg
     from PySide6.QtWidgets import QApplication

@@ -7,7 +7,7 @@ from types import MappingProxyType
 
 from .protocol import clean_gcode_line
 
-# $30 (S value of full power) is the scale of every power Laserwerk sends: changed behind the device profile,
+# $30 (S value of full power) is the scale of every power AxolBeam sends: changed behind the device profile,
 # the same job burns with another power. It is not written at all; the profile (S max) follows the controller.
 PROTECTED = (30,)
 # "$...=" that stores and starts nothing: a jog (the drivers check it), showing a file of the SD card
@@ -190,7 +190,7 @@ class FirmwareGate:
 
     def _read_offset(self) -> dict[str, str]:
         """The work zero G54 the controller has stored ($#), in mm. With $13=1 the controller reports inches, its
-        position as well: nothing Laserwerk computes would be right then, so nothing is written."""
+        position as well: nothing AxolBeam computes would be right then, so nothing is written."""
         inches = self.settings().get(13)
         if not same_value(inches, 0):
             raise GrblError("Die Steuerung meldet in Zoll ($13=1). Stelle $13 im Fenster „Maschineneinstellungen“ auf 0. "

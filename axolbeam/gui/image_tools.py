@@ -1,4 +1,4 @@
-"""Images in the window (stage 11): import by drag and drop or clipboard, Crop
+"""Images in the window: import by drag and drop or clipboard, Crop
 Image, Apply / Remove Mask, Adjust Image (Alt+I), Trace Image (Alt+T),
 Convert to Bitmap (Ctrl+Shift+B), Save Processed Bitmap, Image options."""
 from __future__ import annotations
@@ -418,7 +418,8 @@ class AdjustImageDialog(QDialog):
             self.zoom.setValue(int(z * 100) / 100)
     # presets live next to the other settings
     def _preset_file(self):
-        base = os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+        from axolbeam import profile_dir
+        base = profile_dir()
         os.makedirs(base, exist_ok=True)
         return os.path.join(base, "image_presets.json")
 

@@ -1,13 +1,13 @@
 """Checkpoint of the running job, for "continue after an abort" (like a 3D printer).
 
-While a job runs (direct over USB or over the Laserwerk-Pi) Laserwerk keeps
+While a job runs (direct over USB or over the AxolBeam-Pi) AxolBeam keeps
 <config>/resume.json up to date: which job (its G-code beside it in resume_job.gcode, with
 sha256), how far GRBL has acknowledged it, why it stopped, and what a resume needs to be the
 same as at the start: device, Z reference and plate thickness, Start From / origin, the
 registration marks. Written atomically (temporary file, then replace), at most once a second
 while the job runs and at once when it ends. A finished job removes the checkpoint.
 
-A checkpoint still in state "läuft" when Laserwerk starts means Laserwerk was killed (crash,
+A checkpoint still in state "läuft" when AxolBeam starts means AxolBeam was killed (crash,
 power); the acknowledged count is then at most a second old. No Qt here (also used by tests).
 """
 from __future__ import annotations
@@ -215,7 +215,7 @@ def load(cfg: str | None = None) -> dict | None:
     c["gcode"] = raw.decode("utf-8").splitlines()
     c["invalid"] = validate(c)
     if c.get("state") == RUNNING:
-        c["crashed"] = True                  # nobody closed it: Laserwerk was killed
+        c["crashed"] = True                  # nobody closed it: AxolBeam was killed
         if not c.get("reason"):
             c["reason"] = "AxolBeam wurde unerwartet beendet"
     return c

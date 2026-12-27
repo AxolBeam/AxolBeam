@@ -1,4 +1,4 @@
-"""Linux-Ersatz fuer libusb_package: nutzt die System-libusb."""
+"""Linux adapter using the system libusb library."""
 import usb.backend.libusb1
 
 

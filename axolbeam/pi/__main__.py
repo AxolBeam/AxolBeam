@@ -26,7 +26,7 @@ def cmd_pair(argv) -> int:
     ap.add_argument("--minutes", type=float, default=10)
     a = ap.parse_args(argv)
     code = PairingWindow(os.path.join(a.data, "pairing.json")).open(a.minutes)
-    print(f"Kopplungscode: {code}  (gilt {a.minutes:g} Minuten, nach 3 Fehlversuchen verbraucht)", flush=True)
+    print(f"Pairing code: {code}  (valid for {a.minutes:g} minutes or three failed attempts)", flush=True)
     return 0
 
 
@@ -42,10 +42,10 @@ def cmd_clients(argv) -> int:
     a = ap.parse_args(argv)
     store = ClientStore(a.clients or os.path.join(a.data, "clients.json"))
     if a.remove:
-        print(f"{store.remove(a.remove)} Zugang/Zugänge entfernt")
+        print(f"{store.remove(a.remove)} access records removed")
     elif a.clear:
         store.clear()
-        print("Alle Zugänge entfernt")
+        print("All access records removed")
     else:
         for c in store.list():
             print(f"{c['id']}  {c['name']}  {c['created']}")
@@ -54,8 +54,8 @@ def cmd_clients(argv) -> int:
 
 def cmd_serve(argv) -> int:
     from .service import PiService
-    ap = argparse.ArgumentParser(prog="python -m axolbeam.pi", description="AxolBeam-Pi Jobserver")
-    ap.add_argument("--serial", default="sim", help="sim, tcp://host:port oder Port (/dev/laserwerk-grbl, COM7)")
+    ap = argparse.ArgumentParser(prog="python -m axolbeam.pi", description="AxolBeam-Pi job server")
+    ap.add_argument("--serial", default="sim", help="sim, tcp://host:port or a port (/dev/ttyUSB0, COM7)")
     ap.add_argument("--data", default=_default_data())
     ap.add_argument("--host", default="0.0.0.0")
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
@@ -63,14 +63,14 @@ def cmd_serve(argv) -> int:
     ap.add_argument("--cert")
     ap.add_argument("--key")
     ap.add_argument("--clients")
-    ap.add_argument("--travel", type=_travel, help="Arbeitsbereich, z. B. 443x397 (sonst $130/$131)")
-    ap.add_argument("--allow-m3", action="store_true", help="M3 mit S > 0 in Aufträgen erlauben")
-    ap.add_argument("--keep", type=int, default=20, help="so viele Aufträge aufbewahren")
-    ap.add_argument("--sim-scale", type=float, default=1.0, help="Simulator schneller als Echtzeit")
-    ap.add_argument("--pair", action="store_true", help="beim Start ein Kopplungsfenster öffnen")
-    ap.add_argument("--discovery-port", type=int, default=7421, help="UDP-Port für die Suche (-1 = aus)")
+    ap.add_argument("--travel", type=_travel, help="Work area, e.g. 443x397 (defaults to $130/$131)")
+    ap.add_argument("--allow-m3", action="store_true", help="Allow M3 with S > 0 in jobs")
+    ap.add_argument("--keep", type=int, default=20, help="Number of jobs to retain")
+    ap.add_argument("--sim-scale", type=float, default=1.0, help="Simulator speed multiplier")
+    ap.add_argument("--pair", action="store_true", help="Open a pairing window on startup")
+    ap.add_argument("--discovery-port", type=int, default=7421, help="Discovery UDP port (-1 disables discovery)")
     ap.add_argument("--pause-on-loss", type=float, default=0.0,
-                    help="Auftrag pausieren, wenn der Bediener so viele Sekunden weg ist (0 = aus)")
+                    help="Pause after this many seconds without the operator (0 disables this option)")
     a = ap.parse_args(argv)
     svc = PiService(a.data, serial=a.serial, host=a.host, port=a.port, sim_scale=a.sim_scale, travel=a.travel,
                     allow_m3=a.allow_m3, cert=a.cert, key=a.key, clients_file=a.clients, keep_jobs=a.keep,
@@ -79,15 +79,15 @@ def cmd_serve(argv) -> int:
 
     async def main():
         port = await svc.start()
-        print(f"AxolBeam-Pi {SERVICE_VERSION} bereit auf Port {port} (Laser: {a.serial}, "
-              f"GRBL {(svc.driver.version if svc.driver else None) or 'nicht verbunden'}, Bereich {svc.travel[0]:g} x {svc.travel[1]:g} mm)", flush=True)
+        print(f"AxolBeam-Pi {SERVICE_VERSION} ready on port {port} (Laser: {a.serial}, "
+              f"GRBL {(svc.driver.version if svc.driver else None) or 'disconnected'}, travel {svc.travel[0]:g} x {svc.travel[1]:g} mm)", flush=True)
         if svc.removed_uploads:
-            print(f"Unvollständige Uploads gelöscht: {', '.join(svc.removed_uploads)}", flush=True)
+            print(f"Removed incomplete uploads: {', '.join(svc.removed_uploads)}", flush=True)
         if svc.interrupted:
-            print(f"Unterbrochene Aufträge: {', '.join(svc.interrupted)} (werden nicht von selbst fortgesetzt)",
+            print(f"Interrupted jobs: {', '.join(svc.interrupted)} (automatic resume is disabled)",
                   flush=True)
         if a.pair:
-            print(f"Kopplungscode: {svc.open_pairing()}", flush=True)
+            print(f"Pairing code: {svc.open_pairing()}", flush=True)
         loop = asyncio.get_running_loop()
         for sig in (getattr(signal, "SIGTERM", None), getattr(signal, "SIGINT", None)):
             if sig is not None:

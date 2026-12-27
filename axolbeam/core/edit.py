@@ -1,4 +1,4 @@
-"""Editing functions without GUI (stage 7): numeric edits around an anchor,
+"""Editing functions without GUI: numeric edits around an anchor,
 align / distribute / same size / move / dock, measure, z-order, arrays,
 mirror across a line, two-point transform, auto-group, polygon and star
 shapes, circle from three points, selection helpers and the formula parser of

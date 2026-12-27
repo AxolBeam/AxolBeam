@@ -157,7 +157,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
         from .fresh_button import count_stops_of
         count_stops_of(self)
         self.sim: GrblSim | None = None
-        self.settings = usersettings.settings()     # with LASERWERK_CONFIG (tests, second profile) not the registry
+        self.settings = usersettings.settings()     # with AXOLBEAM_CONFIG (tests, second profile) not the registry
         self._early_theme()
         self.rules = Rules.load()
         self._load_layer_defaults()
@@ -830,7 +830,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
         content = self.doc_has_content() if hasattr(self, "doc_has_content") else bool(self.doc.shapes)
         if not self.dirty or not content and not self.undo_stack:
             return True
-        if os.environ.get("LASERWERK_NO_PROMPTS"):      # automatic tests
+        if os.environ.get("AXOLBEAM_NO_PROMPTS"):      # automatic tests
             return True
         ans = QMessageBox.question(self, "AxolBeam", "Das Dokument wurde geändert. Änderungen speichern?",
                                    QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel, QMessageBox.Save)
@@ -1118,7 +1118,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
             self._status_selection()
         self._show_import_notes(d, "Open")
         self._say_id_unclear(d)
-        if d.notes and d.notes_show and not os.environ.get("LASERWERK_NO_PROMPTS"):
+        if d.notes and d.notes_show and not os.environ.get("AXOLBEAM_NO_PROMPTS"):
             QMessageBox.information(self, "Notes", d.notes)
 
     def _say_id_unclear(self, d):
@@ -1200,7 +1200,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
                    "gefüllte Fläche gebrannt. Für Umrisse eine andere Farbe wählen oder den Modus auf Linie stellen.")
             self.status_state.setText(msg)
             self.console.write("Import: " + msg, "error")
-            if not os.environ.get("LASERWERK_NO_PROMPTS"):
+            if not os.environ.get("AXOLBEAM_NO_PROMPTS"):
                 QMessageBox.information(self, "Import", msg)
         self._show_import_notes(d, "Import")
 
@@ -1506,7 +1506,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
             msg = (f"{FIRMWARES.get(self.device.firmware, self.device.firmware)} steuert AxolBeam nicht direkt. "
                    "G-Code dafür speichern (File > Save G-code) und an der Steuerung starten.")
             self.console.write(msg, "error")
-            if not os.environ.get("LASERWERK_NO_PROMPTS"):
+            if not os.environ.get("AXOLBEAM_NO_PROMPTS"):
                 QMessageBox.information(self, "Connect", msg)
             self.laser.set_connected(False)
             return
@@ -1517,7 +1517,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
         try:
             sim = _sim_from_env() if spec == "sim" else None
             if spec.startswith("lwpi://") or (spec == "sim" and pi_local.wanted()):
-                drv = self._pi_driver(spec, sim)       # Laserwerk-Pi (test mode: simulator behind a local Pi)
+                drv = self._pi_driver(spec, sim)       # AxolBeam-Pi (test mode: simulator behind a local Pi)
             else:
                 drv = GrblDriver(open_transport(spec, sim=sim, baud=self.device.baud, dtr=self.device.dtr),
                                  rx_size=self.device.rx_size())
@@ -1685,7 +1685,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
             self.bridge.line.emit(_txt("beam.mark.failed", why=e), "error")
 
     def _job_begins(self, d, job) -> None:
-        """The mark is there before the first line of the job: should Laserwerk itself break down, the next start asks.
+        """The mark is there before the first line of the job: should AxolBeam itself break down, the next start asks.
         Not over the Pi (it goes on by itself) and not for the simulator."""
         if self.bridge.is_real:
             from ..core import beam_mark
@@ -1725,7 +1725,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
         question comes here; what connects by itself (quiet) never asks and never gets through."""
         if not self._beam_unknown:
             return False
-        if not quiet and not os.environ.get("LASERWERK_NO_PROMPTS") and QMessageBox.question(
+        if not quiet and not os.environ.get("AXOLBEAM_NO_PROMPTS") and QMessageBox.question(
                 self, _txt("beam.ask.title"), _txt("beam.ask"), QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No) == QMessageBox.Yes:
             self.beam_is_off()
@@ -1790,7 +1790,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
         self._beam_open = False
         self._fire_confirmed = False
         self._point_confirmed = None
-        if direct:                              # Laserwerk-Pi: disconnect is not stop
+        if direct:                              # AxolBeam-Pi: disconnect is not stop
             if d.busy:
                 try:
                     d.abort()

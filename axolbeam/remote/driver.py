@@ -1,4 +1,4 @@
-"""RemoteDriver: the GrblDriver interface for a Laserwerk-Pi (plan 2.5, 2.8, 4.2).
+"""RemoteDriver: the GrblDriver interface for a AxolBeam-Pi.
 
 The window uses it exactly like the GrblDriver. Differences on the inside:
 * start_job uploads the whole job (zlib), the Pi checks and streams it; the result is a JobResult
@@ -448,7 +448,7 @@ class RemoteDriver(DriveWatch, PowerWait, FirmwareGate):
         self._req("warning_seen", 5, text=text)
 
     def _connect_notes(self) -> list[str]:
-        """After connecting (Laserwerk restarted): the job at the Pi and its messages since its start."""
+        """After connecting (AxolBeam restarted): the job at the Pi and its messages since its start."""
         j = self.pi_job
         if not j:
             return []
@@ -1389,7 +1389,7 @@ class RemoteDriver(DriveWatch, PowerWait, FirmwareGate):
         self._job_done.wait(timeout)
         return self._job
 
-    # ------------------------------------------------------------ resume (plan 2.7)
+    # ------------------------------------------------------------ resume
     def interrupted(self) -> list[dict]:
         return list(self.welcome.get("interrupted") or [])
 

@@ -524,7 +524,7 @@ def machine_position(status) -> tuple[float, float] | None:
 
 def coordinate_frame(settings: dict | None, mpos) -> str:
     """Where the work area lies in machine coordinates, from the position the controller
-    reports (best right after homing): "positive" (0 ... $130/$131, what Laserwerk needs),
+    reports (best right after homing): "positive" (0 ... $130/$131, what AxolBeam needs),
     "negative" (stock GRBL without HOMING_FORCE_SET_ORIGIN: 0 ... -$130) or "unknown"
     (no position, or beyond the read travel)."""
     if mpos is None or len(mpos) < 2:
@@ -2086,7 +2086,7 @@ def scan_field_center(k: int, field: dict | None = None) -> tuple[float, float]:
 
 def picture_to_machine(x: float, y: float, width: float, height: float, origin: str = "bl",
                        swap_xy: bool = False) -> tuple[float, float]:
-    """A point of the Laserwerk picture (front left = 0/0) in machine coordinates, the same
+    """A point of the AxolBeam picture (front left = 0/0) in machine coordinates, the same
     mapping as the G-code generator (origin mirrors, swap_xy exchanges the axes)."""
     if origin in ("br", "tr"):
         x = width - x
@@ -2099,7 +2099,7 @@ def picture_to_machine(x: float, y: float, width: float, height: float, origin: 
 
 def machine_to_picture(x: float, y: float, width: float, height: float, origin: str = "bl",
                        swap_xy: bool = False) -> tuple[float, float]:
-    """The other way round: machine coordinates to the Laserwerk picture (front left = 0/0)."""
+    """The other way round: machine coordinates to the AxolBeam picture (front left = 0/0)."""
     if swap_xy:
         x, y = y, x
     if origin in ("br", "tr"):

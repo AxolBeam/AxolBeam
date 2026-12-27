@@ -459,8 +459,8 @@ EN_OF.update({
 # --- Einlinienschriften (SHX / Hershey)
 EN_OF.update({
     "SHX-Schrift laden …": "Load SHX font …",
-    "Lädt eine AutoCAD-Einlinienschrift (.shx) und legt sie im Benutzerordner (~/.laserwerk/fonts/) ab. Sie erscheint danach in der Schriftliste mit \"(Einlinie)\".":
-        "Loads an AutoCAD single-line font (.shx) and stores it in the user folder (~/.laserwerk/fonts/). It then appears in the font list marked \"(Einlinie)\" (single line).",
+    "Lädt eine AutoCAD-Einlinienschrift (.shx) und legt sie im Benutzerordner (fonts/) ab. Sie erscheint danach in der Schriftliste mit \"(Einlinie)\".":
+        "Loads an AutoCAD single-line font (.shx) and stores it in the user folder (fonts/). It then appears in the font list marked \"(Einlinie)\" (single line).",
     "SHX-Schrift laden": "Load SHX font",
     "AutoCAD-Schriften (*.shx)": "AutoCAD fonts (*.shx)",
     "Die Schrift konnte nicht geladen werden: ": "The font could not be loaded: ",

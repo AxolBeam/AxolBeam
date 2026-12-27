@@ -1,5 +1,5 @@
-"""Picture settings of a camera at the Laserwerk Pi (exposure, gain, focus, white balance) over the camera helper of
-the Pi (install/pi/files/cam/snapshot_full.py, port 8090). The Pi keeps the values; Laserwerk only shows and sends
+"""Picture settings of a camera at the AxolBeam Pi (exposure, gain, focus, white balance) over the camera helper of
+the Pi (install/pi/files/cam/snapshot_full.py, port 8090). The Pi keeps the values; AxolBeam only shows and sends
 them. No Qt here."""
 from __future__ import annotations
 

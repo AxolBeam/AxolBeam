@@ -1,11 +1,11 @@
 #!/bin/bash
-# Camera streams for Laserwerk on the Pi. Runs as root after install.sh (same user "laserwerk"):
+# Camera streams for AxolBeam on the Pi. Runs as root after install.sh (same user "laserwerk"):
 #   sudo bash install/pi/cameras.sh
 # Every USB video camera (UVC) gets an MJPEG stream through ustreamer: the first on port 8080, the
 # next on 8082, 8083, ... Cameras that send MJPEG themselves are passed through unchanged (no
 # re-encoding: a Pi 3 has neither CPU nor USB bandwidth to spare), at most 1920x1080.
 # Optional non-UVC cameras use the separate driver on port 8081 if supplied.
-# Output for the PC: one line per camera "KAMERA <port> <name>".
+# Output for the PC: one line per camera "CAMERA <port> <name>".
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -17,10 +17,10 @@ MAX_W=1920
 MAX_H=1080
 
 info() { printf '%s\n' "$*"; }
-die() { printf 'FEHLER: %s\n' "$*" >&2; exit 1; }
+die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 
-[ "$(id -u)" = 0 ] || die "bitte mit sudo starten"
-id "$SERVICE_USER" >/dev/null 2>&1 || die "Benutzer $SERVICE_USER fehlt: erst install.sh"
+[ "$(id -u)" = 0 ] || die "run with sudo"
+id "$SERVICE_USER" >/dev/null 2>&1 || die "User $SERVICE_USER is missing. Run install.sh first"
 
 endo=0
 if lsusb 2>/dev/null | grep -qiE 'ID (2ce3:3828|0329:2022)' && [ -f "$CAM/endoskop.py" ]; then
@@ -32,7 +32,7 @@ pkgs="ustreamer v4l-utils"
 missing=""
 for p in $pkgs; do dpkg -s "$p" >/dev/null 2>&1 || missing="$missing $p"; done
 if [ -n "$missing" ]; then
-    info "Pakete:$missing"
+    info "Packages:$missing"
     DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends $missing >/dev/null
 fi
 usermod -aG video "$SERVICE_USER"
@@ -44,7 +44,7 @@ if [ -f /etc/systemd/system/laserwerk-uebersicht.service ]; then
     systemctl disable --now laserwerk-uebersicht >/dev/null 2>&1 || true
     rm -f /etc/systemd/system/laserwerk-uebersicht.service
 fi
-install -m 644 "$CAM/laserwerk-cam@.service" /etc/systemd/system/laserwerk-cam@.service
+install -m 644 "$CAM/axolbeam-cam@.service" /etc/systemd/system/laserwerk-cam@.service
 systemctl daemon-reload
 
 # best mode of a camera: "FORMAT WxH" - MJPEG up to MAX_W x MAX_H, else YUYV up to 1280x720
@@ -80,7 +80,7 @@ for dev in /dev/v4l/by-path/*usb*-video-index0 /dev/v4l/by-id/*-video-index0; do
     [ -z "${seen[$real]:-}" ] || continue
     seen[$real]=1
     mode=$(best_mode "$dev" || true)
-    [ -n "$mode" ] || { info "übersprungen (kein Bildformat): $dev"; continue; }
+    [ -n "$mode" ] || { info "Skipped (no image format): $dev"; continue; }
     n=$((n + 1))
     fmt=${mode% *}
     res=${mode#* }
@@ -97,7 +97,7 @@ for dev in /dev/v4l/by-path/*usb*-video-index0 /dev/v4l/by-id/*-video-index0; do
     if [ -f "$ETC/cam-$n.env" ] && grep -qxF "DEVICE=$dev" "$ETC/cam-$n.env"; then
         ctrls=$(sed -n 's/^CTRLS=//p' "$ETC/cam-$n.env")
     fi
-    # set in Laserwerk for this camera: taken over, the file itself starts anew with the new numbers
+    # set in AxolBeam for this camera: taken over, the file itself starts anew with the new numbers
     if [ -f "$KEEP/cam-$n.env" ]; then
         if grep -qxF "# DEVICE=$dev" "$KEEP/cam-$n.env"; then
             ctrls=$(sed -n 's/^CTRLS=//p' "$KEEP/cam-$n.env")
@@ -116,7 +116,7 @@ CTRLS=$ctrls
 EOF
     systemctl enable "laserwerk-cam@$n" >/dev/null 2>&1
     systemctl restart "laserwerk-cam@$n"
-    info "KAMERA $port $name ($res)"
+    info "CAMERA $port $name ($res)"
     port=$((port + 1))
     [ $port = 8081 ] && port=8082
 done
@@ -134,32 +134,32 @@ done
 if [ $n -gt 0 ]; then
     install -d -m 755 /opt/laserwerk-cam
     install -m 644 "$CAM/snapshot_full.py" /opt/laserwerk-cam/
-    install -m 644 "$CAM/laserwerk-snapshot.service" /etc/systemd/system/laserwerk-snapshot.service
-    if visudo -cqf "$CAM/laserwerk-cam.sudoers"; then
-        install -m 440 -o root -g root "$CAM/laserwerk-cam.sudoers" /etc/sudoers.d/laserwerk-cam
+    install -m 644 "$CAM/axolbeam-snapshot.service" /etc/systemd/system/laserwerk-snapshot.service
+    if visudo -cqf "$CAM/axolbeam-cam.sudoers"; then
+        install -m 440 -o root -g root "$CAM/axolbeam-cam.sudoers" /etc/sudoers.d/laserwerk-cam
     else
-        info "WARNUNG: sudoers-Datei abgelehnt, Vollbild geht erst nach einer neuen Einrichtung"
+        info "WARNING: sudoers file rejected. Run setup again to enable full-resolution snapshots"
     fi
     systemctl daemon-reload
     systemctl enable laserwerk-snapshot >/dev/null 2>&1
     systemctl restart laserwerk-snapshot
-    info "VOLLBILD 8090 /snapshot4k"
+    info "SNAPSHOT 8090 /snapshot4k"
 fi
 
 if [ $endo = 1 ]; then
     install -d -m 755 /opt/laserwerk-cam
     install -d -o "$SERVICE_USER" -m 755 /var/lib/laserwerk-cam
     install -m 644 "$CAM/endoskop.py" "$CAM/libusb_package.py" "$CAM/endoskop_server.py" /opt/laserwerk-cam/
-    install -m 644 "$CAM/99-laserwerk-endoskop.rules" /etc/udev/rules.d/99-laserwerk-endoskop.rules
+    install -m 644 "$CAM/99-axolbeam-endoskop.rules" /etc/udev/rules.d/99-laserwerk-endoskop.rules
     udevadm control --reload
     udevadm trigger --subsystem-match=usb --attr-match=idVendor=2ce3 --attr-match=idProduct=3828
     udevadm trigger --subsystem-match=usb --attr-match=idVendor=0329 --attr-match=idProduct=2022
-    install -m 644 "$CAM/laserwerk-endoskop.service" /etc/systemd/system/laserwerk-endoskop.service
+    install -m 644 "$CAM/axolbeam-endoskop.service" /etc/systemd/system/laserwerk-endoskop.service
     systemctl daemon-reload
     systemctl enable laserwerk-endoskop >/dev/null 2>&1
     systemctl restart laserwerk-endoskop
-    info "KAMERA 8081 Endoskop (Kopfkamera)"
+    info "CAMERA 8081 Endoscope (head camera)"
 else
     systemctl daemon-reload
 fi
-[ $n -gt 0 ] || [ $endo = 1 ] || info "Keine Kamera am Pi gefunden."
+[ $n -gt 0 ] || [ $endo = 1 ] || info "No camera found on the Pi."

@@ -10,7 +10,8 @@ _owner: object = None       # the job the mark belongs to; None: a danger, which
 
 
 def path() -> str:
-    base = os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    base = profile_dir()
     return os.path.join(base, "beam_unknown")
 
 

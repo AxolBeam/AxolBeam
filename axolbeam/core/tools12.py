@@ -1,4 +1,4 @@
-"""Stage 12 tools without a window: material test, focus / interval / kerf test,
+"""Tools without a window: material test, focus / interval / kerf test,
 variable text, bar codes, print & cut alignment, centre finder.
 
 Test patterns are built as a separate Document: every field gets its own layer
@@ -203,7 +203,7 @@ def interval_test(intervals, x: float, y: float, size: float = 8.0, gap: float =
 
 def kerf_test(nominal: float = 3.0, step: float = 0.05, count: int = 9, x: float = 20.0, y: float = 20.0,
               depth: float = 10.0, cut_speed: float = 600.0, cut_power: float = 100.0, passes: int = 1) -> Document:
-    """Laserwerk addition: a comb with slots around the nominal thickness (e.g. 2.80 … 3.20 mm),
+    """AxolBeam addition: a comb with slots around the nominal thickness (e.g. 2.80 … 3.20 mm),
     each labelled, to find the press fit for the plate."""
     doc = Document()
     widths = [nominal + step * (k - (count - 1) / 2) for k in range(count)]
@@ -233,9 +233,9 @@ def kerf_test(nominal: float = 3.0, step: float = 0.05, count: int = 9, x: float
 
 
 
-VAR_MODES = ("normal", "serial", "datetime", "merge", "cutsetting", "laserwerk")
+VAR_MODES = ("normal", "serial", "datetime", "merge", "cutsetting", "axolbeam")
 VAR_MODE_LABEL = {"normal": "Normal", "serial": "Serial Number", "datetime": "Date/Time", "merge": "Merge/CSV",
-                  "cutsetting": "Cut Setting", "laserwerk": "AxolBeam-Codes (alt)"}
+                  "cutsetting": "Cut Setting", "axolbeam": "AxolBeam-Codes (alt)"}
 CSV_ENCODINGS = ("auto", "utf-8", "ansi", "utf-16")
 CSV_DELIMS = ("auto", ",", ";", "\t", "|")
 
@@ -618,11 +618,11 @@ def format_cutsetting(fmt: str, layer_of, layer: int, laser_name: str = "") -> s
 
 def var_mode_of(p: dict) -> str:
     """Mode of a text shape: 'normal' unless it is variable; old variable texts without a mode
-    keep the Laserwerk codes."""
+    keep the AxolBeam codes."""
     if not p.get("variable"):
         return "normal"
     m = p.get("var_mode")
-    return m if m in VAR_MODES else "laserwerk"
+    return m if m in VAR_MODES else "axolbeam"
 
 
 def render_variable(p: dict, vt: VarText, doc: Document | None = None, layer: int = 0,
@@ -663,7 +663,7 @@ _TOKEN = re.compile(r"%(\d*)(mo|n|d|h|m|s|y|D|M|Y|H|S)|\{(\d+)\}|\[([^\]]+)\]")
 
 
 def format_vartext(fmt: str, vt: VarText, now: _dt.datetime | None = None, layer_values: dict | None = None) -> str:
-    """Laserwerk codes of the first version (mode 'laserwerk', kept for older files):
+    """AxolBeam codes of the first version (mode 'axolbeam', kept for older files):
     %n serial number, %3n zero-padded to 3 digits; {0}, {1} CSV column of the current row;
     [name] cut setting value of the layer (power, speed, interval, passes);
     date/time: %y year, %mo month, %d day, %h hour, %m minute, %s second (all zero-padded);

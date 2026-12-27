@@ -1,4 +1,4 @@
-"""Text Options bar (stage 8.6.2), tool option field for the radius tool and the
+"""Text Options bar, tool option field for the radius tool and the
 Shape Properties window (8.8)."""
 from __future__ import annotations
 
@@ -304,7 +304,7 @@ class TextOptionsBar(QToolBar):
         self.font.setMinimumWidth(170)
         self.shx_btn = QPushButton("SHX-Schrift laden …")
         self.shx_btn.setToolTip("Lädt eine AutoCAD-Einlinienschrift (.shx) und legt sie im Benutzerordner "
-                                "(~/.laserwerk/fonts/) ab. Sie erscheint danach in der Schriftliste mit \"(Einlinie)\".")
+                                "(fonts/) ab. Sie erscheint danach in der Schriftliste mit \"(Einlinie)\".")
         self.shx_btn.clicked.connect(self.load_shx)
         groups = [
             group([(lab("Font"), 0, 0), (self.font, 0, 1, 1, 3), (lab("Height"), 0, 4), (self.height, 0, 5),
@@ -351,7 +351,7 @@ class TextOptionsBar(QToolBar):
         self._emit_key("font", self.font)
 
     def load_shx(self):
-        """SHX-Datei wählen, in ~/.laserwerk/fonts/ kopieren, Liste neu laden, Schrift wählen."""
+        """SHX-Datei wählen, in ~/.axolbeam/fonts/ kopieren, Liste neu laden, Schrift wählen."""
         from PySide6.QtWidgets import QFileDialog, QMessageBox
         from ..core import singleline
         path, _ = QFileDialog.getOpenFileName(self, "SHX-Schrift laden", "", "AutoCAD-Schriften (*.shx)")

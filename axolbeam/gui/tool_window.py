@@ -17,7 +17,8 @@ from .texts import bind, on_change, t
 
 # ------------------------------------------------------------------ small settings files, number fields
 def cfg_path(name: str) -> str:
-    base = os.environ.get("LASERWERK_CONFIG") or os.path.join(os.path.expanduser("~"), ".laserwerk")
+    from axolbeam import profile_dir
+    base = profile_dir()
     os.makedirs(base, exist_ok=True)
     return os.path.join(base, name)
 

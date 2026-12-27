@@ -505,7 +505,7 @@ class LayersPanel(QWidget):
         from PySide6.QtWidgets import QApplication, QMessageBox
         import os
         n = sum(1 for s in self.doc.shapes if s.layer == idx)
-        if not (QApplication.keyboardModifiers() & Qt.ShiftModifier) and not os.environ.get("LASERWERK_NO_PROMPTS"):
+        if not (QApplication.keyboardModifiers() & Qt.ShiftModifier) and not os.environ.get("AXOLBEAM_NO_PROMPTS"):
             if QMessageBox.question(self, "Ebene löschen",
                                     f"Ebene {self.doc.layer(idx).label} mit {n} Formen löschen?") != QMessageBox.Yes:
                 return
@@ -674,8 +674,8 @@ class DriverBridge(QObject):
     progress = Signal(object)
     connectedChanged = Signal(bool)
     referenced = Signal()          # surface measurement finished
-    link = Signal(bool)            # Laserwerk-Pi: link up / down
-    upload = Signal(int)           # Laserwerk-Pi: upload in %
+    link = Signal(bool)            # AxolBeam-Pi: link up / down
+    upload = Signal(int)           # AxolBeam-Pi: upload in %
     lost = Signal(str)             # direct link (USB) to the controller lost: why
     doubt = Signal(object)         # the driver that cannot say whether the beam is off (grbl/off_watch.py)
     ended = Signal(object)         # a callable run in the GUI thread: the end of a background order (_bg done=)
@@ -699,7 +699,7 @@ class DriverBridge(QObject):
                 extra = f"  ({codes.describe_alarm(r.code)})"
             prefix = ""
             if r.kind in (Kind.MESSAGE, Kind.ALARM, Kind.ERROR):
-                # messages, alarms and errors with their time; Laserwerk-Pi: when the Pi got them
+                # messages, alarms and errors with their time; AxolBeam-Pi: when the Pi got them
                 # (also those from a link outage), directly: when they arrived (same form both ways)
                 import time as _time
                 prefix = _time.strftime("[%H:%M:%S] ", _time.localtime(getattr(r, "time", None) or _time.time()))
@@ -711,7 +711,7 @@ class DriverBridge(QObject):
 
     @property
     def is_real(self) -> bool:
-        if getattr(self.drv, "simulated", False):        # Laserwerk-Pi with its simulator
+        if getattr(self.drv, "simulated", False):        # AxolBeam-Pi with its simulator
             return False
         return self.spec not in ("", "sim")
 
@@ -920,7 +920,7 @@ class LaserPanel(QWidget):
             g.setColumnStretch(c, 1)
         v.addLayout(g)
         v.addWidget(self.profile)
-        # Laserwerk's own job options: a section that folds away
+        # AxolBeam's own job options: a section that folds away
         self.optimize = ToggleSwitch("Optimize Cut Path")
         self.optimize.setChecked(True)
         self.cap = ExactSpin(); self.cap.setRange(1, 100); self.cap.setValue(100); self.cap.setSuffix(" %")
@@ -1001,7 +1001,7 @@ class LaserPanel(QWidget):
         cur = self.port.currentText()
         cur_data = self.port.currentData()
         self.port.clear()
-        dev = bool(os.environ.get("LASERWERK_DEV"))      # simulator/test entries only in developer mode
+        dev = bool(os.environ.get("AXOLBEAM_DEV"))      # simulator/test entries only in developer mode
         if dev:
             self.port.addItem("Simulator", "sim")
         try:

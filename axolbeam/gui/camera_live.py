@@ -612,7 +612,7 @@ LIST_MAX_H = 112        # lens window: the list of captures, about five lines
 
 class LensWizard(GlasBackground, QDialog):
     """Lens / fisheye correction from a printed chessboard (10 x 7 squares, 25 mm).
-    Hold the board in many places and angles; Laserwerk finds the corners itself.
+    Hold the board in many places and angles; AxolBeam finds the corners itself.
     The coverage map shows which parts of the picture are covered (9 fields)."""
 
     GRID = 3
@@ -1616,7 +1616,7 @@ class LensWizard(GlasBackground, QDialog):
         """Full lens fit (all variants with cross validation, some seconds) beside the window;
         wait=True computes right here (tests, "Fertig")."""
         if len(self.sets) < 5:
-            if not os.environ.get("LASERWERK_NO_PROMPTS"):
+            if not os.environ.get("AXOLBEAM_NO_PROMPTS"):
                 QMessageBox.information(self, "Linse", "Mindestens 5 Bilder (besser 9).")
             return
         if self._job is not None and self._job[0] == "lens":
@@ -1717,7 +1717,7 @@ class LensWizard(GlasBackground, QDialog):
         return order[:4]
 
     def _extend_plan(self) -> None:
-        """Four more tilted captures exactly where they are missing; then Laserwerk computes again."""
+        """Four more tilted captures exactly where they are missing; then AxolBeam computes again."""
         fields = self.weak_fields()
         self.PLAN = list(self.PLAN) + [(f, self.TILTS[i]) for i, f in enumerate(fields)]
         self._more = True

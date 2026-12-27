@@ -52,11 +52,11 @@ def main():
     summary = [f"#{number} · " + ", ".join(labels)]
     summary.extend("axolbeam/" + MODULES[k] for k in labels if k in MODULES)
     if related:
-        summary.append("Similar titles / Ähnliche Titel · " + ", ".join(f"#{n}" for n in related))
+        summary.append("Similar titles · " + ", ".join(f"#{n}" for n in related))
     if "needs-details" in labels:
-        summary.append("Check version and reproduction steps / Version und Schritte prüfen")
+        summary.append("Check version and reproduction steps")
     if "safety-review" in labels:
-        summary.append("Priority review · do not ask for a repeat / Vorrangig prüfen, keine Wiederholung verlangen.")
+        summary.append("Priority review · do not ask for a repeat")
     with open(os.environ["GITHUB_STEP_SUMMARY"],"a",encoding="utf-8") as f:
         f.write("\n\n".join(summary)+"\n")
 
