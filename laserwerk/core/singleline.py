@@ -12,7 +12,8 @@ BUILTIN_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 
 
 def user_dir() -> str:
-    return os.path.join(os.path.expanduser("~"), ".laserwerk", "fonts")
+    from .devices import config_dir
+    return os.path.join(config_dir(), "fonts")
 
 
 # ------------------------------------------------------------------ Grundtypen

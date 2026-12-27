@@ -17,7 +17,7 @@ Open PowerShell in the same folder and run the launcher again.
 .\.venv\Scripts\axolbeam.exe
 ~~~
 
-Before changing versions, finish any job and close the app. Keep a backup of your work. Extract new source into a separate folder and repeat setup there. Existing user profiles can be shared across versions. Review settings before use. The optional Raspberry Pi tools require the **pi** extra.
+Before changing versions, finish any job and close the app. Keep a backup of your work. Extract new source into a separate folder and repeat setup there. Source builds keep their own profile. The Windows launcher uses %LOCALAPPDATA%\AxolBeam\Installed for installed copies and %LOCALAPPDATA%\AxolBeam\Portable for portable copies. Each starts fresh and keeps its profile across updates and reinstalls. Review settings before use. The optional Raspberry Pi tools require the **pi** extra.
 
 ### Deutsch
 
