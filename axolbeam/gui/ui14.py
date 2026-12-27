@@ -283,7 +283,7 @@ HELP = {
 
 
 # Public support URL.
-COMMUNITY_URL = "https://github.com/rhiemo/AxolBeam"
+COMMUNITY_URL = "https://github.com/AxolBeam/AxolBeam"
 
 
 def license_directory():

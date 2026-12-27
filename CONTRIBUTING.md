@@ -6,9 +6,9 @@ English and German reports are welcome.
 
 | What | How |
 | --- | --- |
-| Test the first five minutes | Follow the [offline exercise](GETTING_STARTED.md) and tell us in [Discussions](https://github.com/rhiemo/AxolBeam/discussions) which step made you pause. |
+| Test the first five minutes | Follow the [offline exercise](GETTING_STARTED.md) and tell us in [Discussions](https://github.com/AxolBeam/AxolBeam/discussions) which step made you pause. |
 | Share your laser | Fill in a [device report](DEVICES.md) about a setup you already use. No extra test run is needed. |
-| Improve the wording | Suggest a clearer label, tooltip or translation in an [issue](https://github.com/rhiemo/AxolBeam/issues/new/choose). |
+| Improve the wording | Suggest a clearer label, tooltip or translation in an [issue](https://github.com/AxolBeam/AxolBeam/issues/new/choose). |
 | Show what you made | Post a picture in Discussions. Crop out private details first. |
 
 ## Contribute code or files

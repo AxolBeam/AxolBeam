@@ -2,13 +2,13 @@
 
 Open a two-layer flower, change what you see and save your own copy. Leave the machine disconnected. The exercise works without a controller, camera or GitHub account. Both layers have zero power. Leave those settings unchanged. There is no need to start a job.
 
-[Download source ZIP](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip) · [Discussions](https://github.com/rhiemo/AxolBeam/discussions) · [Report an issue](https://github.com/rhiemo/AxolBeam/issues/new/choose) · [Device reports](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice)
+[Download source ZIP](https://github.com/AxolBeam/AxolBeam/archive/refs/heads/main.zip) · [Discussions](https://github.com/AxolBeam/AxolBeam/discussions) · [Report an issue](https://github.com/AxolBeam/AxolBeam/issues/new/choose) · [Device reports](https://github.com/AxolBeam/AxolBeam/issues?q=label%3Adevice)
 
 [Using F1 and the illustrated help](HELP.md) · [Glossary](GLOSSARY.md)
 
 ## 1. Start the editor
 
-[Download Beta 2 for Windows x64](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.2). Run **Setup.exe** and open **AxolBeam Beta 2** from the Start menu, or extract the entire **Portable.zip** and open **AxolBeam.exe**. Both editions include Python. On first launch, approve the 275 MB library download from PyPI. Each file is verified before extraction. No additional downloads are needed for this exercise. If Windows warns about an unknown publisher, [check the file first](WINDOWS.md#if-windows-shows-a-warning). Skip the commands below.
+[Download Beta 2 for Windows x64](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2). Run **Setup.exe** and open **AxolBeam Beta 2** from the Start menu, or extract the entire **Portable.zip** and open **AxolBeam.exe**. Both editions include Python. On first launch, approve the 275 MB library download from PyPI. Each file is verified before extraction. No additional downloads are needed for this exercise. If Windows warns about an unknown publisher, [check the file first](WINDOWS.md#if-windows-shows-a-warning). Skip the commands below.
 
 **Building from source** requires 64-bit Python 3.13. Download the source ZIP above and extract it. Open PowerShell in the folder containing **pyproject.toml**. The first two commands create an isolated environment and download the dependencies. The last two select English for a fresh profile and open AxolBeam.
 

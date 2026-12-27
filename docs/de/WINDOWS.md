@@ -1,12 +1,12 @@
 # Windows
 
-[Windows-Download](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.2) · Setup starten oder die portable ZIP entpacken und AxolBeam.exe öffnen. Bei der ersten Nutzung werden rund 275 MB Bibliotheken von PyPI geladen. Beide Pakete sind unsigniert.
+[Windows-Download](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2) · Setup starten oder die portable ZIP entpacken und AxolBeam.exe öffnen. Bei der ersten Nutzung werden rund 275 MB Bibliotheken von PyPI geladen. Beide Pakete sind unsigniert.
 
 ### Wenn Windows warnt
 
 Die Beta-Dateien sind nicht signiert. Windows zeigt deshalb eventuell **Der Computer wurde durch Windows geschützt** und einen unbekannten Herausgeber.
 
-1. Prüfe, ob die Datei von der [Downloadseite von AxolBeam](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.2) stammt.
+1. Prüfe, ob die Datei von der [Downloadseite von AxolBeam](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2) stammt.
 2. Öffne PowerShell im Download-Ordner und berechne die Prüfsumme. Setze den Namen deiner Datei ein.
 
 ~~~powershell

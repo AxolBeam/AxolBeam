@@ -4,9 +4,9 @@
 
 | Was | Wie |
 | --- | --- |
-| Die ersten fünf Minuten testen | Mach die [Übung ohne Laser](GETTING_STARTED.md) und schreib in den [Diskussionen](https://github.com/rhiemo/AxolBeam/discussions), wo du hängen geblieben bist. |
+| Die ersten fünf Minuten testen | Mach die [Übung ohne Laser](GETTING_STARTED.md) und schreib in den [Diskussionen](https://github.com/AxolBeam/AxolBeam/discussions), wo du hängen geblieben bist. |
 | Deinen Laser vorstellen | Fülle einen [Gerätebericht](DEVICES.md) zu deinem vorhandenen Aufbau aus. Ein zusätzlicher Testlauf ist nicht nötig. |
-| Texte verbessern | Schlage eine klarere Beschriftung oder Übersetzung in einer [Meldung](https://github.com/rhiemo/AxolBeam/issues/new/choose) vor. |
+| Texte verbessern | Schlage eine klarere Beschriftung oder Übersetzung in einer [Meldung](https://github.com/AxolBeam/AxolBeam/issues/new/choose) vor. |
 | Dein Werk zeigen | Stell ein Bild in die Diskussionen. Schneide private Details vorher ab. |
 
 ## Mit Code oder Dateien

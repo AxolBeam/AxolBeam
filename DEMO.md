@@ -59,4 +59,4 @@ The [test](tests/test_rosette.py) generates a shifted overview and close-ups. It
 
 [Try the flower](GETTING_STARTED.md) · [Send feedback](SUPPORT.md) · [Back to AxolBeam](README.md)
 
-[Download source ZIP](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip) · [Discussions](https://github.com/rhiemo/AxolBeam/discussions) · [Report an issue](https://github.com/rhiemo/AxolBeam/issues/new/choose) · [Device reports](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice)
+[Download source ZIP](https://github.com/AxolBeam/AxolBeam/archive/refs/heads/main.zip) · [Discussions](https://github.com/AxolBeam/AxolBeam/discussions) · [Report an issue](https://github.com/AxolBeam/AxolBeam/issues/new/choose) · [Device reports](https://github.com/AxolBeam/AxolBeam/issues?q=label%3Adevice)

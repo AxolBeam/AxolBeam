@@ -4,7 +4,7 @@
 
 Draw a design, line it up with a camera view of your workpiece and send it to your GRBL laser over USB or Wi-Fi. AxolBeam is a free, open source Windows app for laser cutters and engravers.
 
-**[Download Beta 2 for Windows 10/11](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.2)** &nbsp; · &nbsp; [Try it without a laser](GETTING_STARTED.md) &nbsp; · &nbsp; [Picture tour](DEMO.md) &nbsp; · &nbsp; [Deutsch](README.de.md)
+**[Download Beta 2 for Windows 10/11](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2)** &nbsp; · &nbsp; [Try it without a laser](GETTING_STARTED.md) &nbsp; · &nbsp; [Picture tour](DEMO.md) &nbsp; · &nbsp; [Deutsch](README.de.md)
 
 [![The AxolBeam editor showing the example flower and its two layers, Petals and Filigree](images/studio-en.png)](GETTING_STARTED.md)
 
@@ -49,7 +49,7 @@ You choose and confirm registration marks before a job. If it is interrupted, Ax
 
 ## Will it work with my laser?
 
-AxolBeam is made for GRBL controllers. The setup wizard compares the values from your controller with model references and shows you the differences. A model in that list is a reference, not a tested device. [Look at existing device reports](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice) or [add yours](DEVICES.md).
+AxolBeam is made for GRBL controllers. The setup wizard compares the values from your controller with model references and shows you the differences. A model in that list is a reference, not a tested device. [Look at existing device reports](https://github.com/AxolBeam/AxolBeam/issues?q=label%3Adevice) or [add yours](DEVICES.md).
 
 ## Join in
 
@@ -57,9 +57,9 @@ AxolBeam is young, and your first five minutes with it are the most useful feedb
 
 | You want to… | Go here |
 | --- | --- |
-| Ask a question or show your work | [Discussions](https://github.com/rhiemo/AxolBeam/discussions) |
+| Ask a question or show your work | [Discussions](https://github.com/AxolBeam/AxolBeam/discussions) |
 | Tell us how your laser behaves | [Device report](DEVICES.md) |
-| Report a problem or suggest an idea | [New issue](https://github.com/rhiemo/AxolBeam/issues/new/choose) |
+| Report a problem or suggest an idea | [New issue](https://github.com/AxolBeam/AxolBeam/issues/new/choose) |
 | Improve a translation, the docs or the code | [Contributing](CONTRIBUTING.md) |
 | Report unexpected machine behavior | [Private report](SECURITY.md) |
 
@@ -67,7 +67,7 @@ Press **Watch → Custom → Releases** at the top of this page to hear about ne
 
 ## More
 
-[Help](HELP.md) · [Glossary](GLOSSARY.md) · [Windows notes](WINDOWS.md) · [Release notes](CHANGELOG.md) · [How versions work](VERSIONING.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Source ZIP](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip)
+[Help](HELP.md) · [Glossary](GLOSSARY.md) · [Windows notes](WINDOWS.md) · [Release notes](CHANGELOG.md) · [How versions work](VERSIONING.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md) · [Source ZIP](https://github.com/AxolBeam/AxolBeam/archive/refs/heads/main.zip)
 
 ### License
 

@@ -4,7 +4,7 @@
 
 Zeichne ein Motiv, richte es am Kamerabild deines Werkstücks aus und schicke es per USB oder WLAN an deinen GRBL-Laser. AxolBeam ist eine kostenlose, quelloffene Windows-App für Lasercutter und Gravierer.
 
-**[Beta 2 für Windows 10/11 herunterladen](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.2)** &nbsp; · &nbsp; [Ohne Laser ausprobieren](docs/de/GETTING_STARTED.md) &nbsp; · &nbsp; [Bildrundgang (Englisch)](DEMO.md) &nbsp; · &nbsp; [English](README.md)
+**[Beta 2 für Windows 10/11 herunterladen](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2)** &nbsp; · &nbsp; [Ohne Laser ausprobieren](docs/de/GETTING_STARTED.md) &nbsp; · &nbsp; [Bildrundgang (Englisch)](DEMO.md) &nbsp; · &nbsp; [English](README.md)
 
 [![Die Beispielblume mit den beiden Ebenen Petals und Filigree](images/studio-de.png)](docs/de/GETTING_STARTED.md)
 
@@ -49,7 +49,7 @@ Vor dem Auftrag setzt und bestätigst du Passmarken. Nach einer Unterbrechung ka
 
 ## Läuft es mit meinem Laser?
 
-AxolBeam ist für GRBL-Steuerungen gemacht. Der Assistent vergleicht die Werte deiner Steuerung mit Modellangaben und zeigt dir die Unterschiede. Ein Modell in dieser Liste ist eine Vorlage, kein getestetes Gerät. [Geräteberichte ansehen](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice) oder [einen eigenen schreiben](docs/de/DEVICES.md).
+AxolBeam ist für GRBL-Steuerungen gemacht. Der Assistent vergleicht die Werte deiner Steuerung mit Modellangaben und zeigt dir die Unterschiede. Ein Modell in dieser Liste ist eine Vorlage, kein getestetes Gerät. [Geräteberichte ansehen](https://github.com/AxolBeam/AxolBeam/issues?q=label%3Adevice) oder [einen eigenen schreiben](docs/de/DEVICES.md).
 
 ## Mach mit
 
@@ -57,9 +57,9 @@ AxolBeam ist jung, und deine ersten fünf Minuten damit helfen uns am meisten. P
 
 | Du möchtest … | Hier entlang |
 | --- | --- |
-| etwas fragen oder dein Werk zeigen | [Diskussionen](https://github.com/rhiemo/AxolBeam/discussions) |
+| etwas fragen oder dein Werk zeigen | [Diskussionen](https://github.com/AxolBeam/AxolBeam/discussions) |
 | berichten, wie dein Laser läuft | [Gerätebericht](docs/de/DEVICES.md) |
-| ein Problem melden oder eine Idee vorschlagen | [Neue Meldung](https://github.com/rhiemo/AxolBeam/issues/new/choose) |
+| ein Problem melden oder eine Idee vorschlagen | [Neue Meldung](https://github.com/AxolBeam/AxolBeam/issues/new/choose) |
 | Übersetzung, Anleitung oder Code verbessern | [Mitmachen](docs/de/CONTRIBUTING.md) |
 | unerwartetes Verhalten der Maschine melden | [Vertraulich melden](docs/de/SECURITY.md) |
 
@@ -67,6 +67,6 @@ Mit **Watch → Custom → Releases** oben auf dieser Seite erfährst du von neu
 
 ## Mehr
 
-[Anleitung](docs/de/HILFE.md) · [F1-Hilfe](docs/de/HELP.md) · [Glossar](docs/de/GLOSSARY.md) · [Windows](docs/de/WINDOWS.md) · [Neuerungen](docs/de/CHANGELOG.md) · [So funktionieren die Versionen](docs/de/VERSIONING.md) · [Ausblick](docs/de/ROADMAP.md) · [Drittanbieter](docs/de/THIRD_PARTY.md) · [Quellcode (ZIP)](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip)
+[Anleitung](docs/de/HILFE.md) · [F1-Hilfe](docs/de/HELP.md) · [Glossar](docs/de/GLOSSARY.md) · [Windows](docs/de/WINDOWS.md) · [Neuerungen](docs/de/CHANGELOG.md) · [So funktionieren die Versionen](docs/de/VERSIONING.md) · [Ausblick](docs/de/ROADMAP.md) · [Drittanbieter](docs/de/THIRD_PARTY.md) · [Quellcode (ZIP)](https://github.com/AxolBeam/AxolBeam/archive/refs/heads/main.zip)
 
 Der Code steht unter der [Mozilla Public License 2.0](LICENSE). Für Name und Logo gelten eigene [Regeln](docs/de/BRANDING.md). AxolBeam ist ein unabhängiges Projekt und steht in keiner Verbindung zu LightBurn Software oder einem Laserhersteller. Produktnamen gehören ihren Inhabern.

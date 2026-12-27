@@ -31,5 +31,5 @@ packages = ["axolbeam", "axolbeam.camera", "axolbeam.core", "axolbeam.grbl",
 axolbeam = ["branding/*", "fonts/*", "gui/fonts/*", "lang/*.json", "gui/help_img/*"]
 
 [project.urls]
-Repository = "https://github.com/rhiemo/AxolBeam"
-Issues = "https://github.com/rhiemo/AxolBeam/issues"
+Repository = "https://github.com/AxolBeam/AxolBeam"
+Issues = "https://github.com/AxolBeam/AxolBeam/issues"
