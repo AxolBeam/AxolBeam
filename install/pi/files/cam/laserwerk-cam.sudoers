@@ -1,0 +1,14 @@
+# The camera helper (laserwerk-snapshot, user laserwerk) takes a picture in full resolution: the stream of that camera
+# stops for the moment. Exactly these commands, no patterns. Installed by install/pi/cameras.sh.
+laserwerk ALL=(root) NOPASSWD: /usr/bin/systemctl stop laserwerk-cam@1.service,\
+    /usr/bin/systemctl start laserwerk-cam@1.service,\
+    /usr/bin/systemctl stop laserwerk-cam@2.service,\
+    /usr/bin/systemctl start laserwerk-cam@2.service,\
+    /usr/bin/systemctl stop laserwerk-cam@3.service,\
+    /usr/bin/systemctl start laserwerk-cam@3.service,\
+    /usr/bin/systemctl stop laserwerk-cam@4.service,\
+    /usr/bin/systemctl start laserwerk-cam@4.service,\
+    /usr/bin/systemctl stop laserwerk-cam@5.service,\
+    /usr/bin/systemctl start laserwerk-cam@5.service,\
+    /usr/bin/systemctl stop laserwerk-cam@6.service,\
+    /usr/bin/systemctl start laserwerk-cam@6.service

@@ -1,0 +1,31 @@
+name: Offline tests
+on: [pull_request, push, workflow_call]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      QT_QPA_PLATFORM: offscreen
+      LASERWERK_NO_PROMPTS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: "3.13"
+      - run: >-
+          python -m pip install --only-binary=:all: -e ".[gui,serial,tools,dev]"
+      - run: python -m pip check
+      - run: python -m pytest -q tests/test_format_registry.py
+      - run: python -m pytest -q tests/test_extension_boundaries.py
+      - run: python -m pytest -q tests/test_pdf_io.py
+      - run: python -m pytest -q tests/test_still_quality.py
+      - run: python -m pytest -q tests/test_texts.py
+      - run: python -m pytest -q tests/test_branding.py
+      - run: python -m pytest -q tests/test_preview_startup.py
+      - run: python -m pytest -q tests/test_community.py
+      - run: python -m pytest -q tests/test_rosette.py
+      - run: python -m pytest -q tools/test_triage.py

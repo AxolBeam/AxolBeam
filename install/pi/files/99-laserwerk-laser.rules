@@ -1,0 +1,3 @@
+# Create a stable serial link for a matching adapter.
+# Avoid resetting the controller on port close and exclude ModemManager.
+SUBSYSTEM=="tty", @USB_MATCH@ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="@DEVICE_LINK@", GROUP="dialout", MODE="0660", ENV{ID_MM_DEVICE_IGNORE}="1", RUN+="/bin/stty -F /dev/%k -hupcl"

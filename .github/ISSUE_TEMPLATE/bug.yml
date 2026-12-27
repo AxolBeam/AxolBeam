@@ -1,0 +1,34 @@
+name: Bug report / Fehler melden
+description: Reproducible issues with non-sensitive sample data / Fehler mit neutralen Beispieldaten
+title: "[Beta] "
+body:
+  - type: markdown
+    attributes:
+      value: "No credentials or raw logs. Keine Zugangsdaten oder vollständigen Protokolle. See SECURITY.md for private reports."
+  - type: input
+    id: version
+    attributes:
+      label: Version, OS, language / Version, Betriebssystem, Sprache
+    validations:
+      required: true
+  - type: input
+    id: setup
+    attributes:
+      label: Simulator or controller family / Simulator oder Steuerungsfamilie
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce / Schritte zum Nachstellen
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and actual result / Erwartetes und tatsächliches Ergebnis
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted diagnostic excerpt / Bereinigter Protokollauszug
+      render: text

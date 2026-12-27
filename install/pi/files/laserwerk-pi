@@ -1,0 +1,67 @@
+#!/bin/sh
+# Laserwerk-Pi helper (installed as /usr/local/bin/laserwerk-pi). Run with sudo.
+#   laserwerk-pi koppeln            new 6-digit pairing code (10 minutes, 3 tries), also into the log
+#   laserwerk-pi geraete            paired PCs
+#   laserwerk-pi entfernen NAME     remove a paired PC
+#   laserwerk-pi status | log | neustart | hilfe
+set -eu
+PREFIX=@PREFIX@
+DATA=@DATA@
+SERVICE_USER=@USER@
+PY="$PREFIX/venv/bin/python"
+
+as_service() {
+    cd "$PREFIX/current"
+    if [ "$(id -u)" = 0 ]; then
+        exec runuser -u "$SERVICE_USER" -- "$PY" -m laserwerk.pi "$@"
+    fi
+    exec "$PY" -m laserwerk.pi "$@"
+}
+
+need_root() {
+    if [ "$(id -u)" != 0 ]; then
+        echo "Bitte mit sudo aufrufen: sudo laserwerk-pi $1" >&2
+        exit 1
+    fi
+}
+
+cmd=${1:-hilfe}
+[ $# -gt 0 ] && shift
+case "$cmd" in
+    koppeln|pair)
+        need_root koppeln
+        cd "$PREFIX/current"
+        out=$(runuser -u "$SERVICE_USER" -- "$PY" -m laserwerk.pi pair --data "$DATA" "$@")
+        echo "$out"
+        logger -t laserwerk-pi -- "$out" 2>/dev/null || true
+        echo "In Laserwerk: Laser Tools > Laserwerk-Pi koppeln... > Suchen, Code eingeben, Koppeln."
+        ;;
+    geraete|clients)
+        need_root geraete
+        as_service clients --data "$DATA" --list
+        ;;
+    entfernen|remove)
+        need_root entfernen
+        [ $# -ge 1 ] || { echo "Name fehlt: sudo laserwerk-pi entfernen NAME" >&2; exit 2; }
+        as_service clients --data "$DATA" --remove "$1"
+        ;;
+    status)
+        exec systemctl status --no-pager laserwerk-pi
+        ;;
+    log)
+        exec journalctl -t laserwerk-pi -n 100 --no-pager
+        ;;
+    neustart|restart)
+        need_root neustart
+        exec systemctl restart laserwerk-pi
+        ;;
+    hilfe|help|-h|--help)
+        sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
+        echo
+        cd "$PREFIX/current" && "$PY" -m laserwerk.pi --help
+        ;;
+    *)
+        echo "Unbekannt: $cmd (laserwerk-pi hilfe)" >&2
+        exit 2
+        ;;
+esac

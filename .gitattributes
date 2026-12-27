@@ -1,0 +1,4 @@
+laserwerk/branding/* -text
+install/pi/*.sh text eol=lf
+install/pi/files/** text eol=lf
+install/pi/release_files.txt text eol=lf

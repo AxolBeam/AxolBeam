@@ -1,0 +1,25 @@
+# Files of the laserwerk package that run on the Pi (standard library + pyserial, no Qt).
+# install.sh copies exactly these into /opt/laserwerk-pi/releases/<version>-<hash>/.
+# tests/test_install_scripts.py starts the service from a copy of only these files.
+laserwerk/__init__.py
+laserwerk/transport.py
+laserwerk/core/__init__.py
+laserwerk/core/dialect.py
+laserwerk/core/jobcheck.py
+laserwerk/grbl/__init__.py
+laserwerk/grbl/check.py
+laserwerk/grbl/codes.py
+laserwerk/grbl/driver.py
+laserwerk/grbl/firmware.py
+laserwerk/grbl/off_watch.py
+laserwerk/grbl/protocol.py
+laserwerk/grbl/power_wait.py
+laserwerk/grbl/reports.py
+laserwerk/grbl/sim.py
+laserwerk/pi/__init__.py
+laserwerk/pi/__main__.py
+laserwerk/pi/auth.py
+laserwerk/pi/client.py
+laserwerk/pi/frames.py
+laserwerk/pi/service.py
+laserwerk/pi/store.py

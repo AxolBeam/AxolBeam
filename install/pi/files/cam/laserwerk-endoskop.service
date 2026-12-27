@@ -1,0 +1,17 @@
+# USB endoscope ("supercamera" 2ce3:3828) as MJPEG stream on port 8081, through the user's own
+# driver endoskop.py (copied from the PC by the setup). Installed by install/pi/cameras.sh.
+[Unit]
+Description=AxolBeam Endoskop-Kamera (MJPEG, Port 8081)
+After=network-online.target
+
+[Service]
+User=laserwerk
+SupplementaryGroups=video
+Environment=HOME=/var/lib/laserwerk-cam
+ExecStart=/usr/bin/python3 /opt/laserwerk-cam/endoskop_server.py
+Restart=always
+RestartSec=3
+Nice=10
+
+[Install]
+WantedBy=multi-user.target

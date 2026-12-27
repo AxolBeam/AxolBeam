@@ -1,0 +1,36 @@
+[project]
+license = "MPL-2.0"
+license-files = ["LICENSE", "BRANDING.md", "THIRD_PARTY.md", "notices/*.txt"]
+name = "axolbeam"
+version = "0.1.0b1"
+description = "AxolBeam desktop workspace for GRBL design, camera alignment and job preparation"
+requires-python = ">=3.13"
+dependencies = ["pypdf>=7.4.2,<8", "pillow"]
+
+[project.optional-dependencies]
+serial = ["pyserial"]
+gui = ["PySide6-Essentials>=6.12.1,<6.13", "PySide6-Addons>=6.12.1,<6.13"]
+speech = ["edge-tts"]
+pi = ["cryptography"]
+tools = ["spyrrow", "ezdxf", "PyYAML", "segno", "python-barcode", "ppf.datamatrix", "numba", "websocket-client", "pyclipr", "av", "numpy", "opencv-python-headless"]
+dev = ["pytest"]
+
+[project.gui-scripts]
+axolbeam = "laserwerk.gui.app:main"
+laserwerk = "laserwerk.gui.app:main"
+
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+include-package-data = false
+packages = ["laserwerk", "laserwerk.camera", "laserwerk.core", "laserwerk.grbl",
+            "laserwerk.gui", "laserwerk.pi", "laserwerk.pi_setup", "laserwerk.remote"]
+
+[tool.setuptools.package-data]
+laserwerk = ["branding/*", "fonts/*", "gui/fonts/*", "lang/*.json", "gui/help_img/*"]
+
+[project.urls]
+Repository = "https://github.com/rhiemo/AxolBeam"
+Issues = "https://github.com/rhiemo/AxolBeam/issues"

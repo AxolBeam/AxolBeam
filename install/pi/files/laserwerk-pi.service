@@ -1,0 +1,42 @@
+# AxolBeam-Pi job server. Installed by install/pi/install.sh as /etc/systemd/system/laserwerk-pi.service.
+# Type=notify: the service sends READY=1 when it listens, then WATCHDOG=1 every second;
+# if that stops for WatchdogSec, systemd kills and restarts it (Restart=always).
+[Unit]
+Description=AxolBeam-Pi Jobserver
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=@USER@
+Group=@USER@
+SupplementaryGroups=dialout
+EnvironmentFile=@ETC@/laserwerk-pi.env
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+WorkingDirectory=@PREFIX@/current
+ExecStart=@PREFIX@/venv/bin/python -m laserwerk.pi $LASERWERK_PI_ARGS
+SyslogIdentifier=laserwerk-pi
+WatchdogSec=10
+Restart=always
+RestartSec=2
+TimeoutStartSec=60
+TimeoutStopSec=15
+Nice=-5
+UMask=0077
+StateDirectory=laserwerk-pi
+StateDirectoryMode=0700
+ReadWritePaths=@DATA@
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+LockPersonality=true
+
+[Install]
+WantedBy=multi-user.target

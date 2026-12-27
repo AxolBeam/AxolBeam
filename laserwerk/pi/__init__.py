@@ -1,0 +1,4 @@
+""
+SERVICE_VERSION = "0.1.0"
+PROTO = 1              # LWP/1
+DEFAULT_PORT = 7420

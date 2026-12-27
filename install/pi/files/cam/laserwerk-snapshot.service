@@ -1,0 +1,22 @@
+# Still picture in full camera resolution (http://<pi>:8090/snapshot4k) and the picture settings of a camera.
+# Not root: stopping and starting the stream service for the moment of the picture is allowed by
+# /etc/sudoers.d/laserwerk-cam (so no NoNewPrivileges here). Installed by install/pi/cameras.sh.
+[Unit]
+Description=AxolBeam Kamera-Vollbild (Port 8090)
+After=network-online.target
+
+[Service]
+User=laserwerk
+SupplementaryGroups=video
+ExecStart=/usr/bin/python3 /opt/laserwerk-cam/snapshot_full.py
+Restart=always
+RestartSec=3
+Nice=10
+ProtectSystem=full
+ProtectHome=true
+PrivateTmp=true
+# the pairings and jobs of the job server are none of its business
+InaccessiblePaths=-/var/lib/laserwerk-pi
+
+[Install]
+WantedBy=multi-user.target

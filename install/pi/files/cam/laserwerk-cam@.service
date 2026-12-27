@@ -1,0 +1,22 @@
+# One USB camera as MJPEG stream (ustreamer). Installed by install/pi/cameras.sh; the settings of
+# camera %i (DEVICE, FORMAT, ENCODER, RES, FPS, PORT, CTRLS) are in /etc/laserwerk-pi/cam-%i.env.
+# Nice=10: the laser job server always comes first.
+[Unit]
+Description=AxolBeam Kamera %i (MJPEG-Stream)
+After=network-online.target
+
+[Service]
+User=laserwerk
+SupplementaryGroups=video
+EnvironmentFile=/etc/laserwerk-pi/cam-%i.env
+# CTRLS as set in AxolBeam (exposure ...), if any
+EnvironmentFile=-/var/lib/laserwerk-cam/cam-%i.env
+ExecStart=/usr/bin/ustreamer --device=${DEVICE} --format=${FORMAT} --encoder=${ENCODER} --resolution=${RES} --desired-fps=${FPS} --host=0.0.0.0 --port=${PORT} --device-timeout=5 --persistent
+# picture settings (exposure, gain ...) once the stream runs; CTRLS may be empty
+ExecStartPost=-/bin/sh -c 'sleep 2; [ -z "$CTRLS" ] || v4l2-ctl -d "$DEVICE" -c "$CTRLS"'
+Restart=always
+RestartSec=3
+Nice=10
+
+[Install]
+WantedBy=multi-user.target
