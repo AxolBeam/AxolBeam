@@ -2,7 +2,7 @@
 
 # AxolBeam · 0.1.0 Beta 1
 
-[English](README.md) · [Neuerungen](CHANGELOG.md) · [Mitmachen](CONTRIBUTING.md) · [Fehler melden](SUPPORT.md)
+[English](README.md) · [Anleitung](docs/HILFE.md) · [F1-Hilfe](HELP.md) · [Glossar](GLOSSARY.md) · [Neuerungen](CHANGELOG.md) · [Mitmachen](CONTRIBUTING.md) · [Fehler melden](SUPPORT.md)
 
 [Bildrundgang](DEMO.md) · [Windows](WINDOWS.md) · [Geräte](DEVICES.md) · [Roadmap](ROADMAP.md)
 
@@ -17,6 +17,10 @@
 **Erster Start** · [Quellcode unter Windows starten](GETTING_STARTED.md) und zunächst ohne angeschlossene Maschine im Simulator arbeiten. Diese Beta kann echte Geräte steuern. Die Hardwareabnahme ist noch offen.
 
 ![Eine Rosette aus zwei Ebenen im Simulator](images/studio-de.png)
+
+### Hilfe beim Zeichnen
+
+Halte die Maus über ein Bedienelement und drücke **F1**. Über **Hilfe → Glossar** kannst du 169 Begriffe auf Deutsch oder Englisch suchen. Der Eintrag **Karte Ebenen** zeigt beispielsweise, welches Symbol für Sichtbarkeit und welches für Ausgabe steht.
 
 ### Welche Kamera zeigt was?
 

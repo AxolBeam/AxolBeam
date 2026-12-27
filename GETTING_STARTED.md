@@ -4,6 +4,8 @@ Open a two-layer flower, change what you see and save your own copy. Leave the m
 
 [Download source ZIP](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip) · [Discussions](https://github.com/rhiemo/AxolBeam/discussions) · [Report an issue](https://github.com/rhiemo/AxolBeam/issues/new/choose) · [Device reports](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice)
 
+[Using F1 and the illustrated help](HELP.md) · [English and German glossary](GLOSSARY.md) · [Bedienhilfe](docs/HILFE.md)
+
 ## 1. Start the editor
 
 Use **Windows x64 and 64-bit Python 3.13**. This beta ships as source code. Download the source ZIP above and extract it. Open PowerShell in the folder containing **pyproject.toml**. The first two commands create an isolated environment and download the dependencies. The last two select English for a fresh profile and open AxolBeam.

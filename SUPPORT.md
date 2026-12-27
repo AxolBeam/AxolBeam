@@ -2,6 +2,8 @@
 
 # Getting help · Hilfe
 
+[Using F1 and the illustrated help](HELP.md) · [English and German glossary](GLOSSARY.md) · [Bedienhilfe](docs/HILFE.md)
+
 **English** · Start with F1 or the glossary. For a reproducible problem, open a bug report and include the version, OS, interface language, simulator or controller family, and the smallest sequence that shows the issue. State the expected and actual result.
 
 **Deutsch** · Öffne F1 oder das Glossar. Nenne bei einem Fehler die Version, das Betriebssystem, die Sprache und den Simulator oder die Steuerungsfamilie. Beschreibe die kürzeste Folge von Schritten, die Erwartung und das tatsächliche Ergebnis.

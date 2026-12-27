@@ -6,7 +6,7 @@ Draw a design, line it up with a camera view of your workpiece and review the po
 
 **Beta 1 · Source code · Windows x64 · Python 3.13** &nbsp; [Deutsch](README.de.md)
 
-**[Try the flower without a laser](GETTING_STARTED.md)** &nbsp; · &nbsp; **[Take the picture tour](DEMO.md)**
+**[Try the flower without a laser](GETTING_STARTED.md)** &nbsp; · &nbsp; **[Take the picture tour](DEMO.md)** &nbsp; · &nbsp; [Help](HELP.md) · [Glossary](GLOSSARY.md)
 
 [Download source ZIP](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip) · [Discussions](https://github.com/rhiemo/AxolBeam/discussions) · [Report an issue](https://github.com/rhiemo/AxolBeam/issues/new/choose) · [Device reports](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice)
 
@@ -32,6 +32,10 @@ For a supported interrupted job, AxolBeam can compare the saved registration mar
 - **Design and import.** Edit shapes and layers, open native projects or import SVG, vector PDF and compatible LBRN and LBRN2 designs. Convert PDF text to outlines first and check dimensions after import.
 - **Scan a detail.** Draw a frame on the overview image, check the time estimate and review the scan in color or black and white. Trace the edges to create paths.
 - **Connect through a Raspberry Pi.** Check configured camera feeds and distinguish a lost network link from a disconnected controller. Compatible cameras can supply higher resolution stills for calibration and mark detection.
+
+## Get help while you draw
+
+Hover over a control and press **F1** for an explanation. In **Help → Glossary**, search in English or German. For example, [look up the controls in a layer row](HELP.md) or [browse all 169 terms](GLOSSARY.md).
 
 ## Help us improve the first five minutes
 
