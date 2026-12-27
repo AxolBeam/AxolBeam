@@ -1,14 +1,14 @@
-name: Feature idea / Vorschlag
-description: Describe the workflow you want to improve / Welchen Ablauf möchtest du verbessern?
+name: Feature idea
+description: Describe the workflow you want to improve
 title: "[Idea] "
 body:
   - type: textarea
     id: need
     attributes:
-      label: What are you trying to do? / Was möchtest du erreichen?
+      label: What are you trying to do?
     validations:
       required: true
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed change and alternatives / Vorschlag und Alternativen
+      label: Proposed change and alternatives

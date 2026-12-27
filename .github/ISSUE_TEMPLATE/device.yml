@@ -1,25 +1,25 @@
-name: Device report / Gerätebericht
-description: Share a setup you have already tried / Bereits erprobte Kombination melden
+name: Device report
+description: Share a setup you have already tried
 title: "[Device] "
 body:
   - type: markdown
     attributes:
-      value: "Only share observations. Leave out identifiers and logs. Keine Seriennummern, Adressen oder Protokolle. Keine Testfahrt erforderlich."
+      value: "Share existing observations only. No test run is required. Omit serial numbers, addresses and logs."
   - type: input
     id: model
     attributes:
-      label: Manufacturer and model / Hersteller und Modell
+      label: Manufacturer and model
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: App, controller, firmware / App, Steuerung, Firmware
+      label: App, controller, firmware
     validations:
       required: true
   - type: textarea
     id: tested
     attributes:
-      label: What worked and what remains untested? / Was funktioniert, was ist ungeprüft?
+      label: What worked and what remains untested?
     validations:
       required: true

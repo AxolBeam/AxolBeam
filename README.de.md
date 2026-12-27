@@ -2,11 +2,11 @@
 
 # AxolBeam · 0.1.0 Beta 1
 
-[English](README.md) · [Anleitung](docs/HILFE.md) · [F1-Hilfe](HELP.md) · [Glossar](GLOSSARY.md) · [Neuerungen](CHANGELOG.md) · [Mitmachen](CONTRIBUTING.md) · [Fehler melden](SUPPORT.md)
+[English](README.md) · [Anleitung](docs/HILFE.md) · [F1-Hilfe](docs/de/HELP.md) · [Glossar](docs/de/GLOSSARY.md) · [Neuerungen](docs/de/CHANGELOG.md) · [Mitmachen](docs/de/CONTRIBUTING.md) · [Fehler melden](docs/de/SUPPORT.md)
 
-[Bildrundgang](DEMO.md) · [Windows](WINDOWS.md) · [Geräte](DEVICES.md) · [Roadmap](ROADMAP.md)
+[Raspberry Pi](docs/de/RASPBERRY.md) · [Vertraulich melden](docs/de/SECURITY.md) · [Bildrundgang (Englisch)](DEMO.md) · [Windows](docs/de/WINDOWS.md) · [Geräte](docs/de/DEVICES.md) · [Roadmap](docs/de/ROADMAP.md)
 
-[Quellcode (ZIP)](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip) · [Discussions](https://github.com/rhiemo/AxolBeam/discussions) · [Report an issue](https://github.com/rhiemo/AxolBeam/issues/new/choose) · [Device reports](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice)
+[Quellcode (ZIP)](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip) · [Diskussionen](https://github.com/rhiemo/AxolBeam/discussions) · [Problem melden](https://github.com/rhiemo/AxolBeam/issues/new/choose) · [Geräteberichte](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice)
 
 **[Windows 10/11 x64 · Setup, portable ZIP und Quellcode](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1)**. Beide Windows-Pakete enthalten Python und laden beim ersten Start einmalig rund 275 MB von PyPI.
 
@@ -14,7 +14,7 @@
 
 **Sieh vor dem Start, wo deine Zeichnung auf dem Werkstück liegt.** In AxolBeam zeichnest du, ordnest Ebenen an und richtest dein Projekt mit Kameras auf einer GRBL-Maschine aus. Zum Kennenlernen gibt es einen Simulator.
 
-**Erster Start** · [Unter Windows starten](GETTING_STARTED.md) und zunächst ohne angeschlossene Maschine im Simulator arbeiten. Diese Beta kann echte Geräte steuern. Die Hardwareabnahme ist noch offen.
+**Erster Start** · [Unter Windows starten](docs/de/GETTING_STARTED.md) und zunächst ohne angeschlossene Maschine im Simulator arbeiten. Diese Beta kann echte Geräte steuern. Die Hardwareabnahme ist noch offen.
 
 ![Eine Rosette aus zwei Ebenen im Simulator](images/studio-de.png)
 
@@ -56,23 +56,23 @@ Bei einer Unterbrechung zeigt AxolBeam an, ob der Pi unerreichbar ist, die Laser
 
 ### Einstieg und Dateiformate
 
-Die [Kurzanleitung](GETTING_STARTED.md) führt zum ersten Entwurf. Der PDF-Import liest Vektorpfade und eingebettete Bilder. Wandle Text vor dem Import in Pfade um. Kontrolliere Beschnittmasken, Maße und Konturen in der Vorschau. Sieh dir auch die [Hinweise zu Drittanbietern](THIRD_PARTY.md) und die [vertrauliche Meldung von Sicherheitsproblemen](SECURITY.md) an.
+Die [Kurzanleitung](docs/de/GETTING_STARTED.md) führt zum ersten Entwurf. Der PDF-Import liest Vektorpfade und eingebettete Bilder. Wandle Text vor dem Import in Pfade um. Kontrolliere Beschnittmasken, Maße und Konturen in der Vorschau. Sieh dir auch die [Hinweise zu Drittanbietern](docs/de/THIRD_PARTY.md) und die [vertrauliche Meldung von Sicherheitsproblemen](docs/de/SECURITY.md) an.
 
 ### Unterbrochenen Auftrag prüfen
 
-Im [bebilderten Beispiel](DEMO.md) hat sich das Brett verschoben. Die Übersichtskamera hilft, die schon vor dem Auftrag von Hand festgelegten Passmarken zu finden. Nach dem Start der Suche prüft die Kopfkamera die Position. Du kontrollierst die Ausrichtung und entscheidest selbst über das Fortsetzen. Die Simulation endet vor dem Start. [Beispiel ausprobieren](GETTING_STARTED.md)
+Im [bebilderten Beispiel](DEMO.md) hat sich das Brett verschoben. Die Übersichtskamera hilft, die schon vor dem Auftrag von Hand festgelegten Passmarken zu finden. Nach dem Start der Suche prüft die Kopfkamera die Position. Du kontrollierst die Ausrichtung und entscheidest selbst über das Fortsetzen. Die Simulation endet vor dem Start. [Beispiel ausprobieren](docs/de/GETTING_STARTED.md)
 
 ### Stand der Beta
 
 Wir entwickeln derzeit unter Windows. Die Bilder zeigen simulierte Geräte mit Beispieldaten. Die abgebildeten Werte sind keine Empfehlungen für deine Maschine. Die Unterstützung hängt von Steuerung und Firmware ab. Laserpunkt, Verhalten bei Verbindungsabbruch und das Beschreiben der SD-Karte sind am Gerät noch zu prüfen. Lass die Maschine während des Betriebs nie unbeaufsichtigt.
 
-Für den Einstieg freuen wir uns über reproduzierbare Fehler im Simulator, Übersetzungen und Verbesserungen der Bedienbarkeit. [So kannst du mitmachen](CONTRIBUTING.md).
+Für den Einstieg freuen wir uns über reproduzierbare Fehler im Simulator, Übersetzungen und Verbesserungen der Bedienbarkeit. [So kannst du mitmachen](docs/de/CONTRIBUTING.md).
 
-[Architektur und Beispiel für einen neuen Dateiimport](ARCHITECTURE.md)
+[Architektur und Beispiel für einen neuen Dateiimport](docs/de/ARCHITECTURE.md)
 
 ### Lizenz
 
-Der Community-Code steht unter der [Mozilla Public License 2.0](LICENSE). Bei Weitergabe müssen die Empfänger Zugang zum Quellcode der MPL-Dateien einschließlich ihrer Änderungen erhalten. Für [Name und Gestaltung](BRANDING.md) und [Drittanbieter](THIRD_PARTY.md) gelten eigene Bedingungen. Beiträge folgen den [Beitragsregeln](CONTRIBUTING.md).
+Der Community-Code steht unter der [Mozilla Public License 2.0](LICENSE). Bei Weitergabe müssen die Empfänger Zugang zum Quellcode der MPL-Dateien einschließlich ihrer Änderungen erhalten. Für [Name und Gestaltung](docs/de/BRANDING.md) und [Drittanbieter](docs/de/THIRD_PARTY.md) gelten eigene Bedingungen. Beiträge folgen den [Beitragsregeln](docs/de/CONTRIBUTING.md).
 
 > This Source Code Form is subject to the terms of the Mozilla Public
 > License, v. 2.0. If a copy of the MPL was not distributed with this

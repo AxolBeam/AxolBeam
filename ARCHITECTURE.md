@@ -1,8 +1,6 @@
-# Architecture · Architektur
+# Architecture
 
-[Deutsch](#deutsch) · [Contributing](CONTRIBUTING.md) · [Offline checks](DEMO.md)
-
-## English
+[Contributing](CONTRIBUTING.md) · [Offline checks](DEMO.md)
 
 Start with a small drawing in the simulator. The desktop can also operate real hardware. Disconnect devices for development.
 
@@ -29,30 +27,11 @@ Converters are reviewed application code. There is no runtime plugin loader or s
 
 Preserve the user action, connection identity and stop counter across asynchronous work. Reject stale actions. Keep the existing shutdown route available. Never infer permission to move, emit light or modify firmware from a file, model or camera result. Verify cancellation, disconnect and recovery in simulation. Report unexpected activation [privately](SECURITY.md).
 
-## Deutsch
-
-Starte mit einer kleinen Zeichnung im Simulator und lass echte Geräte getrennt. Das Programm kann auch echte Hardware ansteuern.
-
-- **Zeichnung und Dateiformate** liegen in [Document](axolbeam/core/document.py) und [formats](axolbeam/core/formats.py). Leser liefern ein Dokument mit Maßen in Millimetern.
-- **Oberfläche** und [Assistenten](axolbeam/gui/wizard_base.py) verwenden eine Hauptaktion pro Schritt. Ergänze beide Sprachen und halte STOPP erreichbar.
-- **Kameras** prüfst du mit künstlichen Bildern. Ein erkannter Punkt erteilt keine Fahrerlaubnis.
-- **Geräte** nutzen die vorhandenen Prüfungen in [Treiber](axolbeam/grbl/driver.py) und [Netzwerktreiber](axolbeam/remote/driver.py).
-
-### Beispiel für einen Beitrag
-
-Die Beispielzeile oben ergänzt die Liste FORMATS um eine weitere HPGL-Endung. Öffnen, Importieren und Zwischenablage kennen die Endung damit automatisch. Für den Export braucht ein Eintrag zusätzlich eine Schreibfunktion mit Dokument und Pfad sowie eine eindeutige Endung. Projektdateien, Pakete, Bilder und Kompatibilitätsimporte behalten ihre eigenen Wege.
-
-Die Konverter gehören zum geprüften Programmcode. Es gibt keine isolierte Laufzeit für fremde Erweiterungen. Ein Konverter darf weder Befehle aus Dateien ausführen noch auf Geräte zugreifen. Prüfe gültige und fehlerhafte Beispieldaten.
-
-### Änderungen mit Gerätebezug
-
-Prüfe bei Hintergrundarbeit die Freigabe, dieselbe Verbindung und den STOPP-Zähler vor der Ausführung erneut. Verwirf veraltete Aufträge. Der vorhandene Abschaltweg muss verfügbar bleiben. Dateien, Modelle und Kamerabilder erteilen keine Erlaubnis für Fahrten, Strahl oder Firmwareänderungen. Prüfe Abbruch, Verbindungsverlust und Wiederanlauf im Simulator. Melde unerwartete Aktivierungen [vertraulich](SECURITY.md).
-
-### Offline tests · Einzelprüfungen
+### Offline tests
 
 ~~~powershell
 python -m pytest -q tests/test_format_registry.py
 python -m pytest -q tests/test_extension_boundaries.py
 ~~~
 
-Simulation alone cannot establish hardware safety. Simulation ersetzt keine Geräteabnahme.
+Simulation alone cannot establish hardware safety.

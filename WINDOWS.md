@@ -25,8 +25,4 @@ Open PowerShell in the same folder and run the launcher again.
 
 Before changing versions, finish any job and close the app. Keep a backup of your work. Extract new source into a separate folder and repeat setup there. Source builds keep their own profile. The Windows launcher uses %LOCALAPPDATA%\AxolBeam\Installed for installed copies and %LOCALAPPDATA%\AxolBeam\Portable for portable copies. Each starts fresh and keeps its profile across updates and reinstalls. Review settings before use. The optional Raspberry Pi tools require the **pi** extra.
 
-### Deutsch
-
-[Windows-Download](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1) · Setup starten oder die portable ZIP entpacken und AxolBeam.exe öffnen. Bei der ersten Nutzung werden rund 275 MB Bibliotheken von PyPI geladen. Beide Pakete sind unsigniert. Die folgenden Python-Schritte gelten nur für den Quellcode. Die [Kurzanleitung](GETTING_STARTED.md) zeigt den Start mit Python 3.13 unter Windows. Entpacke das ZIP vollständig. Öffne PowerShell im Ordner mit **pyproject.toml**. Lass die Maschine für das Beispiel getrennt. Beende vor einem Versionswechsel alle Aufträge und die App. Sichere deine Projekte und prüfe die übernommenen Einstellungen.
-
 [Support](SUPPORT.md) · [Confidential reports](SECURITY.md) · [Back to AxolBeam](README.md)

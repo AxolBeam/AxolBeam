@@ -4,7 +4,7 @@
 
 Draw a design, line it up with a camera view of your workpiece and review the position before you start. AxolBeam is a Windows desktop app for GRBL laser cutters and engravers.
 
-**[Beta 1 · Windows 10/11 x64 · Setup, portable ZIP and source](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1)** &nbsp; [Deutsch](README.de.md)
+**[Beta 1 · Windows 10/11 x64 · Setup, portable ZIP and source](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1)** &nbsp; [German edition](README.de.md)
 
 **[Try the flower without a laser](GETTING_STARTED.md)** &nbsp; · &nbsp; **[Take the picture tour](DEMO.md)** &nbsp; · &nbsp; [Help](HELP.md) · [Glossary](GLOSSARY.md)
 

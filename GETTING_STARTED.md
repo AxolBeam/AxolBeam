@@ -4,7 +4,7 @@ Open a two-layer flower, change what you see and save your own copy. Leave the m
 
 [Download source ZIP](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip) · [Discussions](https://github.com/rhiemo/AxolBeam/discussions) · [Report an issue](https://github.com/rhiemo/AxolBeam/issues/new/choose) · [Device reports](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice)
 
-[Using F1 and the illustrated help](HELP.md) · [English and German glossary](GLOSSARY.md) · [Bedienhilfe](docs/HILFE.md)
+[Using F1 and the illustrated help](HELP.md) · [Glossary](GLOSSARY.md)
 
 ## 1. Start the editor
 
@@ -19,7 +19,7 @@ $env:LASERWERK_LANG = "en"
 .\.venv\Scripts\axolbeam.exe
 ~~~
 
-If the setup wizard offers to help, select **Later**. If the menus are in German, choose **Sprache → English**. For startup issues, see the [Windows notes](WINDOWS.md).
+If the setup wizard offers to help, select **Later**. If the menus are in German, open the language menu immediately before Help and choose **English**. For startup issues, see the [Windows notes](WINDOWS.md).
 
 ![The welcome dialog with Later and Start setup](images/welcome-en.png)
 
@@ -54,9 +54,5 @@ Choose **File → Save As** and save **MyFlower.lwk** in your own folder. Open i
 ### What to explore next
 
 The toolpath preview may show travel only because the sample has zero power. The [picture tour](DEMO.md) shows a separate simulated job with registration marks. The example drawing contains no job history or marks.
-
-### Kurz auf Deutsch
-
-[Windows-Download](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1) · Installiere das Setup oder entpacke die portable ZIP und öffne AxolBeam.exe. Bestätige den einmaligen Download der Bibliotheken. **Nur für den Start aus dem Quellcode** · Entpacke den Quellcode und öffne PowerShell im Ordner mit **pyproject.toml**. Nutze die Befehle oben und lasse für Deutsch die Zeile mit **LASERWERK_LANG** weg. Wähle im ersten Dialog **Später**. Öffne über **Datei → Öffnen** die Datei **examples/Rosette.lwk**. Blende **Filigree** über das Auge aus und wieder ein. Markiere mit **Strg+A** die ganze Blume und verschiebe sie. Speichere eine Kopie und öffne sie erneut. Lass die Maschine getrennt und beide Ebenen bei null Prozent.
 
 [Back to AxolBeam](README.md)

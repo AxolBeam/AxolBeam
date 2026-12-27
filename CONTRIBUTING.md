@@ -1,12 +1,10 @@
 # Contributing to AxolBeam
 
-English and German reports are welcome. Beiträge auf Deutsch sind willkommen.
+English and German reports are welcome.
 
-### License and sign-off · Lizenz und Bestätigung
+### License and sign-off
 
 Code contributions use the [MPL 2.0](LICENSE). Read the [Developer Certificate of Origin 1.1](DCO.txt) before contributing. Sign off each contribution commit with `git commit -s` only if you can make that certification. The sign-off records your name and email publicly and may remain available indefinitely. It does not transfer copyright. Maintainers check each contribution before merging. Document separate permissions for third-party content.
-
-Für Codebeiträge gilt die [MPL 2.0](LICENSE). Lies vor deinem ersten Beitrag das [DCO 1.1](DCO.txt). Bestätige bei jedem Beitragscommit mit `git commit -s`, dass du den Beitrag nach diesen Bedingungen einreichen darfst. Name und E-Mail-Adresse im Eintrag `Signed-off-by` sind öffentlich und können dauerhaft gespeichert bleiben. Die Bestätigung überträgt kein Urheberrecht. Das Projektteam prüft die Bestätigungen vor der Übernahme. Weise Rechte an Fremdmaterial getrennt nach.
 
 Please follow the [community guidelines](CODE_OF_CONDUCT.md) in every discussion and review.
 
@@ -24,8 +22,4 @@ A maintainer reviews every change before merging. Changes to movement, beam cont
 
 Only submit work you can share under the project license. Document the origin of new assets and dependencies. Keep local settings, customer drawings, logs, camera feeds and generated machine files out of commits.
 
-### Kleine Änderungen auf Deutsch
-
-Beschreibe im Issue kurz, was du erwartet hast und wie sich der Fehler im Simulator zeigen lässt. Ändere pro Pull Request nur einen zusammenhängenden Punkt. Lege bei Oberflächenänderungen Bilder beider Sprachen bei und nenne die geprüften Schritte. Verwende erfundene Beispieldaten.
-
-[Architecture · Architektur und Beispiel](ARCHITECTURE.md)
+[Architecture](ARCHITECTURE.md)
