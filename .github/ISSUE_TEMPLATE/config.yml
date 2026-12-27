@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Question, first impression or finished project
+    url: https://github.com/rhiemo/AxolBeam/discussions
+    about: Ask, share your work or tell us where you got stuck. English and German are welcome.
+  - name: Unexpected machine behavior or security problem
+    url: https://github.com/rhiemo/AxolBeam/security/advisories/new
+    about: Please report this privately and do not repeat the action.

@@ -2,6 +2,17 @@
 
 English and German reports are welcome.
 
+## Help without writing code
+
+| What | How |
+| --- | --- |
+| Test the first five minutes | Follow the [offline exercise](GETTING_STARTED.md) and tell us in [Discussions](https://github.com/rhiemo/AxolBeam/discussions) which step made you pause. |
+| Share your laser | Fill in a [device report](DEVICES.md) about a setup you already use. No extra test run is needed. |
+| Improve the wording | Suggest a clearer label, tooltip or translation in an [issue](https://github.com/rhiemo/AxolBeam/issues/new/choose). |
+| Show what you made | Post a picture in Discussions. Crop out private details first. |
+
+## Contribute code or files
+
 ### License and sign-off
 
 Code contributions use the [MPL 2.0](LICENSE). Read the [Developer Certificate of Origin 1.1](DCO.txt) before contributing. Sign off each contribution commit with `git commit -s` only if you can make that certification. The sign-off records your name and email publicly and may remain available indefinitely. It does not transfer copyright. Maintainers check each contribution before merging. Document separate permissions for third-party content.

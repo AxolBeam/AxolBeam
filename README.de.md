@@ -1,79 +1,72 @@
-<img src="images/header.png" width="342" alt="AxolBeam">
+<img src="images/header.png" width="320" alt="AxolBeam">
 
-# AxolBeam · 0.1.0 Beta 2
+# Sieh vorher, wo deine Zeichnung landet
 
-[English](README.md) · [Anleitung](docs/de/HILFE.md) · [F1-Hilfe](docs/de/HELP.md) · [Glossar](docs/de/GLOSSARY.md) · [Neuerungen](docs/de/CHANGELOG.md) · [Mitmachen](docs/de/CONTRIBUTING.md) · [Fehler melden](docs/de/SUPPORT.md)
+Zeichne ein Motiv, richte es am Kamerabild deines Werkstücks aus und schicke es per USB oder WLAN an deinen GRBL-Laser. AxolBeam ist eine kostenlose, quelloffene Windows-App für Lasercutter und Gravierer.
 
-[Raspberry Pi](docs/de/RASPBERRY.md) · [Vertraulich melden](docs/de/SECURITY.md) · [Bildrundgang (Englisch)](DEMO.md) · [Windows](docs/de/WINDOWS.md) · [Geräte](docs/de/DEVICES.md) · [Roadmap](docs/de/ROADMAP.md)
+**[Beta 2 für Windows 10/11 herunterladen](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.2)** &nbsp; · &nbsp; [Ohne Laser ausprobieren](docs/de/GETTING_STARTED.md) &nbsp; · &nbsp; [Bildrundgang (Englisch)](DEMO.md) &nbsp; · &nbsp; [English](README.md)
 
-[Quellcode (ZIP)](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip) · [Diskussionen](https://github.com/rhiemo/AxolBeam/discussions) · [Problem melden](https://github.com/rhiemo/AxolBeam/issues/new/choose) · [Geräteberichte](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice)
+[![Die Beispielblume mit den beiden Ebenen Petals und Filigree](images/studio-de.png)](docs/de/GETTING_STARTED.md)
 
-**[Windows 10/11 x64 · Setup, portable ZIP und Quellcode](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.2)**. Beide Windows-Pakete enthalten Python und laden beim ersten Start einmalig rund 275 MB von PyPI.
+> [!WARNING]
+> **Das ist eine Beta, und sie kann echte Geräte steuern.** Die Abnahme an echten Maschinen ist noch offen, vor allem bei Verbindungsabbrüchen und beim Fortsetzen von Aufträgen. Die Bilder auf dieser Seite zeigen simulierte Geräte. Trage eine Schutzbrille, die zu deinem Laser passt, sauge den Rauch ab und lass einen laufenden Laser nie allein. Lies die [Sicherheitshinweise](docs/de/SAFETY.md), bevor du eine Maschine anschließt.
 
-**Deine erste Herausforderung** · Öffne die [Rosette aus zwei Ebenen](examples/Rosette.lwk) und zeig uns einen Screenshot aus dem Simulator. Welcher Schritt hat dich aufgehalten? Eine kurze Rückmeldung auf Deutsch oder Englisch reicht.
+## Was du damit machen kannst
 
-**Sieh vor dem Start, wo deine Zeichnung auf dem Werkstück liegt.** In AxolBeam zeichnest du, ordnest Ebenen an und richtest dein Projekt mit Kameras auf einer GRBL-Maschine aus. Zum Kennenlernen gibt es einen Simulator.
+| | |
+| --- | --- |
+| **Zeichnen** | Formen, Text, Knotenpunkte, Vereinigen und Abziehen, Raster, Bilder nachzeichnen, QR- und Strichcodes. Viele Teile auf einer Platte anordnen. |
+| **Dateien mitbringen** | SVG, DXF, Vektor-PDF, kompatible AI-Dateien und LightBurn-Projekte (.lbrn, .lbrn2) öffnen. Prüfe nach dem Import die Maße. |
+| **Mit Kamera ausrichten** | Die Übersichtskamera zeigt das ganze Bett. Die Kopfkamera zeigt Details und kann einen Bereich scannen, den du aufziehst. Beide sind optional. |
+| **Verbinden, wie es passt** | USB, eine netzwerkfähige GRBL-Steuerung oder ein Raspberry Pi neben dem Laser. |
+| **Aufträge fortsetzen** | Nach einer Unterbrechung die Passmarken wiederfinden und die Ausrichtung prüfen, bevor du entscheidest. |
+| **Schritt für Schritt einrichten** | Ein Assistent führt durch Verbindung, Nullpunkt, Arbeitsfläche, Tempo, Fokus und Kameras. |
+| **Nebenbei lernen** | Drücke **F1** über einem Bedienelement oder suche im Glossar in 169 Begriffen, auf Deutsch und Englisch. |
 
-**Erster Start** · [Unter Windows starten](docs/de/GETTING_STARTED.md) und zunächst ohne angeschlossene Maschine im Simulator arbeiten. Diese Beta kann echte Geräte steuern. Die Hardwareabnahme ist noch offen.
+## Den Laser per Raspberry Pi ins WLAN bringen
 
-![Eine Rosette aus zwei Ebenen im Simulator](images/studio-de.png)
+Dein PC muss nicht neben der Maschine stehen. Ein Raspberry Pi wird per USB mit Laser und Kameras verbunden, und AxolBeam spricht über dein Heimnetz mit ihm.
 
-### Hilfe beim Zeichnen
+| Karte in der App vorbereiten | Beide Kameras prüfen |
+| --- | --- |
+| ![Einrichtung des Raspberry Pi mit Name und WLAN](images/wifi-de.png) | ![Verbindungsprüfung am Raspberry Pi mit Übersichts- und Kopfkamera](images/pi-de.png) |
 
-Halte die Maus über ein Bedienelement und drücke **F1**. Über **Hilfe → Glossar** kannst du 169 Begriffe auf Deutsch oder Englisch suchen. Der Eintrag **Karte Ebenen** zeigt beispielsweise, welches Symbol für Sichtbarkeit und welches für Ausgabe steht.
+- **Einrichtung in AxolBeam.** Die App lädt das aktuelle Raspberry Pi OS Lite, schreibt die SD-Karte und koppelt den Pi mit deinem PC. Dabei **wird der ausgewählte Datenträger gelöscht**.
+- **Der Auftrag läuft auf dem Pi.** Er wird vor dem Start vollständig übertragen und soll weiterlaufen, wenn das WLAN zum PC abbricht.
+- **Klare Anzeige.** AxolBeam zeigt, ob der Pi nicht erreichbar ist oder die Lasersteuerung fehlt. Eine Wiederverbindung startet nie einen Auftrag.
 
-### Welche Kamera zeigt was?
+Diese Verbindungslogik ist bisher nur im Simulator geprüft. [Anleitung zum Raspberry Pi](docs/de/RASPBERRY.md)
 
-Die Übersichtskamera sieht das Bett. Die Kopfkamera fährt mit und zeigt Details. Unter jedem Bild wählst du die Aufgabe aus. Eine kurze Animation erklärt die Auswahl. Ungenutzte Kameras bleiben aus. Neben USB-Kameras kannst du kompatible Netzwerkstreams einbinden.
+## Was, wenn das Brett mitten im Auftrag verrutscht?
 
-Für einen eigenen Scanbereich ziehst du den Rahmen direkt über dem Übersichtsfoto auf der Arbeitsfläche auf. Mit Esc brichst du die Auswahl ab. Prüfe die geschätzte Dauer vor dem Start. Nach dem Scan wechselst du rechts unter **Overlay Kopfkamera → Darstellung** zwischen Farbe und Schwarzweiß. **Konturen übernehmen** legt Linien in der Zeichnung an. Ein gestrichelter Erkennungsrahmen ist nur eine Anzeige.
+Vor dem Auftrag setzt und bestätigst du Passmarken. Nach einer Unterbrechung kann AxolBeam ihre neue Lage mit der gespeicherten vergleichen. In dieser Simulation wurde das Brett verschoben und gedreht. Die beiden Bilder zeigen die englische Oberfläche.
 
-![Kameras anhand des Bildes zuordnen](images/cameras-de.png)
+| Die drei Marken suchen | Die Ausrichtung prüfen |
+| --- | --- |
+| [![Gelber Suchrahmen um die Kreuze auf dem verschobenen Brett](images/frame-en.png)](images/frame-en.png) | [![Drei erkannte Kreuze und die Zeichnung in Pink darüber](images/review-en.png)](images/review-en.png) |
 
-### Du bestimmst jede Marke selbst
+**Du entscheidest, ob es weitergeht.** Ein Teil des Weges kann doppelt gefahren werden, ein nahtloses Ergebnis ist nicht garantiert. [Alle Schritte ansehen (Englisch)](DEMO.md)
 
-Das kleine Beispiel zeigt die Reihenfolge. Auf der großen Fläche siehst du die Positionen, die du selbst bestätigt hast. Platzieren, Brennen, Fotografieren und Prüfen sind getrennte Schritte. Hier zeigt der Simulator fünf bestätigte Stellen.
+## Läuft es mit meinem Laser?
 
-![Marke sechs im Assistenten auswählen](images/marks-de.png)
+AxolBeam ist für GRBL-Steuerungen gemacht. Der Assistent vergleicht die Werte deiner Steuerung mit Modellangaben und zeigt dir die Unterschiede. Ein Modell in dieser Liste ist eine Vorlage, kein getestetes Gerät. [Geräteberichte ansehen](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice) oder [einen eigenen schreiben](docs/de/DEVICES.md).
 
-### Vom Geräteprofil zum Entwurf
+## Mach mit
 
-- Ausgelesene Werte der Steuerung mit dem Modell vergleichen und Unterschiede vor dem Speichern prüfen.
-- Fokus von Hand oder mit unterstützter Motorsteuerung einstellen. Oberflächenfokus und Schnitttiefe bleiben getrennt.
-- Eigene Projekte, SVG und unterstützte LBRN- und LBRN2-Dateien öffnen. Geometrie und Einstellungen nach dem Import prüfen.
-- Die Vorschau und den Simulator vor dem Anschluss einer Maschine ausprobieren.
-- Optional einen Raspberry Pi für die Netzwerkverbindung vorbereiten. Beim Schreiben der SD-Karte **wird der ausgewählte Datenträger gelöscht**. Das gehört nicht zum Simulatortest.
+AxolBeam ist jung, und deine ersten fünf Minuten damit helfen uns am meisten. Programmieren musst du dafür nicht. Du kannst auf Deutsch oder Englisch schreiben.
 
-### Livebild zum Positionieren, Foto zum Messen
+| Du möchtest … | Hier entlang |
+| --- | --- |
+| etwas fragen oder dein Werk zeigen | [Diskussionen](https://github.com/rhiemo/AxolBeam/discussions) |
+| berichten, wie dein Laser läuft | [Gerätebericht](docs/de/DEVICES.md) |
+| ein Problem melden oder eine Idee vorschlagen | [Neue Meldung](https://github.com/rhiemo/AxolBeam/issues/new/choose) |
+| Übersetzung, Anleitung oder Code verbessern | [Mitmachen](docs/de/CONTRIBUTING.md) |
+| unerwartetes Verhalten der Maschine melden | [Vertraulich melden](docs/de/SECURITY.md) |
 
-Am AxolBeam-Pi kann die Vorschau in Full HD laufen, während Einzelaufnahmen je nach Kamera 4K oder mehr erreichen. Für Fotos, Schachbrettaufnahmen und die Suche nach Kreuzen fragt AxolBeam das größte unterstützte MJPEG-Bild an. Das Livebild pausiert dabei kurz. Halte das Werkstück ruhig. Ist kein Einzelbild verfügbar, verwendet AxolBeam ein frisches Bild aus dem Stream.
+Mit **Watch → Custom → Releases** oben auf dieser Seite erfährst du von neuen Versionen.
 
-Nach der Kopplung prüfst du die Bilder der eingerichteten Kameras. Bei zwei gleichen Geräten bestimmst du die Zuordnung selbst. Ein erkannter USB-Anschluss allein bestätigt noch keine Kommunikation mit der Steuerung.
+## Mehr
 
-Bei einer Unterbrechung zeigt AxolBeam an, ob der Pi unerreichbar ist, die Lasersteuerung fehlt oder nur Lesezugriff besteht. Die Wiederverbindung startet keinen Auftrag. Prüfe vor weiteren Fahrten den Nullpunkt und die Z-Referenz. Die neue Verbindungslogik ist bisher im Simulator geprüft.
+[Anleitung](docs/de/HILFE.md) · [F1-Hilfe](docs/de/HELP.md) · [Glossar](docs/de/GLOSSARY.md) · [Windows](docs/de/WINDOWS.md) · [Neuerungen](docs/de/CHANGELOG.md) · [So funktionieren die Versionen](docs/de/VERSIONING.md) · [Ausblick](docs/de/ROADMAP.md) · [Drittanbieter](docs/de/THIRD_PARTY.md) · [Quellcode (ZIP)](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip)
 
-![Vorschau der Kameraprüfung am Raspberry Pi](images/pi-de.png)
-
-### Einstieg und Dateiformate
-
-Die [Kurzanleitung](docs/de/GETTING_STARTED.md) führt zum ersten Entwurf. Der PDF-Import liest Vektorpfade und eingebettete Bilder. Wandle Text vor dem Import in Pfade um. Kontrolliere Beschnittmasken, Maße und Konturen in der Vorschau. Sieh dir auch die [Hinweise zu Drittanbietern](docs/de/THIRD_PARTY.md) und die [vertrauliche Meldung von Sicherheitsproblemen](docs/de/SECURITY.md) an.
-
-### Unterbrochenen Auftrag prüfen
-
-Im [bebilderten Beispiel](DEMO.md) hat sich das Brett verschoben. Die Übersichtskamera hilft, die schon vor dem Auftrag von Hand festgelegten Passmarken zu finden. Nach dem Start der Suche prüft die Kopfkamera die Position. Du kontrollierst die Ausrichtung und entscheidest selbst über das Fortsetzen. Die Simulation endet vor dem Start. [Beispiel ausprobieren](docs/de/GETTING_STARTED.md)
-
-### Stand der Beta
-
-Wir entwickeln derzeit unter Windows. Die Bilder zeigen simulierte Geräte mit Beispieldaten. Die abgebildeten Werte sind keine Empfehlungen für deine Maschine. Die Unterstützung hängt von Steuerung und Firmware ab. Laserpunkt, Verhalten bei Verbindungsabbruch und das Beschreiben der SD-Karte sind am Gerät noch zu prüfen. Lass die Maschine während des Betriebs nie unbeaufsichtigt.
-
-Für den Einstieg freuen wir uns über reproduzierbare Fehler im Simulator, Übersetzungen und Verbesserungen der Bedienbarkeit. [So kannst du mitmachen](docs/de/CONTRIBUTING.md).
-
-[Architektur und Beispiel für einen neuen Dateiimport](docs/de/ARCHITECTURE.md)
-
-### Lizenz
-
-Der Community-Code steht unter der [Mozilla Public License 2.0](LICENSE). Bei Weitergabe müssen die Empfänger Zugang zum Quellcode der MPL-Dateien einschließlich ihrer Änderungen erhalten. Für [Name und Gestaltung](docs/de/BRANDING.md) und [Drittanbieter](docs/de/THIRD_PARTY.md) gelten eigene Bedingungen. Beiträge folgen den [Beitragsregeln](docs/de/CONTRIBUTING.md).
-
-> This Source Code Form is subject to the terms of the Mozilla Public
-> License, v. 2.0. If a copy of the MPL was not distributed with this
-> file, You can obtain one at https://mozilla.org/MPL/2.0/.
+Der Code steht unter der [Mozilla Public License 2.0](LICENSE). Für Name und Logo gelten eigene [Regeln](docs/de/BRANDING.md). AxolBeam ist ein unabhängiges Projekt und steht in keiner Verbindung zu LightBurn Software oder einem Laserhersteller. Produktnamen gehören ihren Inhabern.

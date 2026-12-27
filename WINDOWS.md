@@ -4,6 +4,22 @@
 
 Choose **Setup.exe** for a Start menu entry or extract **Portable.zip** to a writable folder and run **AxolBeam.exe**. At first launch the app asks to download 22 libraries (about 275 MB) directly from PyPI. Allow 2 GB of free space. The launcher checks each file against the SHA-256 digest in [windows-lock.json](tools/windows/windows-lock.json). Both editions share the verified library cache under %LOCALAPPDATA%\AxolBeam\Libraries. Profiles stay separate. If the download fails, check access to files.pythonhosted.org and reopen the app. No separate Python installation is needed.
 
+### If Windows shows a warning
+
+The beta files are not signed. Windows may therefore show **Windows protected your PC** with an unknown publisher.
+
+1. Make sure the file comes from the [AxolBeam release page](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.2).
+2. Open PowerShell in your download folder and compute the checksum. Use the name of your file.
+
+~~~powershell
+Get-FileHash .\AxolBeam-0.1.0-beta.2-Windows-x64-Setup.exe
+~~~
+
+3. Compare the result with the line for that file in **SHA256.txt** on the release page. Upper and lower case do not matter.
+4. If they match and you want to continue, choose **More info → Run anyway**. If they differ, delete the file and [tell us](SUPPORT.md).
+
+Leave your antivirus software switched on. On a managed PC, ask your administrator.
+
 ### From source
 
  The [illustrated guide](GETTING_STARTED.md) covers setup and the sample drawing. Use 64-bit Python 3.13. Extract the archive before running the commands. For the first session, leave the machine disconnected.
