@@ -7,4 +7,4 @@ customize  hostname, user, SSH key, WLAN, sudo on the boot partition (cloud-init
 flash      the elevated helper that writes a real card (Windows asks once for admin rights)
 provision  after the first start: Laserwerk service, camera streams, pairing over SSH
 
-No Qt here; the window is laserwerk/gui/pi_setup_ui.py."""
+No Qt here; the window is axolbeam/gui/pi_setup_ui.py."""

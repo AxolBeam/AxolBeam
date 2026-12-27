@@ -1033,7 +1033,7 @@ def alias_map() -> dict:
 def to_markdown() -> str:
     ""
     lines = ["# AxolBeam – Funktionen und Begriffe", "",
-             "Erzeugt aus `laserwerk/gui/glossary.py` (`python -m laserwerk.gui.glossary`). Fachwörter wie G-Code, Kerf, "
+             "Erzeugt aus `axolbeam/gui/glossary.py` (`python -m axolbeam.gui.glossary`). Fachwörter wie G-Code, Kerf, "
              "Homing, Air Assist und Passmarken bleiben unübersetzt und werden im Text erklärt.", ""]
     groups: dict[str, list[dict]] = {}
     for e in GLOSSARY:

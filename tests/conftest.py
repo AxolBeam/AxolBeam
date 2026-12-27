@@ -66,7 +66,7 @@ def _reset_dialog_language(request, monkeypatch, tmp_path):
     # A previous window may have explicitly saved a language in its INI file.
     monkeypatch.setenv("LASERWERK_CONFIG", str(tmp_path))
     try:
-        from laserwerk.gui import i18n_de
+        from axolbeam.gui import i18n_de
         i18n_de.LANGUAGE = "de"
     except Exception:  # noqa: BLE001 - Tests ohne GUI
         pass

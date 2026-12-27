@@ -3,8 +3,8 @@ from types import SimpleNamespace
 from unittest.mock import Mock, patch
 import cv2
 import numpy as np
-from laserwerk.camera import still
-from laserwerk.gui import camera_panel as panel
+from axolbeam.camera import still
+from axolbeam.gui import camera_panel as panel
 
 SOURCE = "http://example.invalid:8080/stream"
 
@@ -44,7 +44,7 @@ def test_save_at_sensor_size(tmp_path):
 
 
 def test_full_frame_confirmation_discards_a_late_result():
-    from laserwerk.gui import head_spot_ui as spot
+    from axolbeam.gui import head_spot_ui as spot
     d = Mock()
     d.cam.source = SOURCE
     d.mark = 1
@@ -62,7 +62,7 @@ def test_full_frame_confirmation_discards_a_late_result():
 
 
 def test_lens_observations_stay_in_one_coordinate_system():
-    from laserwerk.gui.camera_live import LensWizard
+    from axolbeam.gui.camera_live import LensWizard
     wizard = Mock()
     wizard._rev = 2
     wizard.size = (1920, 1080)

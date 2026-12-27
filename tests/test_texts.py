@@ -1,11 +1,11 @@
-"""The text catalogues (laserwerk/lang/*.json): complete, same placeholders, switchable."""
+"""The text catalogues (axolbeam/lang/*.json): complete, same placeholders, switchable."""
 import os
 import re
 import unittest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-from laserwerk.gui import texts  # noqa: E402
+from axolbeam.gui import texts  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -19,7 +19,7 @@ class Texts(unittest.TestCase):
         ref = texts.catalogue(texts.REFERENCE)
         used = set()
         pat = re.compile(r"""\b(?:t|bind)\(\s*(?:[\w.]+\s*,\s*)?["']([a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+)["']""")
-        for base, _dirs, files in os.walk(os.path.join(ROOT, "laserwerk")):
+        for base, _dirs, files in os.walk(os.path.join(ROOT, "axolbeam")):
             for f in files:
                 if f.endswith(".py") and f != "texts.py":
                     with open(os.path.join(base, f), encoding="utf-8") as fh:
@@ -36,7 +36,7 @@ class Texts(unittest.TestCase):
         self.assertEqual(texts.t("layers.empty", "xx"), texts.t("layers.empty", "de"))      # unknown language: German
 
     def test_numbers_and_durations_read_like_a_sentence(self):
-        from laserwerk.gui import i18n_de
+        from axolbeam.gui import i18n_de
         before = i18n_de.LANGUAGE
         try:
             i18n_de.LANGUAGE = "de"
@@ -50,7 +50,7 @@ class Texts(unittest.TestCase):
 
     def test_show_does_not_restore_cached_german_label(self):
         from PySide6.QtWidgets import QApplication, QPushButton, QWidget
-        from laserwerk.gui import i18n_de
+        from axolbeam.gui import i18n_de
         app = QApplication.instance() or QApplication([])
         root = QWidget()
         button = QPushButton(root)
@@ -68,7 +68,7 @@ class Texts(unittest.TestCase):
 
     def test_bound_widgets_follow_the_language(self):
         from PySide6.QtWidgets import QApplication, QLabel
-        from laserwerk.gui import i18n_de
+        from axolbeam.gui import i18n_de
         app = QApplication.instance() or QApplication([])  # noqa: F841
         before = i18n_de.LANGUAGE
         try:

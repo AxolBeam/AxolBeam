@@ -4,8 +4,8 @@ import math
 
 import cv2
 import numpy as np
-from laserwerk.core import regmarks
-from laserwerk.core.document import Document
+from axolbeam.core import regmarks
+from axolbeam.core.document import Document
 
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "examples/Rosette.lwk"
@@ -89,9 +89,9 @@ def test_first_run_in_editor(tmp_path, monkeypatch):
     from PySide6.QtWidgets import QApplication, QFileDialog
     from PySide6.QtCore import Qt, QPoint, QPointF
     from PySide6.QtTest import QTest
-    from laserwerk.gui import theme
-    from laserwerk.gui.main_window import MainWindow
-    from laserwerk.gui.glas_cards import LayerRow
+    from axolbeam.gui import theme
+    from axolbeam.gui.main_window import MainWindow
+    from axolbeam.gui.glas_cards import LayerRow
 
     monkeypatch.setenv("LASERWERK_NO_PROMPTS", "1")
     app = QApplication.instance() or QApplication([])

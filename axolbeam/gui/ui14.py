@@ -479,7 +479,7 @@ class SettingsDialog(QDialog):
                 hl.setText(i18n_de.de(hint[0]) if i18n_de.LANGUAGE == "de" else hint[0])
                 f.addRow(hl)
             for key, label, kind, *rng in rows:
-                label = t(label)                            # texts by key: laserwerk/lang/<code>.json
+                label = t(label)                            # texts by key: axolbeam/lang/<code>.json
                 val = P.get(key, PREFS[key])
                 if kind == "bool":
                     e = QCheckBox(label)
@@ -1046,7 +1046,7 @@ class UiMixin:
         grp = QActionGroup(self)
         from . import texts
         codes = [c for c in ("en", "de") if c in texts.languages()] + [c for c in texts.languages() if c not in ("en", "de")]
-        for code, label in ((c, texts.t("language.name", c)) for c in codes):     # one file in laserwerk/lang = one entry
+        for code, label in ((c, texts.t("language.name", c)) for c in codes):     # one file in axolbeam/lang = one entry
             a = QAction(label, self, checkable=True)
             a.setChecked(code == self.language)
             a.triggered.connect(lambda _=False, c=code: self.set_language(c))
@@ -1220,7 +1220,7 @@ class UiMixin:
         return n
 
     def new_window(self):
-        return subprocess.Popen([sys.executable, "-m", "laserwerk.gui.app"],
+        return subprocess.Popen([sys.executable, "-m", "axolbeam.gui.app"],
                                 creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
     def show_notes(self):
@@ -2167,7 +2167,7 @@ class UiMixin:
         i18n_de.LANGUAGE = code
         i18n_de.translate_widgets(self, code)
         from . import texts
-        texts.retranslate()                          # texts by key (new catalogue, laserwerk/lang)
+        texts.retranslate()                          # texts by key (new catalogue, axolbeam/lang)
         QTimer.singleShot(0, self._history_changed)  # "Undo: <step>" and the window title in the new language
         if hasattr(self, "status_draw"):
             self.status_draw.setText("")             # drawing values are rebuilt from the next mouse move

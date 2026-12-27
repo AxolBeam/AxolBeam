@@ -300,7 +300,7 @@
   "setup.read_later": "The laser is still working. AxolBeam reads the values right after it.",
   "jog.no_position": "Head position unknown. Run homing first.",
   "pair.intro": "Pairing connects this PC with your Raspberry once. Press “Search” and type the code of the Raspberry.",
-  "pair.detail": "The Raspberry shows the code when you enter “python -m laserwerk.pi pair” there (on its screen or over SSH). It has 6 digits.",
+  "pair.detail": "The Raspberry shows the code when you enter “python -m axolbeam.pi pair” there (on its screen or over SSH). It has 6 digits.",
   "pair.code_hint": "6 digits",
   "edit.locked": "{what}: locked shapes stay as they are. Unlock them first.",
   "edit.nothing_to_close": "There is no open line to close.",

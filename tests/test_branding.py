@@ -4,9 +4,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from PySide6.QtWidgets import QApplication, QDialog, QLabel
-from laserwerk.gui import branding, theme, i18n_de, devices_ui, ui14
-from laserwerk.gui.main_window import MainWindow
-from laserwerk.gui.setup_wizard_ui import SetupWizard
+from axolbeam.gui import branding, theme, i18n_de, devices_ui, ui14
+from axolbeam.gui.main_window import MainWindow
+from axolbeam.gui.setup_wizard_ui import SetupWizard
 
 
 def test_artwork(monkeypatch, tmp_path):
@@ -94,7 +94,7 @@ def test_windows(monkeypatch):
 
 
 def test_existing_job_signature_survives_rename():
-    from laserwerk.gui.laser_ops import job_signature
+    from axolbeam.gui.laser_ops import job_signature
     job = ["G90", "G1 X5 F600", "M5"]
     old = job_signature(["; Laserwerk", *job])
     assert old == job_signature(["; Axol Beam", *job])

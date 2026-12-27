@@ -8,7 +8,7 @@ from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 
-ASSETS = files("laserwerk").joinpath("branding")
+ASSETS = files("axolbeam").joinpath("branding")
 
 
 def windows_identity():

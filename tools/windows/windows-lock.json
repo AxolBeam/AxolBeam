@@ -1,0 +1,112 @@
+[
+  {
+    "url": "https://files.pythonhosted.org/packages/6b/d0/e684dc38aa450adc3734d3fd757d331728a90cb3e14812199ab874b7ed5d/av-19.1.0-cp312-abi3-win_amd64.whl",
+    "size": 30079904,
+    "sha256": "08f65c244f6101d295d0562d7fccec842322c6835559054408d5a07a47b85bd7"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/bf/3b/504062e32f149f66fda32f664d27eded52780a201295058035f15476044f/ezdxf-1.4.5-cp313-cp313-win_amd64.whl",
+    "size": 3049289,
+    "sha256": "3b8de3e74ef5190bf5e3c59797fb2edc01f7ed3252014b51aae7c7bb40db0fb3"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/4e/ea/c23aa74379403076715fe3ba0b30528b0eed177c8003ad92c98fd881cafe/fonttools-4.69.1-cp313-cp313-win_amd64.whl",
+    "size": 2966198,
+    "sha256": "a1dedfe496cf57d0ff5f3874aaa87f618a61062e39d9cb6a8b809b87a8fe2ee9"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/d5/17/894321d44cf94fa5cf921eff4e7ff24c7732c3d702236d40d6055b68a693/llvmlite-0.50.0-cp313-cp313-win_amd64.whl",
+    "size": 41865552,
+    "sha256": "266a6a29be71c3e3a22960ddcedf66b4e0388e5abb6cc4991cc093d6df402ad7"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/da/81/4eee3a003765c3116f3360f11b7d45e71bb6bfc09118b06bc34a3a5cb859/numba-0.68.1-cp313-cp313-win_amd64.whl",
+    "size": 2832621,
+    "sha256": "dc3f29d540be5fc60699dbac53fc04f246cbf503a4e2e8315f04b70fcd9f1ec7"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/45/74/bb9161943fb65caf24e4bb04c788f5c7815e6cb78ac595e7f46781033c82/numpy-2.5.5-cp313-cp313-win_amd64.whl",
+    "size": 12573354,
+    "sha256": "e0608d1585557b68dcb6a70a41654f7536567960afad79d91752d2863b242b68"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/26/d1/a52c8d8e1cecf86725930170dfba1c7c1f59674ac8f131e96583aa41433d/opencv_python_headless-5.1.0.95-cp37-abi3-win_amd64.whl",
+    "size": 47789463,
+    "sha256": "2fd11ce2e88feb28869ad5762a31546ce0062e7c55c130c425ccd3918a19e4fa"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/d7/ed/1b16fb66a37e1b9e41370b93b2c614c7da761a5b2a41dc333f7af4639962/pillow-13.0.0-cp313-cp313-win_amd64.whl",
+    "size": 7284777,
+    "sha256": "9dda0788a9932776a75d8bcc020076edc308ce2508b51f6739a45e3158b3fc42"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/85/2a/2545197c1d19c645afa24a8aa144f21b889a0ad70743c35dcd1672393805/ppf_datamatrix-0.2-py3-none-any.whl",
+    "size": 13381,
+    "sha256": "819be65eae444b760e178d5761853f78f8e5fca14fec2809b5e3369978fa9244"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/b1/28/b5b61d8083bfd0c375e1c4e9467f5fb5d40afccc51954b9fdec9997b3601/pyclipr-0.1.8-cp313-cp313-win_amd64.whl",
+    "size": 193459,
+    "sha256": "9ae1c856116fc3b46546f724ca20b1145f085b7bb09d2e743260db59615c2fcb"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/ec/8b/ce4d6756098c77d74e9a6d7c9c3f705d72c66f9e05f4af7a0305c6a2dbb3/pyparsing-3.3.4-py3-none-any.whl",
+    "size": 124815,
+    "sha256": "908d480b884e4c8418067f47abf4c4a90ac920b2b4e9436d6ca18080337b2dac"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/22/9e/d1dfa9f3fe72390050fff365c34137aab93f9d46771046fdd33ba0281ada/pypdf-7.4.2-py3-none-any.whl",
+    "size": 441183,
+    "sha256": "50c057d2928b337757944aff50d9da4f72666381f9f94f3684f490f1380bd3f7"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/pyserial-3.5-py2.py3-none-any.whl",
+    "size": 90585,
+    "sha256": "c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/0a/26/fcf4afdbba5c9594b3dab24891363561ef1aafbcbd966914ab834923315e/pyside6_addons-6.12.1-cp310-abi3-win_amd64.whl",
+    "size": 40544147,
+    "sha256": "14c5264550e47d0a0647cee989bb1568021c37c8cec976c39a492a14e9ca2bb7"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/6f/f0/8db372b4730d9a847edd7c1007f23a468e5ee529a322a2e7d26fc788186f/pyside6_essentials-6.12.1-cp310-abi3-win_amd64.whl",
+    "size": 81906382,
+    "sha256": "b5b31abbf2d5c64e8b756d81b198744ef62b0a3c47f0e33ca87523fdd369a9ea"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/b2/34/810885dca784b02e5ad0f71ced9c06ba5e9d33a6493bc886f7470ce82a39/python_barcode-0.16.1-py3-none-any.whl",
+    "size": 228046,
+    "sha256": "5776567478c9a0dae473374bb86631ba0b5ea99aaf302763b364e367ac51f367"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/03/5e/5d53fea63184b75c8feac06df4c6ac13b63df5210fbcd1dbc73a99e4e726/pyyaml-6.0.5-cp313-cp313-win_amd64.whl",
+    "size": 154876,
+    "sha256": "3070a496f8da53a60a49c809704bb9114f12ddada9eac7c5adabf7b41dd62230"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/d6/02/12c73fd423eb9577b97fc1924966b929eff7074ae6b2e15dd3d30cb9e4ae/segno-1.6.6-py3-none-any.whl",
+    "size": 76503,
+    "sha256": "28c7d081ed0cf935e0411293a465efd4d500704072cdb039778a2ab8736190c7"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/d7/6e/afda9ab9c5a148af65ac154815b1a857407e35c3b9a629bf08bceb308ff2/shiboken6-6.12.1-cp310-abi3-win_amd64.whl",
+    "size": 1284082,
+    "sha256": "2f1946526681a6b18c5cb9bc3dd40c30d1eb1e074d5ae092ab05ecdd9b50b8ff"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/7e/67/29b04fc73be95731cfe410cc0428930bf0905ddfd933092aa6fcf46d0aef/spyrrow-0.10.0-cp313-cp313-win_amd64.whl",
+    "size": 709467,
+    "sha256": "c44fca557b1cad351c7d3b8bc301dd3d665a8d2016b85f2e85751cbc1f71f41f"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl",
+    "size": 45571,
+    "sha256": "481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8"
+  },
+  {
+    "url": "https://files.pythonhosted.org/packages/d5/d2/cc4dc1271e464942db7ee278baae2daa99ee77cb2af744025c04da585a3e/websocket_client-1.9.2-py3-none-any.whl",
+    "size": 95786,
+    "sha256": "e1a673830a9c7bfa47b1cd3d5e4178f4c9651d80a4eab02c9c23a1c3ec6250ce"
+  }
+]

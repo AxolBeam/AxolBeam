@@ -5,7 +5,7 @@
 #
 # What it does: checks the system, shows the apt package list
 # and installs it (no pip), creates the user "laserwerk" (groups dialout, gpio, video), copies the
-# Pi part of the laserwerk package into /opt/laserwerk-pi/releases/<version>-<hash> with the link
+# Pi part of the axolbeam package into /opt/laserwerk-pi/releases/<version>-<hash> with the link
 # "current", a venv (system site packages, for python3-serial), /var/lib/laserwerk-pi (0700),
 # /etc/laserwerk-pi/laserwerk-pi.env, the udev rule (/dev/laserwerk-laser, -hupcl), the systemd
 # service (Type=notify, WatchdogSec, Restart=always), the hardware watchdog, WLAN power saving off,
@@ -15,7 +15,7 @@
 # Repeatable: a second run changes nothing. Options:
 #   --dry-run        print every action, change nothing ("0 Änderungen" after a complete install)
 #   --update         update only: no pairing code, refused while a job runs (unless --force)
-#   --source DIR     take the laserwerk package from DIR (default: two folders above this script)
+#   --source DIR     take the axolbeam package from DIR (default: two folders above this script)
 #   --usb-port PORT  bind the udev rule to one USB socket (e.g. 1-1.3) if several CH340 are plugged in
 #   --pair           open a pairing window at the end even if a PC is paired already
 #   --yes            do not ask before apt
@@ -101,8 +101,8 @@ while IFS= read -r line || [ -n "$line" ]; do
     [ -f "$SRC/$line" ] || die "Datei fehlt in der Quelle: $SRC/$line"
     FILES+=("$line")
 done < "$MANIFEST"
-VERSION=$(sed -n 's/^SERVICE_VERSION *= *"\([^"]*\)".*/\1/p' "$SRC/laserwerk/pi/__init__.py")
-[ -n "$VERSION" ] || die "SERVICE_VERSION nicht gefunden in laserwerk/pi/__init__.py"
+VERSION=$(sed -n 's/^SERVICE_VERSION *= *"\([^"]*\)".*/\1/p' "$SRC/axolbeam/pi/__init__.py")
+[ -n "$VERSION" ] || die "SERVICE_VERSION nicht gefunden in axolbeam/pi/__init__.py"
 
 # content hash of the release: same files -> same folder name -> nothing to do on a second run
 tree_hash() {   # tree_hash DIR
@@ -410,7 +410,7 @@ done
 # ---------------------------------------------------------------------------- 11. pairing code
 if system && [ "$UPDATE" = 0 ]; then
     paired=$(cd "$PREFIX/current" 2>/dev/null && runuser -u "$SERVICE_USER" -- "$PREFIX/venv/bin/python" \
-        -m laserwerk.pi clients --data "$DATA" --list 2>/dev/null || true)
+        -m axolbeam.pi clients --data "$DATA" --list 2>/dev/null || true)
     if [ "$PAIR" = 1 ] || [ -z "$paired" ]; then
         if [ "$DRY" = 1 ]; then
             info "  [Trockenlauf] Kopplungscode ausgeben"

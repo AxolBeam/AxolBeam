@@ -46,7 +46,7 @@ def installed() -> bool:
 
 
 def _guard_cameras() -> None:
-    from laserwerk.camera import live, win_endoscope
+    from axolbeam.camera import live, win_endoscope
 
     win_endoscope.interfaces = lambda: ()
     win_endoscope.connected = lambda: 0
@@ -98,7 +98,7 @@ def _guard_cameras() -> None:
     live.Feed._loop_av = loop_av
     live.Feed._loop_mjpeg = loop_mjpeg
 
-    from laserwerk.camera import capture
+    from axolbeam.camera import capture
 
     grab = capture.grab
 
@@ -139,7 +139,7 @@ def _guard_cameras() -> None:
         pass
 
     try:
-        from laserwerk.gui import camera_dialogs
+        from axolbeam.gui import camera_dialogs
         camera_dialogs.list_usb_cameras = lambda *a, **k: []
     except ImportError:                           # tests without Qt
         pass

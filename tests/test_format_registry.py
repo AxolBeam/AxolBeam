@@ -1,7 +1,7 @@
 """Built-in converters only, tested with local synthetic drawings."""
 import pytest
-from laserwerk.core.document import Document
-from laserwerk.core.formats import BY_SUFFIX, EXPORT_EXT, FileFormat, index_formats, load_any
+from axolbeam.core.document import Document
+from axolbeam.core.formats import BY_SUFFIX, EXPORT_EXT, FileFormat, index_formats, load_any
 
 
 def test_index_is_closed_and_rejects_conflicts():
@@ -18,7 +18,7 @@ def test_index_is_closed_and_rejects_conflicts():
 
 
 def test_filters_follow_registered_capabilities():
-    from laserwerk.gui.main_window import EXPORT_FILTER, FILE_FILTER
+    from axolbeam.gui.main_window import EXPORT_FILTER, FILE_FILTER
     for ext in BY_SUFFIX:
         assert "*" + ext in FILE_FILTER
         assert ("*" + ext in EXPORT_FILTER) == (ext in EXPORT_EXT)

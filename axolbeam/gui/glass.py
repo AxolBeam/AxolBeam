@@ -3,7 +3,7 @@
 Qt widgets have no real backdrop blur. The equivalent used here: the window paints its own dark backdrop
 with two soft blue light spots, glass panels are translucent gradient fills with a light edge and a soft
 shadow painted by the widget itself, and when a menu is open the canvas is dimmed (and optionally blurred
-once, cached). Run the demo:  python -m laserwerk.gui.glass [screenshot.png]
+once, cached). Run the demo:  python -m axolbeam.gui.glass [screenshot.png]
 """
 from __future__ import annotations
 

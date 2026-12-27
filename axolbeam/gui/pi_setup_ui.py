@@ -3,7 +3,7 @@
 Pages: Start (model, newest image from the official list) -> Karte (only removable cards, explicit
 "erase" tick) -> Einstellungen (name, WLAN) -> Schreiben (download, check, write with one Windows
 admin question) -> Einschalten (card into the Pi; Laserwerk service, cameras and pairing over SSH)
--> Fertig. All work runs in threads; the window polls a queue. The logic is in laserwerk.pi_setup."""
+-> Fertig. All work runs in threads; the window polls a queue. The logic is in axolbeam.pi_setup."""
 from __future__ import annotations
 from .winfit import PageStack, fit_resize, wizard_body
 

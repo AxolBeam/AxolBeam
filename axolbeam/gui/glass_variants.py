@@ -1,6 +1,6 @@
 """Three look variants of the glass UI for comparison (A prompt, B glass_ui, C Glass-OS 2046).
 
-python -m laserwerk.gui.glass_variants OUTDIR   writes <variant>_<state>.png for state rest, hover, menu
+python -m axolbeam.gui.glass_variants OUTDIR   writes <variant>_<state>.png for state rest, hover, menu
 """
 from __future__ import annotations
 

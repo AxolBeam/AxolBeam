@@ -1,4 +1,4 @@
-"""Start the program:  python -m laserwerk.gui.app [datei]"""
+"""Start the program:  python -m axolbeam.gui.app [datei]"""
 from __future__ import annotations
 
 import faulthandler

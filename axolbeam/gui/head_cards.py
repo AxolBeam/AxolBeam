@@ -1,5 +1,5 @@
 """Print sheet with the small boards for the head camera (one per size of camera picture), for the printer or
-as a PDF. The boards come from laserwerk.camera.head_lens; the print size does not have to be exact."""
+as a PDF. The boards come from axolbeam.camera.head_lens; the print size does not have to be exact."""
 from __future__ import annotations
 
 from PySide6.QtCore import QRectF, Qt

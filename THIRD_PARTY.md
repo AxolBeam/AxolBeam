@@ -1,5 +1,7 @@
 # Components and notices · Komponenten und Hinweise
 
+The Windows downloads include the Python runtime with its notices in runtime/LICENSE.txt. At first launch, optional confirmation downloads the required libraries directly from PyPI. Their licenses are in the corresponding .dist-info folders under %LOCALAPPDATA%\AxolBeam\Libraries. The [download manifest](tools/windows/windows-lock.json) lists exact files and hashes.
+
 This inventory covers selected source dependencies. See the [package notices](notices/pypdf.txt) and the other files under notices/. Binary releases require a separate check of the actual libraries, codecs, plugins and fonts.
 
 Die Übersicht nennt ausgewählte Abhängigkeiten. Für ausführbare Pakete sind die tatsächlich enthaltenen Bibliotheken, Codecs, Plugins und Schriften zu prüfen.
@@ -13,11 +15,11 @@ Die Übersicht nennt ausgewählte Abhängigkeiten. Für ausführbare Pakete sind
 | OpenCV, websocket-client | Camera and network | Apache-2.0 and bundled notices |
 | ezdxf, PyYAML, spyrrow, python-barcode, ppf.datamatrix | File formats and layout | MIT for the Python packages |
 | pyclipr, Segno | Paths and QR | Boost-1.0, BSD respectively |
-| Orbitron, Rajdhani, Share Tech Mono | Interface fonts | SIL OFL files in laserwerk/gui/fonts |
+| Orbitron, Rajdhani, Share Tech Mono | Interface fonts | SIL OFL files in axolbeam/gui/fonts |
 | [edge-tts 7.4.3](https://pypi.org/project/edge-tts/7.4.3/) | Optional online speech / Optionale Online-Sprachausgabe | LGPL-3.0-only AND MIT |
 | [cryptography 51.0.1](https://pypi.org/project/cryptography/51.0.1/) | Optional Pi TLS support / Optionale TLS-Unterstützung | Apache-2.0 OR BSD-3-Clause |
 | [pytest](https://docs.pytest.org/en/stable/license.html) | Development tests / Entwicklungstests | MIT |
-| Hershey | Single-line fonts | laserwerk/fonts/LIZENZ.txt |
+| Hershey | Single-line fonts | axolbeam/fonts/LIZENZ.txt |
 
 Die Lizenzhinweise zu den geprüften Paketen stehen im Ordner `notices/`. Die Lizenztexte für die Schriften liegen neben den jeweiligen Schriftdateien.
 

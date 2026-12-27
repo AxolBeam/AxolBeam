@@ -4,7 +4,7 @@ An assistant is described as a list of pages; the frame does the walking. A new 
 ``WizardBase``, return pages from ``make_pages()``.
 
     class MyWizard(WizardBase):
-        TITLE = "wizard.my.title"                       # key in laserwerk/lang, or plain text
+        TITLE = "wizard.my.title"                       # key in axolbeam/lang, or plain text
 
         def make_pages(self):
             return [Page("ready", "wizard.my.ready", build=self._build_ready, enter=self._enter_ready,

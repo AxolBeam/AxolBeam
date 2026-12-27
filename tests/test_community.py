@@ -2,10 +2,10 @@ from urllib.parse import urlparse, parse_qs
 from unittest.mock import patch
 import pytest
 from PySide6.QtWidgets import QApplication
-from laserwerk.gui import ui14
-from laserwerk.gui.main_window import MainWindow
-from laserwerk.gui.community_ui import ReportDialog
-from laserwerk.core.community import newer, version_key, diagnostics
+from axolbeam.gui import ui14
+from axolbeam.gui.main_window import MainWindow
+from axolbeam.gui.community_ui import ReportDialog
+from axolbeam.core.community import newer, version_key, diagnostics
 
 
 def test_versions():
@@ -39,7 +39,7 @@ def test_review(monkeypatch):
         assert dlg.b_main.isEnabled()
         dlg.note.insertPlainText("test ")
         assert not dlg.b_main.isEnabled()
-        with patch("laserwerk.gui.community_ui.QDesktopServices.openUrl",return_value=True) as launch:
+        with patch("axolbeam.gui.community_ui.QDesktopServices.openUrl",return_value=True) as launch:
             dlg.send()
             launch.assert_not_called()
             dlg.check.setChecked(True)
@@ -53,11 +53,11 @@ def test_review(monkeypatch):
 
 
 def test_pi_assets(tmp_path):
-    from laserwerk.pi_setup.provision import bundle_files
+    from axolbeam.pi_setup.provision import bundle_files
     folder = tmp_path / "install/pi"
     folder.mkdir(parents=True)
     manifest = folder / "release_files.txt"
-    manifest.write_text("laserwerk/transport.py")
+    manifest.write_text("axolbeam/transport.py")
     (folder/"other.py").touch()
     assert "install/pi/other.py" not in bundle_files(str(tmp_path))
     manifest.write_text("../outside.py")
@@ -66,13 +66,13 @@ def test_pi_assets(tmp_path):
 
 def test_update_check(monkeypatch):
     from PySide6.QtWidgets import QDialog, QPushButton, QVBoxLayout, QLabel
-    from laserwerk.gui.community_ui import update_row
+    from axolbeam.gui.community_ui import update_row
     from unittest.mock import Mock
     app = QApplication.instance() or QApplication([])
     win = Mock()
     dlg = QDialog()
     layout = QVBoxLayout(dlg)
-    with patch("laserwerk.gui.community_ui.QNetworkAccessManager") as network:
+    with patch("axolbeam.gui.community_ui.QNetworkAccessManager") as network:
         update_row(win,dlg,layout,"https://github.com/example/example")
         get = network.return_value.get
         get.assert_not_called()

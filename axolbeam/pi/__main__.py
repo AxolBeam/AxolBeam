@@ -21,7 +21,7 @@ def _travel(text: str) -> tuple[float, float]:
 
 def cmd_pair(argv) -> int:
     from .auth import PairingWindow
-    ap = argparse.ArgumentParser(prog="python -m laserwerk.pi pair")
+    ap = argparse.ArgumentParser(prog="python -m axolbeam.pi pair")
     ap.add_argument("--data", default=_default_data())
     ap.add_argument("--minutes", type=float, default=10)
     a = ap.parse_args(argv)
@@ -32,7 +32,7 @@ def cmd_pair(argv) -> int:
 
 def cmd_clients(argv) -> int:
     from .auth import ClientStore
-    ap = argparse.ArgumentParser(prog="python -m laserwerk.pi clients")
+    ap = argparse.ArgumentParser(prog="python -m axolbeam.pi clients")
     ap.add_argument("--data", default=_default_data())
     ap.add_argument("--clients", default=None)
     g = ap.add_mutually_exclusive_group()
@@ -54,7 +54,7 @@ def cmd_clients(argv) -> int:
 
 def cmd_serve(argv) -> int:
     from .service import PiService
-    ap = argparse.ArgumentParser(prog="python -m laserwerk.pi", description="AxolBeam-Pi Jobserver")
+    ap = argparse.ArgumentParser(prog="python -m axolbeam.pi", description="AxolBeam-Pi Jobserver")
     ap.add_argument("--serial", default="sim", help="sim, tcp://host:port oder Port (/dev/laserwerk-grbl, COM7)")
     ap.add_argument("--data", default=_default_data())
     ap.add_argument("--host", default="0.0.0.0")

@@ -1,4 +1,4 @@
-"""Hilfe-Fenster "Glossar": Suche ueber alle Funktionen und Begriffe (laserwerk/gui/glossary.py)."""
+"""Hilfe-Fenster "Glossar": Suche ueber alle Funktionen und Begriffe (axolbeam/gui/glossary.py)."""
 from __future__ import annotations
 from .winfit import fit_resize
 

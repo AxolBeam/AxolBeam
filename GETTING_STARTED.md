@@ -8,7 +8,9 @@ Open a two-layer flower, change what you see and save your own copy. Leave the m
 
 ## 1. Start the editor
 
-Use **Windows x64 and 64-bit Python 3.13**. This beta ships as source code. Download the source ZIP above and extract it. Open PowerShell in the folder containing **pyproject.toml**. The first two commands create an isolated environment and download the dependencies. The last two select English for a fresh profile and open AxolBeam.
+[Download Beta 1 for Windows x64](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1). Run **Setup.exe** and open **AxolBeam Beta 1** from the Start menu, or extract the entire **Portable.zip** and open **AxolBeam.exe**. Both editions include Python. On first launch, approve the 275 MB library download from PyPI. Each file is verified before extraction. No additional downloads are needed for this exercise. Skip the commands below.
+
+**Building from source** requires 64-bit Python 3.13. Download the source ZIP above and extract it. Open PowerShell in the folder containing **pyproject.toml**. The first two commands create an isolated environment and download the dependencies. The last two select English for a fresh profile and open AxolBeam.
 
 ~~~powershell
 py -3.13 -m venv .venv
@@ -23,7 +25,7 @@ If the setup wizard offers to help, select **Later**. If the menus are in German
 
 ## 2. Open the flower
 
-Choose **File → Open** and select **examples/Rosette.lwk** in the extracted folder. You should see a flower on the grid and two rows in **Layers**.
+Choose **File → Open** and select **examples/Rosette.lwk** in the extracted folder or under %LOCALAPPDATA%\Programs\AxolBeam-Beta1 for installed copies. You should see a flower on the grid and two rows in **Layers**.
 
 ![The flower on the grid, with the Layers panel on the right](images/studio-en.png)
 
@@ -55,6 +57,6 @@ The toolpath preview may show travel only because the sample has zero power. The
 
 ### Kurz auf Deutsch
 
-Entpacke den Quellcode und öffne PowerShell im Ordner mit **pyproject.toml**. Nutze die Befehle oben und lasse für Deutsch die Zeile mit **LASERWERK_LANG** weg. Wähle im ersten Dialog **Später**. Öffne über **Datei → Öffnen** die Datei **examples/Rosette.lwk**. Blende **Filigree** über das Auge aus und wieder ein. Markiere mit **Strg+A** die ganze Blume und verschiebe sie. Speichere eine Kopie und öffne sie erneut. Lass die Maschine getrennt und beide Ebenen bei null Prozent.
+[Windows-Download](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1) · Installiere das Setup oder entpacke die portable ZIP und öffne AxolBeam.exe. Bestätige den einmaligen Download der Bibliotheken. **Nur für den Start aus dem Quellcode** · Entpacke den Quellcode und öffne PowerShell im Ordner mit **pyproject.toml**. Nutze die Befehle oben und lasse für Deutsch die Zeile mit **LASERWERK_LANG** weg. Wähle im ersten Dialog **Später**. Öffne über **Datei → Öffnen** die Datei **examples/Rosette.lwk**. Blende **Filigree** über das Auge aus und wieder ein. Markiere mit **Strg+A** die ganze Blume und verschiebe sie. Speichere eine Kopie und öffne sie erneut. Lass die Maschine getrennt und beide Ebenen bei null Prozent.
 
 [Back to AxolBeam](README.md)

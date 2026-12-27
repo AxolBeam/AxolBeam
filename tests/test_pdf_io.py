@@ -4,8 +4,8 @@ import sys
 from unittest.mock import patch
 
 from PIL import Image
-from laserwerk.core.document import Document, Shape
-from laserwerk.core.formats import load_pdf, save_pdf
+from axolbeam.core.document import Document, Shape
+from axolbeam.core.formats import load_pdf, save_pdf
 
 
 def test_bitmap_and_curve_without_mupdf(tmp_path):
@@ -28,7 +28,7 @@ def test_bitmap_and_curve_without_mupdf(tmp_path):
 def test_import_reports_live_text_and_clipping(tmp_path):
     from pypdf import PdfWriter
     from pypdf.generic import DecodedStreamObject, NameObject
-    from laserwerk.gui.texts import t
+    from axolbeam.gui.texts import t
     writer = PdfWriter()
     page = writer.add_blank_page(width=200, height=200)
     stream = DecodedStreamObject()

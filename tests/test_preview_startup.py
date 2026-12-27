@@ -1,7 +1,7 @@
 """Source preview smoke test, isolated by conftest."""
 from PySide6.QtWidgets import QApplication
-from laserwerk.gui.main_window import MainWindow
-from laserwerk.gui import theme
+from axolbeam.gui.main_window import MainWindow
+from axolbeam.gui import theme
 
 
 def test_empty_window_and_help(monkeypatch):
@@ -17,7 +17,7 @@ def test_empty_window_and_help(monkeypatch):
         for lang in ("de", "en"):
             window.set_language(lang, persist=False)
             assert "MPL 2.0" in window.updates_info()
-            from laserwerk.gui import ui14
+            from axolbeam.gui import ui14
             from PySide6.QtWidgets import QTabWidget
             from unittest.mock import patch
             with patch.object(ui14, "COMMUNITY_URL", "https://github.com/example/example"):
@@ -26,7 +26,7 @@ def test_empty_window_and_help(monkeypatch):
                     assert ui14.COMMUNITY_URL + "/" + suffix in public
             with patch.object(ui14, "COMMUNITY_URL", "https://github.com/example/example"), \
                     patch.object(ui14, "_no_prompts", return_value=False), \
-                    patch("laserwerk.gui.stop_bar.show_beside") as show:
+                    patch("axolbeam.gui.stop_bar.show_beside") as show:
                 window.updates_info()
                 dialog = show.call_args.args[1]
                 from PySide6.QtWidgets import QLabel

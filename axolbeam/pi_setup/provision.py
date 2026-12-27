@@ -48,7 +48,7 @@ def bundle_files(root: str = ROOT) -> list[str]:
     here = os.path.join(root, "install", "pi")
     with open(os.path.join(here, "release_files.txt"), encoding="utf-8") as f:
         files = [x.strip() for x in f if x.strip() and not x.strip().startswith("#")]
-    if any(not re.fullmatch(r"laserwerk/(?:\w+/)*\w+\.py", name) for name in files):
+    if any(not re.fullmatch(r"axolbeam/(?:\w+/)*\w+\.py", name) for name in files):
         raise ValueError("Invalid service manifest")
     files.extend(PI_ASSETS)
     files.append("docs/ANLEITUNG_RASPBERRY.md")

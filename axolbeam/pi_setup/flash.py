@@ -1,7 +1,7 @@
 """Writing a real card (Windows). Writing to a whole disk needs administrator rights, so the window
 starts this module once elevated ("Windows asks: Do you want to allow ...?"):
 
-    python -m laserwerk.pi_setup.flash <job.json>
+    python -m axolbeam.pi_setup.flash <job.json>
 
 job.json (written by the window): disk (number, size, serial, name as the user confirmed it), image
 path, image info, boot files. The helper
@@ -183,7 +183,7 @@ def launch_elevated(job_path: str) -> bool:
         alt = exe[:-11] + "python.exe"
         exe = alt if os.path.exists(alt) else exe
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    params = f'-m laserwerk.pi_setup.flash "{job_path}"'
+    params = f'-m axolbeam.pi_setup.flash "{job_path}"'
     rc = ctypes.windll.shell32.ShellExecuteW(None, "runas", exe, params, root, 0)
     return rc > 32
 

@@ -50,7 +50,7 @@ def main():
     labels, related = classify(issue, others)
     gh(root+f"/{number}/labels", "-X", "POST", *(arg for lab in labels for arg in ("-f","labels[]="+lab)))
     summary = [f"#{number} · " + ", ".join(labels)]
-    summary.extend("laserwerk/" + MODULES[k] for k in labels if k in MODULES)
+    summary.extend("axolbeam/" + MODULES[k] for k in labels if k in MODULES)
     if related:
         summary.append("Similar titles / Ähnliche Titel · " + ", ".join(f"#{n}" for n in related))
     if "needs-details" in labels:

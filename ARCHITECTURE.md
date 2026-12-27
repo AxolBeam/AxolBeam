@@ -8,10 +8,10 @@ Start with a small drawing in the simulator. The desktop can also operate real h
 
 | Change | Entry point | Boundary |
 | --- | --- | --- |
-| Drawing or converter | [Document](laserwerk/core/document.py), [formats](laserwerk/core/formats.py) | Work in millimetres. Readers return a document. |
-| Desktop or wizard | [Main window](laserwerk/gui/main_window.py), [wizard](laserwerk/gui/wizard_base.py) | Keep one primary action. Add both language entries and keep STOP reachable. |
-| Camera processing | [Camera](laserwerk/camera/__init__.py) | Use synthetic frames for tests. A detected point cannot authorize motion. |
-| Device communication | [Transport](laserwerk/transport.py), [driver](laserwerk/grbl/driver.py), [remote driver](laserwerk/remote/driver.py) | Use existing checks for motion, job start, cancellation and firmware. |
+| Drawing or converter | [Document](axolbeam/core/document.py), [formats](axolbeam/core/formats.py) | Work in millimetres. Readers return a document. |
+| Desktop or wizard | [Main window](axolbeam/gui/main_window.py), [wizard](axolbeam/gui/wizard_base.py) | Keep one primary action. Add both language entries and keep STOP reachable. |
+| Camera processing | [Camera](axolbeam/camera/__init__.py) | Use synthetic frames for tests. A detected point cannot authorize motion. |
+| Device communication | [Transport](axolbeam/transport.py), [driver](axolbeam/grbl/driver.py), [remote driver](axolbeam/remote/driver.py) | Use existing checks for motion, job start, cancellation and firmware. |
 
 ### Example change
 
@@ -33,10 +33,10 @@ Preserve the user action, connection identity and stop counter across asynchrono
 
 Starte mit einer kleinen Zeichnung im Simulator und lass echte Geräte getrennt. Das Programm kann auch echte Hardware ansteuern.
 
-- **Zeichnung und Dateiformate** liegen in [Document](laserwerk/core/document.py) und [formats](laserwerk/core/formats.py). Leser liefern ein Dokument mit Maßen in Millimetern.
-- **Oberfläche** und [Assistenten](laserwerk/gui/wizard_base.py) verwenden eine Hauptaktion pro Schritt. Ergänze beide Sprachen und halte STOPP erreichbar.
+- **Zeichnung und Dateiformate** liegen in [Document](axolbeam/core/document.py) und [formats](axolbeam/core/formats.py). Leser liefern ein Dokument mit Maßen in Millimetern.
+- **Oberfläche** und [Assistenten](axolbeam/gui/wizard_base.py) verwenden eine Hauptaktion pro Schritt. Ergänze beide Sprachen und halte STOPP erreichbar.
 - **Kameras** prüfst du mit künstlichen Bildern. Ein erkannter Punkt erteilt keine Fahrerlaubnis.
-- **Geräte** nutzen die vorhandenen Prüfungen in [Treiber](laserwerk/grbl/driver.py) und [Netzwerktreiber](laserwerk/remote/driver.py).
+- **Geräte** nutzen die vorhandenen Prüfungen in [Treiber](axolbeam/grbl/driver.py) und [Netzwerktreiber](axolbeam/remote/driver.py).
 
 ### Beispiel für einen Beitrag
 

@@ -16,8 +16,7 @@ tools = ["spyrrow", "ezdxf", "PyYAML", "segno", "python-barcode", "ppf.datamatri
 dev = ["pytest"]
 
 [project.gui-scripts]
-axolbeam = "laserwerk.gui.app:main"
-laserwerk = "laserwerk.gui.app:main"
+axolbeam = "axolbeam.gui.app:main"
 
 [build-system]
 requires = ["setuptools>=77.0.3"]
@@ -25,11 +24,11 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools]
 include-package-data = false
-packages = ["laserwerk", "laserwerk.camera", "laserwerk.core", "laserwerk.grbl",
-            "laserwerk.gui", "laserwerk.pi", "laserwerk.pi_setup", "laserwerk.remote"]
+packages = ["axolbeam", "axolbeam.camera", "axolbeam.core", "axolbeam.grbl",
+            "axolbeam.gui", "axolbeam.pi", "axolbeam.pi_setup", "axolbeam.remote"]
 
 [tool.setuptools.package-data]
-laserwerk = ["branding/*", "fonts/*", "gui/fonts/*", "lang/*.json", "gui/help_img/*"]
+axolbeam = ["branding/*", "fonts/*", "gui/fonts/*", "lang/*.json", "gui/help_img/*"]
 
 [project.urls]
 Repository = "https://github.com/rhiemo/AxolBeam"

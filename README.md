@@ -4,7 +4,7 @@
 
 Draw a design, line it up with a camera view of your workpiece and review the position before you start. AxolBeam is a Windows desktop app for GRBL laser cutters and engravers.
 
-**Beta 1 · Source code · Windows x64 · Python 3.13** &nbsp; [Deutsch](README.de.md)
+**[Beta 1 · Windows 10/11 x64 · Setup, portable ZIP and source](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1)** &nbsp; [Deutsch](README.de.md)
 
 **[Try the flower without a laser](GETTING_STARTED.md)** &nbsp; · &nbsp; **[Take the picture tour](DEMO.md)** &nbsp; · &nbsp; [Help](HELP.md) · [Glossary](GLOSSARY.md)
 
@@ -47,7 +47,7 @@ Try [Rosette.lwk](examples/Rosette.lwk) with the machine disconnected. Hide the 
 
 ## Beta scope
 
-Start offline with the [illustrated Windows guide](GETTING_STARTED.md). This source release can control real hardware. Compatibility depends on your controller, firmware and camera setup. Hardware validation is still open, especially for connection loss and recovery. The pictures use simulated devices. The values shown are examples. Keep real machines supervised. Writing a Raspberry Pi image erases the selected drive.
+Start offline with the [illustrated Windows guide](GETTING_STARTED.md). This beta can control real hardware. Compatibility depends on your controller, firmware and camera setup. Hardware validation is still open, especially for connection loss and recovery. The pictures use simulated devices. The values shown are examples. Keep real machines supervised. Writing a Raspberry Pi image erases the selected drive.
 
 [Windows notes](WINDOWS.md) · [Release notes](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Architecture](ARCHITECTURE.md)
 

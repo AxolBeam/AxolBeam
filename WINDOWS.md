@@ -1,6 +1,12 @@
 # AxolBeam on Windows x64
 
-The public beta is a **source download**. The [illustrated guide](GETTING_STARTED.md) covers setup and the sample drawing. Use 64-bit Python 3.13. Extract the archive before running the commands. For the first session, leave the machine disconnected.
+[Windows downloads](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1) · Windows 10 (1809 or later) and Windows 11, x64. These are unsigned beta builds. Check the downloaded file against SHA256.txt before running it.
+
+Choose **Setup.exe** for a Start menu entry or extract **Portable.zip** to a writable folder and run **AxolBeam.exe**. At first launch the app asks to download 22 libraries (about 275 MB) directly from PyPI. Allow 2 GB of free space. The launcher checks each file against the SHA-256 digest in [windows-lock.json](tools/windows/windows-lock.json). Both editions share the verified library cache under %LOCALAPPDATA%\AxolBeam\Libraries. Profiles stay separate. If the download fails, check access to files.pythonhosted.org and reopen the app. No separate Python installation is needed.
+
+### From source
+
+ The [illustrated guide](GETTING_STARTED.md) covers setup and the sample drawing. Use 64-bit Python 3.13. Extract the archive before running the commands. For the first session, leave the machine disconnected.
 
 ### If the editor does not open
 
@@ -21,6 +27,6 @@ Before changing versions, finish any job and close the app. Keep a backup of you
 
 ### Deutsch
 
-Die öffentliche Beta enthält den Quellcode. Die [Kurzanleitung](GETTING_STARTED.md) zeigt den Start mit Python 3.13 unter Windows. Entpacke das ZIP vollständig. Öffne PowerShell im Ordner mit **pyproject.toml**. Lass die Maschine für das Beispiel getrennt. Beende vor einem Versionswechsel alle Aufträge und die App. Sichere deine Projekte und prüfe die übernommenen Einstellungen.
+[Windows-Download](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1) · Setup starten oder die portable ZIP entpacken und AxolBeam.exe öffnen. Bei der ersten Nutzung werden rund 275 MB Bibliotheken von PyPI geladen. Beide Pakete sind unsigniert. Die folgenden Python-Schritte gelten nur für den Quellcode. Die [Kurzanleitung](GETTING_STARTED.md) zeigt den Start mit Python 3.13 unter Windows. Entpacke das ZIP vollständig. Öffne PowerShell im Ordner mit **pyproject.toml**. Lass die Maschine für das Beispiel getrennt. Beende vor einem Versionswechsel alle Aufträge und die App. Sichere deine Projekte und prüfe die übernommenen Einstellungen.
 
 [Support](SUPPORT.md) · [Confidential reports](SECURITY.md) · [Back to AxolBeam](README.md)

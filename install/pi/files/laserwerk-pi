@@ -13,9 +13,9 @@ PY="$PREFIX/venv/bin/python"
 as_service() {
     cd "$PREFIX/current"
     if [ "$(id -u)" = 0 ]; then
-        exec runuser -u "$SERVICE_USER" -- "$PY" -m laserwerk.pi "$@"
+        exec runuser -u "$SERVICE_USER" -- "$PY" -m axolbeam.pi "$@"
     fi
-    exec "$PY" -m laserwerk.pi "$@"
+    exec "$PY" -m axolbeam.pi "$@"
 }
 
 need_root() {
@@ -31,7 +31,7 @@ case "$cmd" in
     koppeln|pair)
         need_root koppeln
         cd "$PREFIX/current"
-        out=$(runuser -u "$SERVICE_USER" -- "$PY" -m laserwerk.pi pair --data "$DATA" "$@")
+        out=$(runuser -u "$SERVICE_USER" -- "$PY" -m axolbeam.pi pair --data "$DATA" "$@")
         echo "$out"
         logger -t laserwerk-pi -- "$out" 2>/dev/null || true
         echo "In Laserwerk: Laser Tools > Laserwerk-Pi koppeln... > Suchen, Code eingeben, Koppeln."
@@ -58,7 +58,7 @@ case "$cmd" in
     hilfe|help|-h|--help)
         sed -n '2,7p' "$0" | sed 's/^# \{0,1\}//'
         echo
-        cd "$PREFIX/current" && "$PY" -m laserwerk.pi --help
+        cd "$PREFIX/current" && "$PY" -m axolbeam.pi --help
         ;;
     *)
         echo "Unbekannt: $cmd (laserwerk-pi hilfe)" >&2

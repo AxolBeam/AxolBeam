@@ -109,7 +109,7 @@ def cmd_senden(a) -> None:
 
 
 def main(argv=None) -> None:
-    p = argparse.ArgumentParser(prog="laserwerk")
+    p = argparse.ArgumentParser(prog="axolbeam")
     sub = p.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("sim-server", help="GRBL-Simulator über TCP bereitstellen")
     s.add_argument("--port", type=int, default=2323)

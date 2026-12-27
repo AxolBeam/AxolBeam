@@ -174,7 +174,7 @@ class ClientStore:
 
 # ------------------------------------------------------------------ pairing window
 class PairingWindow:
-    """The open pairing window lives in a file, so `python -m laserwerk.pi pair` can open
+    """The open pairing window lives in a file, so `python -m axolbeam.pi pair` can open
     it while the service runs (the service reads the file at every pairing attempt)."""
 
     def __init__(self, path: str):
@@ -208,7 +208,7 @@ class PairingWindow:
         end with the right confirmation is one guess). Returns (code, None) or (None, reason)."""
         d = self.current()
         if d is None:
-            return None, "Kein Kopplungsfenster offen (python -m laserwerk.pi pair)"
+            return None, "Kein Kopplungsfenster offen (python -m axolbeam.pi pair)"
         d["failures"] = int(d.get("failures", 0)) + 1
         atomic_write(self.path, json.dumps(d).encode(), mode=0o600)
         return d["code"], None
@@ -224,7 +224,7 @@ class PairingWindow:
         third failure both use the code up."""
         d = self.current()
         if d is None:
-            return "Kein Kopplungsfenster offen (python -m laserwerk.pi pair)"
+            return "Kein Kopplungsfenster offen (python -m axolbeam.pi pair)"
         if check(d["code"]):
             self.close()
             return None

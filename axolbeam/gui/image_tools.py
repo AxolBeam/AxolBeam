@@ -310,7 +310,7 @@ class AdjustImageDialog(QDialog):
         fl = QFormLayout(left)
         self.mode = QComboBox()
         for k in R.IMAGE_MODES:
-            self.mode.addItem(__import__('laserwerk.gui.glas_widgets', fromlist=['_t'])._t(R.MODE_LABELS[k]), k)
+            self.mode.addItem(__import__('axolbeam.gui.glas_widgets', fromlist=['_t'])._t(R.MODE_LABELS[k]), k)
         self.mode.setCurrentIndex(max(0, self.mode.findData(self.layer.image_mode)))
         self.interval = ExactSpin()
         self.interval.setRange(0.01, 2.0)

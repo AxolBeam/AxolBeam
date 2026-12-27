@@ -4,7 +4,7 @@
 #   sudo bash install/pi/update.sh                        git pull in this checkout, then install.sh --update
 #   sudo bash install/pi/update.sh laserwerk-pi.tar.gz    bundle from install_pi.ps1 (uses its own install.sh)
 #   sudo bash install/pi/update.sh laserwerk-0.2.0-py3-none-any.whl
-#                                                         wheel of the laserwerk package (only unpacked, no pip)
+#                                                         wheel of the axolbeam package (only unpacked, no pip)
 #
 # Other options (--dry-run, --force, --yes, --usb-port) go to install.sh. While a job runs the update
 # is refused (install.sh --update), unless --force. If the new version does not start within 30 s,
@@ -59,7 +59,7 @@ case "$ARCHIVE" in
     *.whl)
         echo "Wheel entpacken: $ARCHIVE"
         python3 -m zipfile -e "$ARCHIVE" "$WORK"
-        [ -f "$WORK/laserwerk/pi/__init__.py" ] || { echo "FEHLER: kein laserwerk-Paket im Wheel" >&2; exit 1; }
+        [ -f "$WORK/axolbeam/pi/__init__.py" ] || { echo "FEHLER: kein laserwerk-Paket im Wheel" >&2; exit 1; }
         bash "$HERE/install.sh" --update --source "$WORK" "${PASS[@]}"
         ;;
     *)

@@ -1748,8 +1748,8 @@ EN_DIALOGS.update({
         "Note: when the card is written, Windows asks once for administrator rights. Please answer Yes.",
     "Noch nicht fertig. Hier steht die Zusammenfassung, sobald der Pi eingerichtet ist: Name, Adresse und wie du ihn verbindest.":
         "Not finished yet. The summary appears here once the Pi is set up: name, address and how to connect to it.",
-    "Koppeln verbindet diesen PC einmalig mit deinem AxolBeam-Pi. Der Code ist die Zahl aus 6 Ziffern, die der Pi anzeigt: Auf dem Pi (Bildschirm oder SSH) den Befehl „python -m laserwerk.pi pair“ eingeben, dann steht der Code dort, zum Beispiel 482913. Die Adresse findet „Suchen“ selbst, zum Beispiel axolbeam-pi.local.":
-        "Pairing connects this PC once with your AxolBeam Pi. The code is the 6-digit number the Pi shows: on the Pi (screen or SSH) enter the command “python -m laserwerk.pi pair”, the code then appears there, for example 482913. “Search” finds the address by itself, for example axolbeam-pi.local.",
+    "Koppeln verbindet diesen PC einmalig mit deinem AxolBeam-Pi. Der Code ist die Zahl aus 6 Ziffern, die der Pi anzeigt: Auf dem Pi (Bildschirm oder SSH) den Befehl „python -m axolbeam.pi pair“ eingeben, dann steht der Code dort, zum Beispiel 482913. Die Adresse findet „Suchen“ selbst, zum Beispiel axolbeam-pi.local.":
+        "Pairing connects this PC once with your AxolBeam Pi. The code is the 6-digit number the Pi shows: on the Pi (screen or SSH) enter the command “python -m axolbeam.pi pair”, the code then appears there, for example 482913. “Search” finds the address by itself, for example axolbeam-pi.local.",
     "Code vom Pi":
         "Code from the Pi",
     "Protokoll eingeschaltet. Es wird hier geschrieben: ":

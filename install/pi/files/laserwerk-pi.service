@@ -16,7 +16,7 @@ SupplementaryGroups=dialout
 EnvironmentFile=@ETC@/laserwerk-pi.env
 Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 WorkingDirectory=@PREFIX@/current
-ExecStart=@PREFIX@/venv/bin/python -m laserwerk.pi $LASERWERK_PI_ARGS
+ExecStart=@PREFIX@/venv/bin/python -m axolbeam.pi $LASERWERK_PI_ARGS
 SyslogIdentifier=laserwerk-pi
 WatchdogSec=10
 Restart=always

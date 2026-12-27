@@ -2,8 +2,8 @@
 from unittest.mock import Mock
 
 import pytest
-from laserwerk.grbl.driver import GrblDriver, GrblError
-from laserwerk.transport import Transport
+from axolbeam.grbl.driver import GrblDriver, GrblError
+from axolbeam.transport import Transport
 
 
 def test_stale_order_and_unapproved_changes_never_reach_transport():

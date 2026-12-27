@@ -8,13 +8,13 @@
 
 [Quellcode (ZIP)](https://github.com/rhiemo/AxolBeam/archive/refs/heads/main.zip) · [Discussions](https://github.com/rhiemo/AxolBeam/discussions) · [Report an issue](https://github.com/rhiemo/AxolBeam/issues/new/choose) · [Device reports](https://github.com/rhiemo/AxolBeam/issues?q=label%3Adevice)
 
-**Diese Beta ist als Quellcode verfügbar.** Für den Start unter Windows brauchst du Python 3.13 (64 Bit).
+**[Windows 10/11 x64 · Setup, portable ZIP und Quellcode](https://github.com/rhiemo/AxolBeam/releases/tag/v0.1.0-beta.1)**. Beide Windows-Pakete enthalten Python und laden beim ersten Start einmalig rund 275 MB von PyPI.
 
 **Deine erste Herausforderung** · Öffne die [Rosette aus zwei Ebenen](examples/Rosette.lwk) und zeig uns einen Screenshot aus dem Simulator. Welcher Schritt hat dich aufgehalten? Eine kurze Rückmeldung auf Deutsch oder Englisch reicht.
 
 **Sieh vor dem Start, wo deine Zeichnung auf dem Werkstück liegt.** In AxolBeam zeichnest du, ordnest Ebenen an und richtest dein Projekt mit Kameras auf einer GRBL-Maschine aus. Zum Kennenlernen gibt es einen Simulator.
 
-**Erster Start** · [Quellcode unter Windows starten](GETTING_STARTED.md) und zunächst ohne angeschlossene Maschine im Simulator arbeiten. Diese Beta kann echte Geräte steuern. Die Hardwareabnahme ist noch offen.
+**Erster Start** · [Unter Windows starten](GETTING_STARTED.md) und zunächst ohne angeschlossene Maschine im Simulator arbeiten. Diese Beta kann echte Geräte steuern. Die Hardwareabnahme ist noch offen.
 
 ![Eine Rosette aus zwei Ebenen im Simulator](images/studio-de.png)
 
