@@ -35,7 +35,7 @@ Your PC does not have to sit next to the machine. A Raspberry Pi connects to the
 - **The job runs on the Pi.** The whole job is sent before it starts. It is designed to keep running if the Wi-Fi link to your PC drops.
 - **Clear connection status.** AxolBeam tells you whether the Pi is unreachable or the laser controller is missing. Reconnecting never restarts a job.
 
-So far this connection logic has been checked in the simulator only. [Raspberry Pi guide](docs/RASPBERRY_PI.md)
+The Wi-Fi connection through a Raspberry Pi works on a real laser. How it behaves when the link drops has been checked in the simulator only. [Raspberry Pi guide](docs/RASPBERRY_PI.md)
 
 ## What if the board moves halfway through a job?
 

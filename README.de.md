@@ -35,7 +35,7 @@ Dein PC muss nicht neben der Maschine stehen. Ein Raspberry Pi wird per USB mit 
 - **Der Auftrag läuft auf dem Pi.** Er wird vor dem Start vollständig übertragen und soll weiterlaufen, wenn das WLAN zum PC abbricht.
 - **Klare Anzeige.** AxolBeam zeigt, ob der Pi nicht erreichbar ist oder die Lasersteuerung fehlt. Eine Wiederverbindung startet nie einen Auftrag.
 
-Diese Verbindungslogik ist bisher nur im Simulator geprüft. [Anleitung zum Raspberry Pi](docs/de/RASPBERRY.md)
+Die WLAN-Verbindung über den Raspberry Pi funktioniert an einem echten Laser. Das Verhalten bei einem Verbindungsabbruch ist bisher nur im Simulator geprüft. [Anleitung zum Raspberry Pi](docs/de/RASPBERRY.md)
 
 ## Was, wenn das Brett mitten im Auftrag verrutscht?
 
