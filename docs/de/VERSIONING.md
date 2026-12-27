@@ -14,7 +14,7 @@ Eine Version sieht so aus: **0.1.0-beta.2**. Im Python-Paket steht dafür `0.1.0
 - **Deine Dateien zählen.** Neue Versionen sollen ältere Projekte öffnen können. Umgekehrt klappt das nicht immer, sichere sie deshalb.
 - **Korrekturen gibt es für die neueste Version.** Probiere sie bitte aus, bevor du einen Fehler meldest.
 - **Veröffentlichte Versionen bleiben unverändert.** Eine Korrektur bekommt eine neue Nummer.
-- **Du bestimmst, wann du aktualisierst.** Prüfe unter **Hilfe → Updates und Lizenz**. Nichts wird automatisch installiert.
+- **Du bestimmst, wann du aktualisierst.** Seit dem Umzug schlägt die Update-Suche in Beta 1 und 2 fehl. [Neue Versionen direkt auf GitHub prüfen](https://github.com/AxolBeam/AxolBeam/releases). Nichts wird automatisch installiert.
 
 Es gibt keine festen Termine.
 

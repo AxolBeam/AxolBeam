@@ -6,6 +6,8 @@ Zeichne ein Motiv, richte es am Kamerabild deines Werkstücks aus und schicke es
 
 **[Beta 2 für Windows 10/11 herunterladen](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2)** &nbsp; · &nbsp; [Ohne Laser ausprobieren](docs/de/GETTING_STARTED.md) &nbsp; · &nbsp; [Bildrundgang (Englisch)](DEMO.md) &nbsp; · &nbsp; [English](README.md)
 
+**Setup.exe** legt einen Startmenüeintrag an. Für **Portable.zip** entpackst du den ganzen Ordner. Beide x64-Versionen sind unsigniert und laden beim ersten Start rund 275 MB nach. [Windows-Hilfe](docs/de/WINDOWS.md)
+
 [![Die Beispielblume mit den beiden Ebenen Petals und Filigree](images/studio-de.png)](docs/de/GETTING_STARTED.md)
 
 > [!WARNING]
@@ -62,6 +64,10 @@ AxolBeam ist jung, und deine ersten fünf Minuten damit helfen uns am meisten. P
 | ein Problem melden oder eine Idee vorschlagen | [Neue Meldung](https://github.com/AxolBeam/AxolBeam/issues/new/choose) |
 | Übersetzung, Anleitung oder Code verbessern | [Mitmachen](docs/de/CONTRIBUTING.md) |
 | unerwartetes Verhalten der Maschine melden | [Vertraulich melden](docs/de/SECURITY.md) |
+
+[Willkommen · Erzähl uns von deiner ersten Zeichnung](https://github.com/AxolBeam/AxolBeam/discussions/5)
+
+Seit dem Umzug schlägt die Update-Suche in Beta 1 und 2 fehl. [Neue Versionen direkt auf GitHub prüfen](https://github.com/AxolBeam/AxolBeam/releases).
 
 Mit **Watch → Custom → Releases** oben auf dieser Seite erfährst du von neuen Versionen.
 

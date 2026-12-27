@@ -6,6 +6,8 @@ Draw a design, line it up with a camera view of your workpiece and send it to yo
 
 **[Download Beta 2 for Windows 10/11](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2)** &nbsp; · &nbsp; [Try it without a laser](GETTING_STARTED.md) &nbsp; · &nbsp; [Picture tour](DEMO.md) &nbsp; · &nbsp; [Deutsch](README.de.md)
 
+**Setup.exe** adds a Start menu entry. For **Portable.zip**, extract the whole folder. Both x64 editions are unsigned and download about 275 MB on first launch. [Windows help](WINDOWS.md)
+
 [![The AxolBeam editor showing the example flower and its two layers, Petals and Filigree](images/studio-en.png)](GETTING_STARTED.md)
 
 > [!WARNING]
@@ -62,6 +64,10 @@ AxolBeam is young, and your first five minutes with it are the most useful feedb
 | Report a problem or suggest an idea | [New issue](https://github.com/AxolBeam/AxolBeam/issues/new/choose) |
 | Improve a translation, the docs or the code | [Contributing](CONTRIBUTING.md) |
 | Report unexpected machine behavior | [Private report](SECURITY.md) |
+
+[Welcome · Tell us about your first drawing](https://github.com/AxolBeam/AxolBeam/discussions/5)
+
+The update check in Beta 1 and 2 fails after the repository move. [Check releases manually](https://github.com/AxolBeam/AxolBeam/releases).
 
 Press **Watch → Custom → Releases** at the top of this page to hear about new versions.
 

@@ -16,4 +16,8 @@ Use **Help → Generate Support Data** to create a local report. Review the arch
 
 ### GitHub
 
-**Help → Report a bug** previews a short summary. Review your text. Opening a draft passes those visible details to GitHub in a URL that may appear in browser history. Submit on GitHub to publish. Never include private data. A local preview without a repository can only copy text. Public reports are categorized automatically. Maintainers may use GitHub Models on reviewed public reports to suggest a test. Treat output as unverified. Use Discussions for questions and projects. Check releases manually in Help → Updates and License.
+**Help → Report a bug** previews a short summary. Review your text. Opening a draft passes those visible details to GitHub in a URL that may appear in browser history. Submit on GitHub to publish. Never include private data. A local preview without a repository can only copy text. Public reports are categorized automatically. Maintainers may use GitHub Models on reviewed public reports to suggest a test. Treat output as unverified. Use Discussions for questions and projects.
+
+### Updates
+
+The update check in Beta 1 and 2 fails after the repository move. [Check releases manually](https://github.com/AxolBeam/AxolBeam/releases).

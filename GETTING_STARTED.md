@@ -49,7 +49,7 @@ With both layers visible, choose the arrow tool and press **Ctrl+A**. Grab a lin
 
 Choose **File → Save As** and save **MyFlower.lwk** in your own folder. Open it again with **File → Open**. Is the flower in the new position? Are both layers still there? The original example stays in the examples folder.
 
-**Which step took a second try?** Post the step number and what you expected in Discussions. If something broke, [send a short report](SUPPORT.md). Please remove names, paths and other private details from screenshots.
+**Which step took a second try?** Post the step number and what you expected in [Discussions](https://github.com/AxolBeam/AxolBeam/discussions/5). If something broke, [send a short report](SUPPORT.md). Please remove names, paths and other private details from screenshots.
 
 ### What to explore next
 
