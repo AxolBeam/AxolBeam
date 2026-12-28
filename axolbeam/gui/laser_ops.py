@@ -391,7 +391,7 @@ class LaserOpsMixin:
         self._warn(title, _tx("job.nothing_marked"))
         return True
 
-    def _generate(self, ask_oob: bool = True, what: str = ""):
+    def _generate(self, ask_oob: bool = True, what: str = "", *, align_marks=False):
         if not commit_typing():                         # a number that is still being typed counts
             return None
         if self._nothing_marked(what or "Start"):
@@ -411,6 +411,15 @@ class LaserOpsMixin:
             opts.tol = float(P.get("curve_tol", opts.tol))
             if P.get("ignore_oob"):
                 opts.ignore_out_of_bounds = True
+        if align_marks:
+            from ..core import workpiece
+            try:
+                opts.registered_offset = workpiece.drawing_offset(self.doc, opts)
+            except workpiece.RegistrationError as exc:
+                self._warn(what, _txt(str(exc)))
+                return None
+            opts.start_from, opts.current_pos = "absolute", None
+            opts.ignore_out_of_bounds = False
         if opts.start_from == "user" and self.user_origin is None:
             self._warn("Start von", "Es ist kein Benutzer-Nullpunkt gesetzt (Bewegen-Feld: Nullpunkt setzen).")
             return None
@@ -425,6 +434,9 @@ class LaserOpsMixin:
         try:
             return generate(self._job_doc(), opts)
         except OutOfBounds as e:
+            if align_marks:
+                self._warn(what, str(e))
+                return None
             if not self.device.out_of_bounds_warning or not ask_oob:
                 opts.ignore_out_of_bounds = True
                 try:
@@ -728,10 +740,12 @@ class LaserOpsMixin:
             return True
         from . import start_prep
         need = start_prep.needed(self, from_move)
+        if self._has_saved_marks():   # Already answered: start without alignment or new crosses.
+            need["marks"] = False
         if not any(need.values()):
             return True
         # one window for the answers and "Start" where the check is; the simulator and the AxolBeam-Pi as before
-        marks = from_move is None and getattr(self, "_doc_override", None) is None \
+        marks = not self._has_saved_marks() and from_move is None and getattr(self, "_doc_override", None) is None \
             and not (hasattr(self, "_rotary_out") and _rotary_on_a(getattr(self, "rotary", None))) \
             and (getattr(self, "prefs", {}) or {}).get("marks_answer", "ask") == "yes"
         res = start_prep.ask(self, need, True, marks) if SC.wanted(self, self._drv()) else start_prep.ask(self, need)
@@ -867,6 +881,19 @@ class LaserOpsMixin:
         self._starting = True
         self.sync_start()
         try:
+            if self._has_saved_marks() and not getattr(self, "_marks_burnt", None):
+                if self._resume_wiz is not None and self._resume_wiz.isVisible():
+                    self._resume_wiz.raise_()
+                    return
+                key = self.drawing_key()
+                align = self._ask_alignment()
+                if align is None or d is not self._drv() or key != self.drawing_key() or d.busy:
+                    return
+                if align:
+                    if from_move is not None:
+                        self._warn(_txt("alignment.title"), _txt("alignment.start_here"))
+                        return
+                    return self._align_job(d)
             self._start_job(d, from_move, seen)
         finally:
             held, self._start_held = self._start_held, None
@@ -1074,7 +1101,7 @@ class LaserOpsMixin:
         if burnt:
             marks = self._marks_burnt              # the crosses are burnt and were checked
             self._marks_burnt = None
-        elif from_move is None and not rotary and hasattr(self, "marks_wanted"):
+        elif from_move is None and not rotary and not self._has_saved_marks() and hasattr(self, "marks_wanted"):
             choice = self.marks_wanted()
             if choice is None:
                 self.status_state.setText(_txt("start.marks.cancelled"))
@@ -2389,6 +2416,8 @@ class LaserOpsMixin:
             self._job_ended = self._job_ok = None
         elif st.state == "Idle" and not busy and getattr(self, "_job_ended", None) is not None:
             self._job_ok, self._job_ended = self._job_ended, None
+            if hasattr(self, "_marks_finished"):
+                self._marks_finished(self._job_ok)
         if st.state.startswith(("Alarm", "Door")):
             text = st.state
         else:

@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QMessage
                                QVBoxLayout, QWidget)
 
 from ..core import checkpoint as CK
-from ..core import regmarks
+from ..core import regmarks, workpiece
 from ..remote.resume import BACK, MIN_BACK, resume_lines
 from .fresh_button import FreshButton
 from .number_field import ExactSpin
@@ -280,6 +280,7 @@ class ResumeDialog(QDialog):
 class ResumeMixin:
     def _init_resume(self):
         self._ckpt: CK.Checkpoint | None = None
+        self._marks_pending = None
         self._resume_fit: dict | None = None
         self._resume_manual: dict[int, tuple[float, float]] = {}
         self._resume_skip: set[int] = set()     # marks that cannot be seen any more, left out by the user
@@ -288,8 +289,8 @@ class ResumeMixin:
         QTimer.singleShot(0, lambda: self.resume_check("start"))
 
     # ------------------------------------------------------- checkpoint
-    def _ckpt_prepare(self, d, lines: list[str], prefix: int, r, marks, name: str):
-        """Checkpoint for this job (CK.Prepared): all of the window it needs, nothing is written yet."""
+    def _ckpt_info(self, d, r, marks, name):
+        """Capture the current device and height context. Never load these from a drawing."""
         mat = self.laser.material
         zmode = "off" if not mat.zauto.isChecked() else ("fixed" if mat.zmode.currentData() == "fixed" else "probe")
         layers = []
@@ -311,25 +312,51 @@ class ResumeMixin:
                            "wco": list(self._current_wco(d)) if self._current_wco(d) else None},
                 "layers": layers, "estimated": float(getattr(r, "seconds", 0.0) or 0.0),
                 "marks": [list(p) for p in marks] if marks else None}
-        return CK.Prepared(info, lines, prefix)
+        return info
+
+    def _ckpt_prepare(self, d, lines: list[str], prefix: int, r, marks, name: str):
+        info = self._ckpt_info(d, r, marks, name)
+        held = CK.Prepared(info, lines, prefix)
+        if (marks and len(marks) == 3 and r is not None and not self.print_cut.get("xform")
+                and not (self.rotary or {}).get("enabled") and getattr(self, "_doc_override", None) is None):
+            points = [tuple(self._to_ws(p)) for p in marks]
+            held.placement = (self.drawing_key()[:2], points, workpiece.placement(points, self.device, r.offset))
+        return held
+
+    def _marks_finished(self, job):
+        """Only save newly placed marks after this exact job succeeds and reports Idle."""
+        pending = self._marks_pending
+        if not pending or pending[0] is not job:
+            return
+        self._marks_pending = None
+        page, marks, placement = pending[1]
+        if (page == self.drawing_key()[:2] and job.finished and job.lines_total > 0
+                and job.lines_acked == job.lines_total and not (job.aborted or job.errors
+                or job.alarm is not None or getattr(job, "lost", "") or getattr(job, "restarted", False))):
+            self.snapshot(_t("alignment.title"))
+            self.doc.regmarks, self.doc.workpiece = marks, placement
+            self.status_state.setText(_t("alignment.save"))
 
     def _ckpt_begin(self, d, held):
         """The yes is there; returns the on_progress for the driver. Written already with a checked start (held.make()
         in _ask_start()), else now."""
+        self._marks_pending = None
         held.make(hold=False)
         if held.ck is None:
             self.console.write(f"Prüfpunkt für Fortsetzen nicht geschrieben: {held.error}", "error")
             return self.bridge.progress.emit
         self._ckpt = held.ck
         self.resume_marks_reset()
-        return self._ckpt_progress(held.ck, d)
+        return self._ckpt_progress(held.ck, d, getattr(held, "placement", None))
 
-    def _ckpt_progress(self, ck, d):
+    def _ckpt_progress(self, ck, d, placement=None):
         def prog(job):
             try:
                 if ck.data.get("remote") and not ck.data.get("pi_job_id") and getattr(d, "_job_id", None):
                     ck.data["pi_job_id"] = d._job_id
                 ck.progress(job)
+                if placement is not None and job.finished and ck is self._ckpt:
+                    self._marks_pending = (job, placement)
             except Exception:  # noqa: BLE001 - a full disk must never stop the job
                 pass
             self.bridge.progress.emit(job)
@@ -518,6 +545,12 @@ class ResumeMixin:
 
     def resume_blockers(self, c: dict, material_ok: bool, fit: dict | None = None) -> tuple[list[str], list[str]]:
         bl, warn = [], []
+        if c.get("aligned"):
+            if not self._alignment_current(c):
+                bl.append(_t("alignment.changed"))
+            if (fit is None or fit is not self._resume_fit or len(fit.get("src", [])) != 3
+                    or not fit.get("reviewed")):
+                bl.append(_t("alignment.required"))
         if c.get("invalid"):
             bl.append(c["invalid"] + " Nur Verwerfen möglich.")
         age = time.time() - float(c.get("t") or 0.0) if c.get("t") else 0.0
@@ -574,7 +607,7 @@ class ResumeMixin:
             b2, w2 = self._fit_blockers(c, fit)
             bl += b2
             warn += w2
-        elif not material_ok:
+        elif not material_ok and not c.get("aligned"):
             bl.append("Bestätigen, dass das Material nicht bewegt wurde"
                       + (", oder die Passmarken wiederfinden." if c.get("marks") else "."))
         return bl, warn
@@ -626,6 +659,10 @@ class ResumeMixin:
             msgs = res.messages()
             if msgs:
                 raise ValueError("Verschobener Auftrag passt nicht: " + "; ".join(msgs[:3]))
+        if c.get("aligned"):
+            if fit is None:
+                raise ValueError(_t("alignment.required"))
+            return job, 0
         new, raw_index, _mi = resume_lines(job, int(c.get("lines_acked") or 0), max(int(back), MIN_BACK))
         return new, raw_index
 
@@ -687,16 +724,20 @@ class ResumeMixin:
         for w in warn:
             self.console.write(w, "error")
         info = {k: c.get(k) for k in ("device", "spec", "remote", "z", "origin", "layers", "estimated")}
+        aligned = c.get("aligned")
         info["name"] = info_name = f"{c.get('name')} (Fortsetzung)" \
-            if not str(c.get("name", "")).endswith("(Fortsetzung)") else c.get("name")
+            if not aligned and not str(c.get("name", "")).endswith("(Fortsetzung)") else c.get("name")
         info["marks"] = ([list(regmarks.apply(fit, *p)) for p in c["marks"]] if fit is not None and c.get("marks")
                          else c.get("marks"))
+        if aligned and (self.resume_candidate() is not None or self._zones_refuse(_t("alignment.title"), new)):
+            return None
         held, before = CK.Prepared(info, new, prefix), self._ckpt
         yes = True
-        if SC.wanted(self, d) or confirm and not _no_prompts():
-            yes = self._ask_start(d, new, f"„{c.get('name')}“ ab Zeile {raw_index + 1} fortsetzen ({back} Zeilen "
-                                  "vor der Unterbrechung, diese Stelle wird doppelt gelasert)", z=z_now, aux=True,
-                                  prep=held.make)
+        if aligned or SC.wanted(self, d) or confirm and not _no_prompts():
+            question = (_t("alignment.ask", name=c["name"]) if aligned else
+                        f"„{c.get('name')}“ ab Zeile {raw_index + 1} fortsetzen ({back} Zeilen "
+                        "vor der Unterbrechung, diese Stelle wird doppelt gelasert)")
+            yes = self._ask_start(d, new, question, z=z_now, aux=True, prep=held.make)
             if not yes:
                 held.drop()
                 return None
@@ -730,7 +771,8 @@ class ResumeMixin:
             self._ckpt = held.ck
             prog = self._ckpt_progress(held.ck, d)
         self._resume_lines = new
-        self._job_is_rest = True                    # the percentage now counts the rest, the run view says so
+        self._marks_pending = None
+        self._job_is_rest = not aligned                    # the percentage now counts the rest, the run view says so
         self.laser.progress.setText(f"0 / {len(new)}")
         try:
             self._hand_over(d, yes, new, z_now, on_progress=prog)
@@ -741,7 +783,7 @@ class ResumeMixin:
             self._warn("Fortsetzen", str(e))
             return None
         self.resume_marks_reset()
-        self.console.write(f"Fortsetzen ab Zeile {raw_index + 1} gestartet"
+        self.console.write((_t("alignment.title") if aligned else f"Fortsetzen ab Zeile {raw_index + 1} gestartet")
                            + (f" ({regmarks.describe(fit, self._axes_mirrored())})" if fit is not None else "") + ".", "sent")
         return new
 
@@ -1260,7 +1302,12 @@ class ResumeMixin:
 
     def _marks_source(self):
         m = getattr(self, "_check_marks", None)
-        return {"marks": m, "burn": getattr(self, "_check_burn", [])} if m else self.resume_candidate()
+        if m:
+            return {"marks": m, "burn": getattr(self, "_check_burn", [])}
+        wiz = getattr(self, "_resume_wiz", None)
+        if wiz is not None and wiz.isVisible() and wiz.cand.get("aligned"):
+            return wiz.cand if self._alignment_current(wiz.cand) else None
+        return self.resume_candidate()
 
     def marks_check_possible(self) -> str | None:
         """"head" (head camera aligned, preferred), "overview" (overview camera aligned) or None."""
@@ -1628,12 +1675,7 @@ class ResumeMixin:
         s = round(pct / 100.0 * s_max_for(self.device), 3)        # standard: 8 %, 600 mm/min (looked good)
         mode = "M3" if any(x.strip().upper().startswith("M3") for x in lines) else "M4"
         shown = [tuple(float(v) for v in self._to_ws(p)) for p in pts]
-        self.doc.regmarks = list(shown)                              # saved with the project (.lwk)
-        if hasattr(self, "set_modified"):
-            try:
-                self.set_modified(True)
-            except Exception:  # noqa: BLE001
-                pass
+        # Save only after successful completion, never during the preview.
         cv = getattr(self, "canvas", None)
         if cv is not None:                                       # the marks show in the preview at once
             cv.marks_preview = list(shown)

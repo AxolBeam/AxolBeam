@@ -41,6 +41,7 @@ from .theme import icon
 from .laser_ops import LaserOpsMixin
 from .pi_ui import PiMixin
 from .resume_ui import ResumeMixin
+from .workpiece_ui import WorkpieceMixin
 
 from ..core.formats import FORMATS, EXPORT_EXT, IMPORT_EXT
 from ..core.imageio import IMAGE_EXT
@@ -135,7 +136,7 @@ def is_off_line(line) -> bool:
     return bool(_re.fullmatch(r"(M0*[59]|S0+(\.0*)?)+", clean_gcode_line(str(line))))
 
 
-class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMixin, ImageToolsMixin, Tools12Mixin, DevicesMixin,
+class MainWindow(PiMixin, WorkpieceMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMixin, ImageToolsMixin, Tools12Mixin, DevicesMixin,
                  UiMixin, LayoutMixin, QMainWindow):
     manual_beam_refused = Signal(str)
 
@@ -858,6 +859,9 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
         self.doc.guides[:] = list(getattr(new, "guides", []))
         self.doc.pages = list(getattr(new, "pages", []))
         self.doc.page = getattr(new, "page", 0)
+        self.doc.regmarks = list(new.regmarks)
+        self.doc.workpiece = new.workpiece
+        self._clear_mark_alignment()
         self.canvas.rebuild()
         if hasattr(self, "pages_panel"):
             self.pages_panel.refresh()
@@ -1067,6 +1071,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
         """Print and Cut belongs to the targets of one drawing: a new or opened document and another page
         start without it, also without the marks chosen so far."""
         self._drawing_n = getattr(self, "_drawing_n", 0) + 1
+        self._clear_mark_alignment()
         self.canvas.marks_preview = None        # nor with its registration marks on the work area
         pc = getattr(self, "print_cut", None)
         if pc:
@@ -1097,7 +1102,6 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
             return
         keep = not p.lower().endswith((".axb", ".lwk", ".lwpkg", ".lbrn2", ".lbrn"))
         self._replace_doc(d, keep_thickness=keep)
-        self.doc.regmarks = list(getattr(d, "regmarks", None) or [])    # never those of the project before
         self._reset_alignment()
         self.doc.notes, self.doc.notes_show = d.notes, d.notes_show
         if hasattr(self, "_vartext_from_doc"):

@@ -291,6 +291,9 @@ class Document:
     page: int = 0                                # index of the current page in pages
     vartext: dict = field(default_factory=dict)  # Variable Text window state (Current, Start, End, CSV ...)
 
+    regmarks: list[Point] = field(default_factory=list)  # nominal workspace coordinates, in mm
+    workpiece: dict = field(default_factory=dict)  # drawing placement of this page, never a live alignment
+
     layer_defaults = {}         # class level: last settings per colour index ("Make Default")
 
     def layer(self, index: int) -> Layer:
@@ -349,7 +352,11 @@ class Document:
         if not 0 <= i < len(pages) or i == self.page:
             return
         pages[self.page]["shapes"] = self._shape_dicts(self.shapes)
+        pages[self.page].update(self._registration())
         self.page = i
+        self._load_registration(pages[i])
+        pages[i].pop("workpiece", None)
+        pages[i].pop("regmarks", None)
         self.shapes[:] = self._shapes_from(pages[i]["shapes"])
         pages[i]["shapes"] = []
 
@@ -379,20 +386,44 @@ class Document:
         return [p["name"] for p in self._page_list()]
 
     # ------------------------------------------------------------ file io
+    def _registration(self):
+        if not self.regmarks and not self.workpiece:
+            return {}
+        return {"regmarks": [list(p) for p in self.regmarks],
+                **({"workpiece": self.workpiece} if self.workpiece else {})}
+
+    def _load_registration(self, data):
+        # Keep a damaged registration distinguishable from a new, unmarked drawing.
+        self.regmarks = []
+        self.workpiece = {"version": -1} if data.get("regmarks") or "workpiece" in data else {}
+        try:
+            marks = [(float(x), float(y)) for x, y in data.get("regmarks", [])]
+        except (ValueError, TypeError, OverflowError):
+            return
+        if not 1 <= len(marks) <= 6 or not all(math.isfinite(v) for p in marks for v in p):
+            return
+        self.regmarks = marks
+        # A malformed new record must not be interpreted as a legacy project.
+        if "workpiece" not in data:
+            self.workpiece = {}
+        else:
+            from .workpiece import load_placement
+            self.workpiece = load_placement(data["workpiece"], marks)
+
     def to_json(self) -> str:
         return json.dumps({
             "format": "axolbeam", "version": 1, "width": self.width, "height": self.height,
             "thickness": self.thickness, "material": self.material, "thickness_set": self.thickness_set,
             "notes": self.notes, "notes_show": self.notes_show,
             "guides": [list(g) for g in getattr(self, "guides", [])],
-            "pages": [{"name": p["name"], "shapes": p["shapes"] if i != self.page else []}
+            "pages": [{"name": p["name"], "shapes": p["shapes"] if i != self.page else [],
+                       **{k: p[k] for k in ("regmarks", "workpiece") if i != self.page and k in p}}
                       for i, p in enumerate(self.pages)] if len(self.pages) > 1 else [],
             "page": self.page if len(self.pages) > 1 else 0,
             "layers": [asdict(l) for l in self.layers.values()],
             "shapes": [asdict(s) for s in self.shapes],
             **({"vartext": self.vartext} if getattr(self, "vartext", None) else {}),
-            **({"regmarks": [[float(x), float(y)] for x, y in self.regmarks]}
-               if getattr(self, "regmarks", None) else {}),
+            **self._registration(),
         }, indent=1)
 
     @classmethod
@@ -405,14 +436,21 @@ class Document:
         doc.notes = str(d.get("notes", ""))
         doc.notes_show = bool(d.get("notes_show", False))
         doc.guides = [(str(k), float(v)) for k, v in d.get("guides", []) if k in ("h", "v")]
-        doc.pages = [{"name": str(p.get("name", f"Page {i + 1}")), "shapes": list(p.get("shapes", []))}
+        doc.pages = [{"name": str(p.get("name", f"Page {i + 1}")), "shapes": list(p.get("shapes", [])),
+                      **{k: p[k] for k in ("regmarks", "workpiece") if k in p}}
                      for i, p in enumerate(d.get("pages", []))]
         doc.page = int(d.get("page", 0)) if doc.pages else 0
         doc.vartext = d.get("vartext") if isinstance(d.get("vartext"), dict) else {}
-        try:                                     # places of the registration marks of the last job (machine mm)
-            doc.regmarks = [(float(x), float(y)) for x, y in d.get("regmarks", [])][:6]
-        except (TypeError, ValueError):
-            doc.regmarks = []
+        doc._load_registration(d)
+        for i, page in enumerate(doc.pages):
+            if i != doc.page and "workpiece" in page:
+                saved = cls()
+                saved._load_registration(page)
+                page.pop("workpiece")
+                page.update(saved._registration())
+        if doc.pages and 0 <= doc.page < len(doc.pages):
+            for key in ("workpiece", "regmarks"):
+                doc.pages[doc.page].pop(key, None)
         for l in d.get("layers", []):
             known = Layer.__dataclass_fields__
             if l.get("action") in (None, "auto", "", "ignore"):

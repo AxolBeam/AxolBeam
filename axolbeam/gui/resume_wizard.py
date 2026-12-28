@@ -26,7 +26,8 @@ class ResumeWizard(GlasBackground, QDialog):
     def __init__(self, win, cand: dict, expert):
         super().__init__(win)
         self.win, self.cand, self.expert = win, cand, expert
-        self.setWindowTitle("Auftrag fortsetzen")
+        self.aligned = bool(cand.get("aligned"))
+        self.setWindowTitle(_tx("alignment.title") if self.aligned else "Auftrag fortsetzen")
         self.setMinimumWidth(520)
         self.marks = [tuple(m) for m in (cand.get("marks") or [])]
         self.can_find = len(self.marks) >= regmarks.MIN_MARKS       # one mark alone does not tell the turn
@@ -43,7 +44,7 @@ class ResumeWizard(GlasBackground, QDialog):
         top = QHBoxLayout()
         v.setContentsMargins(22, 14, 22, 20)
         v.setSpacing(10)
-        self.title = title_label(T("Resume job"))
+        self.title = title_label(_tx("alignment.title") if self.aligned else T("Resume job"))
         top.addWidget(self.title)
         self.b_i = InfoButton()
         self.b_i.toggled.connect(self._glas_info_toggle)
@@ -74,7 +75,7 @@ class ResumeWizard(GlasBackground, QDialog):
         content.addWidget(self.b_expert, 0, Qt.AlignLeft)
         self._stop_row = QHBoxLayout()          # below what scrolls: STOP by hand is in sight on every screen
         v.addLayout(self._stop_row)
-        self.steps = StepBar(6)
+        self.steps = StepBar(4 if self.aligned else 6)
         row = QHBoxLayout()
         self.b_back = QPushButton("Zurück")
         self.b_back.setToolTip(_tx("back.tip"))
@@ -95,8 +96,9 @@ class ResumeWizard(GlasBackground, QDialog):
         self._footer = row
         v.addLayout(row)
         self._build()
-        self.i = 0
-        self._show(0)
+        # A registered drawing already answered the placement question at Start.
+        self.i = 1 if self.aligned else 0
+        self._show(self.i)
         fit_resize(self, 760, 760)
         self._t = QTimer(self)
         self._t.timeout.connect(self._refresh)
@@ -138,7 +140,7 @@ class ResumeWizard(GlasBackground, QDialog):
         total = int(c.get("lines_total") or 0)
         pct = 100.0 * int(c.get("lines_acked") or 0) / total if total else 0.0
         name = c.get("name") or c.get("id") or ""
-        return [
+        pages = [
             (T("Job interrupted"), T("\u201c{name}\u201d stopped at {pct} %. Shall it carry on from there?").format(
                 name=name, pct=f"{pct:.0f}"),
              T("AxolBeam saved a checkpoint of this job, so what is already burnt stays on the board. Resuming "
@@ -159,6 +161,11 @@ class ResumeWizard(GlasBackground, QDialog):
             (T("Aim at the registration marks by hand"), _tx("resume.manual.text", i=1), _tx("resume.info.manual")),
         ]
 
+        if self.aligned:
+            pages[1] = (pages[1][0], pages[1][1], _tx("alignment.info"))
+            pages[5] = (_tx("alignment.check"), _tx("alignment.preview"), _tx("alignment.info"))
+        return pages
+
     def _ask_text(self) -> str:
         """The question, and what the marks of this job can do."""
         n = len(self.marks)
@@ -167,7 +174,7 @@ class ResumeWizard(GlasBackground, QDialog):
 
     def _glas_info_toggle(self, on: bool):
         self.info.setVisible(on)
-        self.b_expert.setVisible(on)
+        self.b_expert.setVisible(on and not self.aligned)
         self._glas_info_text()
 
     def _glas_info_text(self):
@@ -270,6 +277,10 @@ class ResumeWizard(GlasBackground, QDialog):
         self.confirm = QCheckBox(_tx("resume.twins.confirm"))
         self.confirm.toggled.connect(self._confirmed)
         gl.addWidget(self.confirm)
+        self.review = QCheckBox(_tx("alignment.review"))
+        self.review.setVisible(self.aligned)
+        self.review.toggled.connect(self._reviewed)
+        gl.addWidget(self.review)
         self._page("go", "Alles bereit. Das Fortsetzen beginnt etwas vor der Unterbrechung, damit nichts fehlt.", go)
 
 
@@ -289,7 +300,7 @@ class ResumeWizard(GlasBackground, QDialog):
         # back from the expert view at most to the question about the wood: picture and marks are gone
         prev = {7: min(2, getattr(self, "_before_expert", 0)), 6: 3,
                 5: (6 if self.win._resume_manual else (4 if self.moved else 2))}.get(self.i, self.i - 1)
-        self._show(prev, act=False)
+        self._show(1 if self.aligned and prev == 2 else prev, act=False)
 
     def _show(self, i: int, act: bool = True):
         i = max(0, min(self.stack.count() - 1, i))
@@ -301,7 +312,8 @@ class ResumeWizard(GlasBackground, QDialog):
         self.stack.setCurrentIndex(i)
         for sc in getattr(self, "_scenes", {}).values():
             sc.crosses = len(self.marks)
-        self.steps.set_index({6: 4, 7: 0}.get(i, i))
+        step = {1: 0, 3: 1, 4: 2, 6: 2, 5: 3}.get(i, 0) if self.aligned else {6: 4, 7: 0}.get(i, i)
+        self.steps.set_index(step)
         self.steps.setVisible(i != 7)
         self.b_i.setVisible(i != 7)
         if self.stack.indexOf(self.expert) >= 0:
@@ -311,20 +323,22 @@ class ResumeWizard(GlasBackground, QDialog):
             self.b_i.setChecked(False)
         elif self.info.isVisible():
             self._glas_info_text()
-        self.b_back.setEnabled(i > 0)
+        self.b_back.setEnabled(i > (1 if self.aligned else 0))
         if 4 in getattr(self, "_bodies", {}):
             self._bodies[4].setVisible(True)
         self.msg = self._messages.get(i, self._messages[0])
         self.msg.setText("")
 
-        self.b_next.setText(_tx("resume.go_now") if i == 5 else "Weiter")
+        go = "alignment.go" if self.aligned else "resume.go_now"
+        self.b_next.setText(_tx(go) if i == 5 else "Weiter")
         self.b_next.setProperty("en_text", self.b_next.text())
         self.b_next.task = i
         bodies = getattr(self, "_bodies", {})
         if i == 2 and 2 in bodies:
             bodies[2].setText(self._ask_text())
         if i == 5 and 5 in bodies:
-            bodies[5].setText(_tx("resume.ready_measured" if self.moved else "resume.ready_confirmed"))
+            bodies[5].setText(_tx("alignment.preview" if self.aligned else
+                                  "resume.ready_measured" if self.moved else "resume.ready_confirmed"))
             sc = getattr(self, "_scenes", {}).get(5)
             if sc is not None:                     # crosses on a turned board only when something was measured
                 sc.set_scene("go" if self.moved else "go_same")
@@ -346,6 +360,8 @@ class ResumeWizard(GlasBackground, QDialog):
 
     def _material(self, moved: bool):
         self._manual_needed = False
+        if self.aligned and not moved:
+            return
         self.moved = moved
         self.win.resume_marks_reset()           # a new answer: nothing measured before counts any more
         self.expert.restart()                   # nor what was ticked in the expert view
@@ -353,6 +369,8 @@ class ResumeWizard(GlasBackground, QDialog):
         self._show(3 if moved else 5)
 
     def _next(self):
+        if self.aligned and self.i == 1:
+            return self._material(True)
         if self.i == 2:
             self.msg.setText("Bitte oben wählen, ob das Material bewegt wurde.")
             return
@@ -548,9 +566,20 @@ class ResumeWizard(GlasBackground, QDialog):
             f["confirmed"] = bool(on)
         self._refresh()
 
+    def _reviewed(self, on):
+        fit = self.win._resume_fit
+        if fit is not None and fit is self._preview_fit:
+            fit["reviewed"] = on
+        self._refresh()
+
     def _fill_check(self):
         """The new position as a picture: the marks with their numbers and what the job burns, where it goes now."""
         f = self.win._resume_fit if self.moved else None
+        self._preview_fit = f
+        if self.aligned:
+            if f is not None:
+                f["reviewed"] = False
+            self.review.setChecked(False)
         self.confirm.blockSignals(True)
         self.confirm.setChecked(bool(f and f.get("confirmed")))
         self.confirm.blockSignals(False)
@@ -624,7 +653,14 @@ class ResumeWizard(GlasBackground, QDialog):
     def _tidy(self):
         """However the window ends (started, X, Esc): nothing of it drives, shines or ticks on."""
         self._photo_id += 1
-        self.win.resume_search_stop()   # closing takes the running search back: nothing drives on
+        if self.aligned:
+            if getattr(self, "_preview_fit", None) is not None:
+                self._preview_fit["reviewed"] = False
+            self.win.resume_marks_reset()  # stops the search and discards this alignment
+            if self.win._aligned_job is self.cand:
+                self.win._aligned_job = None
+        else:
+            self.win.resume_search_stop()   # closing takes the running search back: nothing drives on
         self.finder.stop()              # the laser dot is off, whatever happened
         self._t.stop()
         ex = self.expert

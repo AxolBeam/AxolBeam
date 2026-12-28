@@ -64,6 +64,7 @@ class GcodeOptions:
     # machine Y is not checked against the bed height
     free_machine_y: bool = False
     header: bool = True               # comment header (program, date, device, bounds, start from)
+    registered_offset: tuple[float, float] | None = None  # fixed, even if a new selection changes the bounds
     check_bounds: bool = True         # False: no OutOfBounds, only to measure how far a job overhangs
 
 
@@ -522,6 +523,8 @@ def job_shapes(doc: Document, opts: GcodeOptions) -> list:
 
 def job_offset(doc: Document, opts: GcodeOptions, shapes=None) -> tuple[float, float]:
     """Shift of the whole job for Start From = User Origin / Current Position."""
+    if opts.registered_offset is not None:
+        return opts.registered_offset
     if opts.start_from not in ("user", "current"):
         return (0.0, 0.0)
     target = opts.user_origin if opts.start_from == "user" else opts.current_pos

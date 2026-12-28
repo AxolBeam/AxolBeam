@@ -2474,7 +2474,7 @@ class UiMixin:
         """Shapes on any page or project notes (not only the current page)."""
         d = self.doc
         return bool(d.shapes) or any(p.get("shapes") for i, p in enumerate(d.pages or []) if i != d.page) \
-            or bool(d.notes)
+            or bool(d.notes or d.regmarks)
 
     def _autosave_dir(self) -> str:
         d = getattr(self, "_as_dir", None) or os.path.join(config_dir(), "autosave")

@@ -1338,7 +1338,7 @@ class FootBar(QWidget):
             self._ok_seen = ok
             self._done_until = time.monotonic() + 60.0 if ok is not None else 0.0      # say plainly that it is over
         if conn and not running and time.monotonic() < self._done_until:
-            st_new = _tx("job.done")
+            st_new = _tx("alignment.save" if w.doc.regmarks and w.dirty else "job.done")
         if self.text.text() != st_new:
             self.text.setText(st_new)
         self._tick_n += 1
