@@ -663,6 +663,7 @@
   "start.real.layer.one": "{name}: {power} %, {speed} mm/min, 1 pass",
   "start.real.here": "Starts at the chosen place, what lies before it is not burnt.",
   "start.real.own": "Whole job: contains own device commands, power and passes are not shown.",
+  "project.replace": "“{name}” already exists. Replace it?",
   "marks.question": "Burn three registration marks into the material? Move to each spot on the workpiece yourself and confirm it.",
   "marks.own_values": "Own values",
   "marks.from_material": "Material {name}: {power} %, {speed} mm/min",

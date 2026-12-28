@@ -168,7 +168,7 @@ LATER = {"cursor_size": "Cursor-Größe: später",
          "curve_quality": "Ohne Wirkung: Kurven werden als echte Bézierkurven gezeichnet, in jeder Zoomstufe "
                           "scharf. Für den Auftrag gilt Curve Tolerance (Import / Export).",
          "import_tool_layers": "Später: importierte Formen landen immer auf den Ebenen der Datei, Werkzeugebenen "
-                               "(T1, T2) nur aus .lwk und .lbrn2."}
+                               "(T1, T2) nur aus .axb, .lwk und .lbrn2."}
 
 
 # ====================================================================== German menu texts
@@ -1199,15 +1199,15 @@ class UiMixin:
             name, ok = QInputDialog.getText(self, "Save As Template", "Name der Vorlage")
             if not ok or not name.strip():
                 return None
-        p = os.path.join(self.templates_dir(), "".join(c for c in name if c not in '\\/:*?"<>|') + ".lwk")
+        p = os.path.join(self.templates_dir(), "".join(c for c in name if c not in '\\/:*?"<>|') + ".axb")
         self.doc.save(p)
         return p
 
     def _fill_templates(self):
         self.template_menu.clear()
-        names = sorted(n for n in os.listdir(self.templates_dir()) if n.endswith(".lwk"))
+        names = sorted(n for n in os.listdir(self.templates_dir()) if n.lower().endswith((".axb", ".lwk")))
         for n in names:
-            self.template_menu.addAction(n[:-4]).triggered.connect(
+            self.template_menu.addAction(os.path.splitext(n)[0]).triggered.connect(
                 lambda _=False, n=n: self.new_from_template(os.path.join(self.templates_dir(), n)))
         if not names:
             self.template_menu.addAction("(No templates)" if self.language == "en" else "(Keine Vorlagen)").setEnabled(False)
@@ -1440,7 +1440,7 @@ class UiMixin:
         for p in paths:
             if not os.path.isfile(p):
                 continue
-            if not p.lower().endswith((".lwk", ".lwpkg", ".lbrn2", ".lbrn")):
+            if not p.lower().endswith((".axb", ".lwk", ".lwpkg", ".lbrn2", ".lbrn")):
                 self.import_path(p, ask_project=False)
                 continue
             if not self.doc_has_content() and not self.dirty and len(self.doc.pages or []) <= 1:
@@ -1513,7 +1513,7 @@ class UiMixin:
         """Files on the clipboard: copied in Explorer (URLs) or paths as text, one per line."""
         from ..core.formats import IMPORT_EXT
         from ..core.imageio import IMAGE_EXT
-        ok_ext = (".lwk", ".lbrn2", ".lbrn") + IMAGE_EXT + IMPORT_EXT
+        ok_ext = (".axb", ".lwk", ".lbrn2", ".lbrn") + IMAGE_EXT + IMPORT_EXT
         out = []
         if md.hasUrls():
             out = [u.toLocalFile() for u in md.urls() if u.isLocalFile()]
@@ -2622,7 +2622,7 @@ class UiMixin:
         self._as_name, self._as_lock = name, fh
         self.open_path(p)
         orig = meta.get("path") or None
-        self.path = orig if orig and orig.lower().endswith(".lwk") else None
+        self.path = orig if orig and orig.lower().endswith((".axb", ".lwk")) else None
         self._title_name = os.path.basename(orig) if orig else None
         self._saved_state = -1                # changed: star in the title, Close asks
         self._history_changed()

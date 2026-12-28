@@ -53,8 +53,8 @@ def _patterns(suffixes):
 def _file_filter():
     patterns = _patterns(IMPORT_EXT + IMAGE_EXT)
     return ";;".join([
-        f"{_txt('filedlg.all')} (*.lwk *.lwpkg *.lbrn2 *.lbrn {patterns})",
-        "AxolBeam (*.lwk *.lwpkg)", "LightBurn (*.lbrn2 *.lbrn)",
+        f"{_txt('filedlg.all')} (*.axb *.lwk *.lwpkg *.lbrn2 *.lbrn {patterns})",
+        "AxolBeam (*.axb *.lwk *.lwpkg)", "LightBurn (*.lbrn2 *.lbrn)",
         *(f"{fmt.label} ({_patterns(fmt.suffixes)})" for fmt in FORMATS),
         f"{_txt('filedlg.images')} ({_patterns(IMAGE_EXT)})",
     ])
@@ -1095,14 +1095,14 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
         except Exception as e:
             QMessageBox.warning(self, "Open", f"Datei konnte nicht gelesen werden:\n{e}")
             return
-        keep = not p.lower().endswith((".lwk", ".lwpkg", ".lbrn2", ".lbrn"))
+        keep = not p.lower().endswith((".axb", ".lwk", ".lwpkg", ".lbrn2", ".lbrn"))
         self._replace_doc(d, keep_thickness=keep)
         self.doc.regmarks = list(getattr(d, "regmarks", None) or [])    # never those of the project before
         self._reset_alignment()
         self.doc.notes, self.doc.notes_show = d.notes, d.notes_show
         if hasattr(self, "_vartext_from_doc"):
             self._vartext_from_doc(d)
-        self.path = p if p.lower().endswith(".lwk") else None
+        self.path = p if p.lower().endswith((".axb", ".lwk")) else None
         backup = os.path.basename(p).startswith("autosave")      # a recovered backup: its folder is not the person's
         if hasattr(self, "add_recent") and not backup:
             self.add_recent(p)
@@ -1140,7 +1140,7 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
             self.import_path(p)
 
     def import_path(self, p: str, ask_project: bool = True):
-        if ask_project and p.lower().endswith((".lbrn2", ".lbrn", ".lwk")):
+        if ask_project and p.lower().endswith((".lbrn2", ".lbrn", ".axb", ".lwk")):
             box = QMessageBox(QMessageBox.Question, "Import", "Das ist eine Projektdatei. Öffnen (ersetzt das "
                               "Dokument) oder nur die Formen importieren?", parent=self)
             b_open = box.addButton("Open", QMessageBox.AcceptRole)
@@ -1230,15 +1230,19 @@ class MainWindow(PiMixin, ResumeMixin, EditOpsMixin, LaserOpsMixin, ShapeToolsMi
     def save_as(self):
         if not commit_typing():
             return False
-        p, _ = QFileDialog.getSaveFileName(self, _txt("filedlg.save_as"), self.settings.value("lastdir", ""),
-                                            "AxolBeam (*.lwk)")
+        p, fmt = QFileDialog.getSaveFileName(self, _txt("filedlg.save_as"), self.settings.value("lastdir", ""),
+                                            "AxolBeam (*.axb);;AxolBeam (*.lwk)")
         if not p:
             return False
         if p.lower().endswith(IMPORT_ONLY):
             QMessageBox.warning(self, _txt("filedlg.save_as"), _txt("filedlg.read_only"))
             return False
-        if not p.lower().endswith(".lwk"):
-            p += ".lwk"
+        if not p.lower().endswith((".axb", ".lwk")):
+            p += ".lwk" if fmt == "AxolBeam (*.lwk)" else ".axb"
+            if os.path.exists(p) and QMessageBox.question(
+                    self, _txt("filedlg.save_as"), _txt("project.replace", name=os.path.basename(p)),
+                    QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
+                return False
         old, self.path = self.path, p
         if not self.save():
             self.path = old

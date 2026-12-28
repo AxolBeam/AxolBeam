@@ -11,7 +11,7 @@ def test_index_is_closed_and_rejects_conflicts():
     assert index_formats([example])[".example"].read("sample.example").shapes == []
     with pytest.raises(TypeError):
         BY_SUFFIX[".example"] = example
-    for ext in (".lwk", ".lwpkg", ".lbrn2", ".png", ".example", "*", ".ABC"):
+    for ext in (".axb", ".lwk", ".lwpkg", ".lbrn2", ".png", ".example", "*", ".ABC"):
         with pytest.raises(ValueError):
             index_formats([example, FileFormat("Another", (ext,), reader)])
     assert load_any("sample.unknown") is None

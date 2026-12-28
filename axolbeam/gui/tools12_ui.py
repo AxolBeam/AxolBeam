@@ -970,7 +970,7 @@ class UserToolsMixin:
         outs = [p_out] if uses_out else []
         if not uses_out:
             # one file per result: a generator that writes the same plate as SVG and DXF gives it once
-            pref = (".svg", ".lwk", ".lbrn2", ".lbrn", ".dxf")
+            pref = (".svg", ".axb", ".lwk", ".lbrn2", ".lbrn", ".dxf")
             best = {}
             for f in os.listdir(tmp):
                 stem, ext = os.path.splitext(f)

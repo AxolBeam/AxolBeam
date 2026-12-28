@@ -1206,9 +1206,9 @@ EN_DIALOGS.update({
     "gilt Curve Tolerance (Import / Export).":
         "No effect: curves are drawn as true Bézier curves, sharp at every zoom level. For the job, Curve "
         "Tolerance (Import / Export) applies.",
-    "Später: importierte Formen landen immer auf den Ebenen der Datei, Werkzeugebenen (T1, T2) nur aus .lwk und "
+    "Später: importierte Formen landen immer auf den Ebenen der Datei, Werkzeugebenen (T1, T2) nur aus .axb, .lwk und "
     ".lbrn2.":
-        "Later: imported shapes always land on the file's layers, tool layers (T1, T2) only from .lwk and .lbrn2.",
+        "Later: imported shapes always land on the file's layers, tool layers (T1, T2) only from .axb, .lwk and .lbrn2.",
     "An Ort einfügen": "Paste in Place", "Alles auswählen": "Select All", "Zuletzt geöffnet": "Recent Files",
     "Drucken (nur Schwarz)": "Print (black only)", "Drucken (mit Farben)": "Print (with colors)",
     "Seitenleisten ein/aus": "Sidebars on/off", "Schnellhilfe und Notizen": "Quick help and notes",

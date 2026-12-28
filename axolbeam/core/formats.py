@@ -403,7 +403,7 @@ def _read_dxf(path):
 
 def index_formats(formats):
     from .imageio import IMAGE_EXT
-    reserved = {".lwk", ".lwpkg", ".lbrn", ".lbrn2", ".lbart", ".clb", *IMAGE_EXT}
+    reserved = {".axb", ".lwk", ".lwpkg", ".lbrn", ".lbrn2", ".lbart", ".clb", *IMAGE_EXT}
     result = {}
     for fmt in formats:
         if not fmt.suffixes or (fmt.write is not None and len(fmt.suffixes) != 1):

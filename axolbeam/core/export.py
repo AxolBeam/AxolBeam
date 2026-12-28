@@ -277,7 +277,7 @@ def lbrn2_losses(doc: Document) -> list[str]:
     out = []
     if len(doc.pages) > 1:
         out.append(f"Seiten: nur die aktuelle Seite wird gespeichert, die anderen {len(doc.pages) - 1} "
-                   "Seiten gehen in der .lbrn2 verloren (als .lwk bleiben alle erhalten)")
+                   "Seiten gehen in der .lbrn2 verloren (als .axb bleiben alle erhalten)")
     used = [l for l in doc.used_layers() if not l.is_tool]
     acts = sorted({l.action for l in used if l.action in ("cut", "score", "engrave")})
     if acts:

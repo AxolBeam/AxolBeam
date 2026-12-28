@@ -664,6 +664,7 @@
   "start.real.layer.one": "{name}: {power} %, {speed} mm/min, 1 Durchgang",
   "start.real.here": "Start ab der gewählten Stelle, was davor liegt, wird nicht gebrannt.",
   "start.real.own": "Ganzer Auftrag: enthält eigene Gerätebefehle, Leistung und Durchgänge werden nicht angezeigt.",
+  "project.replace": "„{name}“ bereits vorhanden. Ersetzen?",
   "marks.question": "Drei Passmarken ins Material brennen? Fahre jede Stelle auf dem Werkstück selbst an und bestätige sie.",
   "marks.own_values": "Eigene Werte",
   "marks.from_material": "Material {name}: {power} %, {speed} mm/min",

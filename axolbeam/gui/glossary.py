@@ -20,9 +20,9 @@ _g("new", G, "New", "Neu", "New", "Legt ein neues leeres Dokument an.", "Creates
    "If the current document has unsaved changes, AxolBeam asks first whether to save. Shortcut Ctrl+N. "
    "Example: you finished cutting one part and want to draw the next.")
 _g("open", G, "Open|Open...", "Öffnen", "Open", "Öffnet ein Projekt oder eine Zeichnung.", "Opens a project or drawing.",
-   "Unterstützt werden AxolBeam-Projekte (.lwk), .lbrn und .lbrn2, SVG, DXF, PDF/AI/EPS, HPGL, G-Code und Bilder. "
+   "Unterstützt werden AxolBeam-Projekte (.axb, .lwk), .lbrn und .lbrn2, SVG, DXF, PDF/AI/EPS, HPGL, G-Code und Bilder. "
    "Das aktuelle Dokument wird ersetzt; vorher wird nach dem Speichern gefragt. Kürzel Strg+O.",
-   "Supports AxolBeam projects (.lwk), .lbrn and .lbrn2, SVG, DXF, PDF/AI/EPS, HPGL, G-code and images. "
+   "Supports AxolBeam projects (.axb, .lwk), .lbrn and .lbrn2, SVG, DXF, PDF/AI/EPS, HPGL, G-code and images. "
    "The current document is replaced; you are asked to save first. Shortcut Ctrl+O.")
 _g("import", G, "Import|Import...", "Importieren", "Import", "Fügt Formen aus einer Datei in das Dokument ein.",
    "Inserts shapes from a file into the document.",
@@ -45,7 +45,7 @@ _g("recent", G, "Recent Projects", "Zuletzt geöffnet", "Recent Projects", "List
    "List of recently used projects.", "Zeigt die letzten 10 Projekte zum schnellen Wiederöffnen.",
    "Shows the last 10 projects for quick reopening.")
 _g("save", G, "Save|Save As...", "Speichern / Speichern unter", "Save / Save As",
-   "Speichert das Projekt als .lwk-Datei.", "Saves the project as an .lwk file.",
+   "Speichert das Projekt als .axb- oder .lwk-Datei.", "Saves the project as an .axb or .lwk file.",
    "Speichern (Strg+S) überschreibt die Datei; ohne Namen verhält es sich wie Speichern unter. "
    "Mit Auto-Speichern (Einstellungen) sichert AxolBeam zusätzlich in Abständen, damit nach einem Absturz nichts "
    "verloren geht.",

@@ -6,6 +6,7 @@ build/
 dist/
 *.log
 *.lwk
+*.axb
 !examples/Rosette.lwk
 *.gcode
 .env

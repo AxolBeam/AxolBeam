@@ -804,7 +804,7 @@ class DevicesMixin:
                 return "ERR nur Dateien auf einem lokalen Laufwerk (C:\\...)"
             if not os.path.isfile(arg):
                 return "ERR Datei nicht gefunden"
-            if arg.lower().endswith((".lwk", ".lbrn2", ".lbrn", ".lwpkg")):
+            if arg.lower().endswith((".axb", ".lwk", ".lbrn2", ".lbrn", ".lwpkg")):
                 if not self.maybe_save():          # unsaved work is never replaced without asking
                     return "ERR abgelehnt (ungespeicherte Änderungen)"
                 self.open_path(arg)
