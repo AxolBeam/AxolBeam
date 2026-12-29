@@ -1,5 +1,4 @@
-# USB endoscope ("supercamera" 2ce3:3828) as MJPEG stream on port 8081, through the user's own
-# driver endoskop.py (copied from the PC by the setup). Installed by install/pi/cameras.sh.
+# USB head camera on port 8081. Installed by install/pi/cameras.sh.
 [Unit]
 Description=AxolBeam endoscope camera (MJPEG, port 8081)
 After=network-online.target

@@ -22,6 +22,8 @@ CAM_RE = re.compile(r"^(?:CAMERA|KAMERA) (\d+) (.+)$", re.M)
 
 
 PI_ASSETS = (
+    "axolbeam/camera/endoscope_protocol.py",
+    "install/pi/files/cam/head_camera.py",
     "install/pi/cameras.sh",
     "install/pi/files/99-axolbeam-laser.rules",
     "install/pi/files/cam/99-axolbeam-endoskop.rules",

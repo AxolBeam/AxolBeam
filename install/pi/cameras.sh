@@ -4,7 +4,7 @@
 # Every USB video camera (UVC) gets an MJPEG stream through ustreamer: the first on port 8080, the
 # next on 8082, 8083, ... Cameras that send MJPEG themselves are passed through unchanged (no
 # re-encoding: a Pi 3 has neither CPU nor USB bandwidth to spare), at most 1920x1080.
-# Optional non-UVC cameras use the separate driver on port 8081 if supplied.
+# The non-UVC head camera streams separately on port 8081.
 # Output for the PC: one line per camera "CAMERA <port> <name>".
 set -euo pipefail
 
@@ -23,7 +23,12 @@ die() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
 id "$SERVICE_USER" >/dev/null 2>&1 || die "User $SERVICE_USER is missing. Run install.sh first"
 
 endo=0
-if lsusb 2>/dev/null | grep -qiE 'ID (2ce3:3828|0329:2022)' && [ -f "$CAM/endoskop.py" ]; then
+devices=$(lsusb 2>/dev/null || true)
+if grep -qiE 'ID (2ce3:3828|0329:2022)' <<< "$devices" && [ -f "$CAM/endoskop.py" ]; then
+    driver="$CAM/endoskop.py"
+    endo=1
+elif grep -qi 'ID 2ce3:3828' <<< "$devices"; then
+    driver="$CAM/head_camera.py"
     endo=1
 fi
 
@@ -149,7 +154,11 @@ fi
 if [ $endo = 1 ]; then
     install -d -m 755 /opt/laserwerk-cam
     install -d -o "$SERVICE_USER" -m 755 /var/lib/laserwerk-cam
-    install -m 644 "$CAM/endoskop.py" "$CAM/libusb_package.py" "$CAM/endoskop_server.py" /opt/laserwerk-cam/
+    if [ "$driver" = "$CAM/head_camera.py" ]; then
+        install -m 644 "$HERE/../../axolbeam/camera/endoscope_protocol.py" /opt/laserwerk-cam/
+    fi
+    install -m 644 "$driver" /opt/laserwerk-cam/endoskop.py
+    install -m 644 "$CAM/libusb_package.py" "$CAM/endoskop_server.py" /opt/laserwerk-cam/
     install -m 644 "$CAM/99-axolbeam-endoskop.rules" /etc/udev/rules.d/99-laserwerk-endoskop.rules
     udevadm control --reload
     udevadm trigger --subsystem-match=usb --attr-match=idVendor=2ce3 --attr-match=idProduct=3828
