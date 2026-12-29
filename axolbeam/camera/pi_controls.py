@@ -9,7 +9,7 @@ import urllib.error
 import urllib.request
 
 PORT = 8090
-KEYS = ("exposure", "gain", "focus", "white_balance")
+KEYS = ("exposure", "usb_brightness", "usb_contrast", "gain", "focus", "white_balance")
 
 
 class NotOffered(Exception):

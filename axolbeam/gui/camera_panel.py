@@ -2386,37 +2386,14 @@ class CameraRow(QFrame):
         g = QGroupBox("Camera Settings")
         gf = QFormLayout(g)
         st = cam.settings
-        from ..camera.live import CONTROL_RANGES, controls_supported, set_controls
-        can = controls_supported(cam.source)
-        self.ctrl = {}
-        for key, lab in (("exposure", "Exposure"), ("focus", "Focus"), ("white_balance", "White Balance")):
-            row = QHBoxLayout()
-            lo, hi, default = CONTROL_RANGES[key]
-            s = QSlider(Qt.Horizontal)
-            s.setRange(lo, hi)
-            val = st.get(key)
-            s.setValue(int(val) if val is not None else default)
-            a = QCheckBox("Auto")
-            a.setChecked(val is None)
-            if can:
-                s.setEnabled(val is not None)
-                s.setToolTip({"exposure": "Belichtung (DirectShow-Stufen, −13 kurz … 0 lang)",
-                              "focus": "Fester Fokus (0 … 255)",
-                              "white_balance": "Weißabgleich in Kelvin"}[key])
-                a.toggled.connect(lambda on, s=s: (s.setEnabled(not on), self._controls()))
-                s.valueChanged.connect(lambda *_: self._controls())
-            else:
-                s.setEnabled(False)
-                a.setEnabled(False)
-                s.setToolTip(t("cam.ctrl.none"))
-            self.ctrl[key] = (s, a)
-            row.addWidget(numbered(s), 1)
-            row.addWidget(a)
-            gf.addRow(lab, row)
-        if can:
-            set_controls(cam.source, {k: (None if a.isChecked() else s.value()) for k, (s, a) in self.ctrl.items()})
+        if cam.source.startswith("dshow:"):
+            from .usb_controls import CameraControls
+            self.usb = CameraControls(cam, panel.store.save, advanced=True)
+            gf.addRow(self.usb)
         from .camera_pi import PiSliders
-        self.pi = PiSliders(self, gf) if PiSliders.fits(cam.source) else None     # a camera at the Raspberry
+        self.pi = PiSliders(cam, panel.store.save, advanced=True) if PiSliders.fits(cam.source) else None
+        if self.pi is not None:
+            gf.addRow(self.pi)
         self.bright = QSlider(Qt.Horizontal); self.bright.setRange(-100, 100); self.bright.setValue(int(st.get("brightness", 0)))
         self.contrast = QSlider(Qt.Horizontal); self.contrast.setRange(-100, 100); self.contrast.setValue(int(st.get("contrast", 0)))
         self.mirror = QCheckBox("Mirror"); self.mirror.setChecked(bool(st.get("mirror")))
@@ -2426,6 +2403,7 @@ class CameraRow(QFrame):
             w.valueChanged.connect(self._settings)
         self.mirror.toggled.connect(self._settings)
         self.rot.currentIndexChanged.connect(self._settings)
+        gf.addRow(QLabel(t("cam.quick.software")))
         gf.addRow("Brightness", numbered(self.bright))
         gf.addRow("Contrast", numbered(self.contrast))
         gf.addRow(self.mirror, self.rot)
@@ -2501,8 +2479,10 @@ class CameraRow(QFrame):
         self.body.setVisible(on)
         if on and self.feed is None:
             self.feed = feed(self.cam.source).start()
-            if self.pi is not None:
-                self.pi.load()
+            for name in ("pi", "usb"):
+                control = getattr(self, name, None)
+                if control is not None:
+                    control.refresh()
         elif not on and self.feed is not None:
             self.feed.release()
             self.feed = None
@@ -2547,18 +2527,6 @@ class CameraRow(QFrame):
             self.panel._say(f"{self.cam.name}: {note}")
         if self.cam.head_turned():
             self.panel._say(t("camera.head.turned", name=self.cam.name))
-
-    def _controls(self):
-        """Exposure / focus / white balance: saved per camera and sent to the running feed."""
-        from ..camera.live import set_controls
-        vals = {k: (None if a.isChecked() else s.value()) for k, (s, a) in self.ctrl.items()}
-        for k, v in vals.items():
-            if v is None:
-                self.cam.settings.pop(k, None)
-            else:
-                self.cam.settings[k] = v
-        set_controls(self.cam.source, vals)
-        self.panel.store.save()
 
     def _adjust(self, *_):
         self.cam.overlay_size = (self.ow.value(), self.oh.value())

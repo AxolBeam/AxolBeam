@@ -56,26 +56,16 @@ def encode_jpeg(img: np.ndarray, quality: int = 80) -> bytes:
 
 # ---------------------------------------------------------------- camera controls
 # Exposure, focus and white balance of a USB (DirectShow) camera. None = automatic.
-# A dshow camera with any manual value is read through OpenCV, which can set them;
-# otherwise through FFmpeg as before.
-CONTROL_RANGES = {"exposure": (-13, 0, -6), "focus": (0, 255, 0), "white_balance": (2800, 6500, 4500)}
 _controls: dict[str, dict] = {}
-_controls_ver: dict[str, int] = {}
 
 
 def set_controls(source: str, values: dict) -> None:
-    """Manual values (or None for Auto) for exposure / focus / white_balance of a source."""
-    _controls[source] = {k: values.get(k) for k in CONTROL_RANGES}
-    _controls_ver[source] = _controls_ver.get(source, 0) + 1
+    """Remember only explicit driver settings, including an explicit Auto."""
+    _controls[source.split("@", 1)[0]] = dict(values)
 
 
 def controls(source: str) -> dict:
-    return dict(_controls.get(source, {}))
-
-
-def controls_supported(source: str) -> bool:
-    """Only USB cameras (DirectShow) let AxolBeam set exposure, focus and white balance."""
-    return source.startswith("dshow:")
+    return dict(_controls.get(source.split("@", 1)[0], {}))
 
 
 def _dshow_slot(name):
@@ -89,15 +79,26 @@ def open_dshow(name: str, size: str = ""):
     import av
     tries = [{"vcodec": "mjpeg", "video_size": size}, {"vcodec": "mjpeg"}, {}] if size else [{"vcodec": "mjpeg"}, {}]
     last = None
+    source = "dshow:" + name
     name, slot = _dshow_slot(name)
     for extra in tries:
         if slot:
             extra = dict(extra, video_device_number=str(slot))
         try:
-            return av.open(f"video={name}", format="dshow", options={"rtbufsize": "200M", **extra})
+            stream = av.open(f"video={name}", format="dshow", options={"rtbufsize": "200M", **extra})
+            break
         except Exception as e:  # noqa: BLE001 - next, more forgiving try
             last = e
-    raise RuntimeError(f"Kamera '{name}' lässt sich nicht öffnen: {last}")
+    else:
+        raise RuntimeError(f"Kamera '{name}' lässt sich nicht öffnen: {last}")
+    saved = controls(source)
+    if saved:
+        from .usb_controls import adjust
+        try:
+            adjust(source, saved)
+        except OSError:
+            pass  # The preview must still work with drivers lacking control support.
+    return stream
 
 
 def dshow_devices() -> list[str]:
@@ -120,28 +121,6 @@ def dshow_devices() -> list[str]:
     finally:
         av.logging.set_level(old)
     return names
-
-
-def apply_controls(cap, values: dict) -> None:
-    """Set the OpenCV (DirectShow) capture properties; None = automatic."""
-    import cv2
-    e, f, wb = values.get("exposure"), values.get("focus"), values.get("white_balance")
-    if e is None:
-        cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.75)     # DirectShow: 0.75 = auto, 0.25 = manual
-    else:
-        cap.set(cv2.CAP_PROP_AUTO_EXPOSURE, 0.25)
-        cap.set(cv2.CAP_PROP_EXPOSURE, float(e))
-    if f is None:
-        cap.set(cv2.CAP_PROP_AUTOFOCUS, 1)
-    else:
-        cap.set(cv2.CAP_PROP_AUTOFOCUS, 0)
-        cap.set(cv2.CAP_PROP_FOCUS, float(f))
-    if wb is None:
-        cap.set(cv2.CAP_PROP_AUTO_WB, 1)
-    else:
-        cap.set(cv2.CAP_PROP_AUTO_WB, 0)
-        cap.set(cv2.CAP_PROP_WB_TEMPERATURE, float(wb))
-
 
 
 _ENDO_CAMS: dict = {}
@@ -310,54 +289,17 @@ class Feed:
                     self._publish(None, buf[a:b + 2])
                     buf = buf[b + 2:]
 
-    def _loop_cv(self, source: str) -> None:
-        """DirectShow camera through OpenCV, so exposure / focus / white balance can be set."""
-        import cv2
-        name, _, size = source[6:].partition("@")
-        devs = dshow_devices()
-        name, slot = _dshow_slot(name)
-        indices = [i for i, item in enumerate(devs) if item == name]
-        if slot >= len(indices):
-            raise RuntimeError(f"Kamera „{name}“ nicht gefunden")
-        cap = cv2.VideoCapture(indices[slot], cv2.CAP_DSHOW)
-        if not cap.isOpened():
-            raise RuntimeError(f"Kamera „{name}“ lässt sich nicht öffnen")
-        try:
-            cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
-            if size:
-                w, _, h = size.partition("x")
-                cap.set(cv2.CAP_PROP_FRAME_WIDTH, int(w))
-                cap.set(cv2.CAP_PROP_FRAME_HEIGHT, int(h))
-            ver = -1
-            while not self._stop.is_set():
-                if _controls_ver.get(source, 0) != ver:
-                    ver = _controls_ver.get(source, 0)
-                    apply_controls(cap, controls(source))
-                    if not any(v is not None for v in controls(source).values()):
-                        return          # all automatic again: back to the FFmpeg path
-                ok, frame = cap.read()
-                if not ok:
-                    raise RuntimeError("Kamera liefert kein Bild")
-                self._publish(np.ascontiguousarray(frame[:, :, ::-1]))
-        finally:
-            cap.release()
-
     def _loop_av(self, source: str) -> None:
         import av
-        if source.startswith("dshow:") and any(v is not None for v in controls(source).values()):
-            return self._loop_cv(source)
         if source.startswith("dshow:"):
             name, _, size = source[6:].partition("@")
             c = open_dshow(name, size)
         else:
             c = av.open(source, options={"rtsp_transport": "tcp"} if source.startswith("rtsp") else {})
         try:
-            ver = _controls_ver.get(source, 0)
             for f in c.decode(c.streams.video[0]):
                 if self._stop.is_set():
                     break
-                if _controls_ver.get(source, 0) != ver and any(v is not None for v in controls(source).values()):
-                    break               # manual exposure/focus/WB wanted: reopen through OpenCV
                 self._publish(f.to_ndarray(format="rgb24"))
         finally:
             c.close()

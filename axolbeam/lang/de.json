@@ -1,4 +1,13 @@
 {
+  "cam.quick.exposure": "Belichtung",
+  "cam.quick.usb_brightness": "Helligkeit",
+  "cam.quick.usb_contrast": "Kontrast",
+  "cam.quick.focus": "Fokus",
+  "cam.quick.white_balance": "Weißabgleich",
+  "cam.quick.auto": "Auto",
+  "cam.quick.reset": "Standardwerte",
+  "cam.quick.software": "Bildkorrektur in AxolBeam",
+  "cam.quick.rejected": "Die Kamera hat nicht alle Werte übernommen.",
   "pi.wifi.scanning": "Suche WLANs …",
   "pi.setup.hardware": "Du brauchst einen Raspberry Pi 3, 4 oder 5 mit Netzteil und eine SD-Karte ab 16 GB. Für WLAN halte das Passwort bereit. Laser und Kameras steckst du später an den Pi um.",
   "brand.setup": "Einrichtungsassistent",

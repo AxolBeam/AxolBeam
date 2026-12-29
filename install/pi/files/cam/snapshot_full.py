@@ -80,6 +80,8 @@ def largest_mjpeg(dev: str) -> tuple[int, int]:
 # name for AxolBeam -> (V4L2 value, V4L2 switch, switch value automatic, switch value by hand); each with the
 # names of newer and older kernels
 SETTINGS = {
+    "usb_brightness": (("brightness",), (), None, None),
+    "usb_contrast": (("contrast",), (), None, None),
     "exposure": (("exposure_time_absolute", "exposure_absolute"), ("auto_exposure", "exposure_auto"), 3, 1),
     "gain": (("gain",), (), None, None),
     "focus": (("focus_absolute",), ("focus_automatic_continuous", "focus_auto"), 1, 0),
@@ -93,7 +95,7 @@ def parse_ctrls(text: str) -> dict:
     out = {}
     for line in text.splitlines():
         m = re.match(r"\s*(\w+)\s+0x[0-9a-f]+\s+\(\w+\)\s*:\s*(.*)", line)
-        if m:
+        if m and not any(flag in line for flag in ("read-only", "disabled")):
             out[m.group(1)] = {k: int(v) for k, v in re.findall(r"(\w+)=(-?\d+)", m.group(2))}
     return out
 
@@ -264,7 +266,12 @@ class Handler(BaseHTTPRequestHandler):
             cam = cam_of_port(int(parse_qs(u.query).get("port", ["8080"])[0]))
             if wish is None:
                 with LOCK:
-                    out = offered(read_ctrls(env_of(cam)["DEVICE"]))
+                    env = env_of(cam)
+                    out = offered(read_ctrls(env["DEVICE"]))
+                    saved = {part.partition("=")[0].strip() for part in env.get("CTRLS", "").split(",")}
+                    for key, info in out.items():
+                        names, switches, _, _ = SETTINGS[key]
+                        info["fresh"] = saved.isdisjoint(names + switches)
             else:
                 out = change(cam, wish)
             self._json(200, {"controls": out})

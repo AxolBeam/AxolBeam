@@ -5770,7 +5770,9 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             if what == "which":
                 continue
             if what == "check":
-                w = CameraCheck(cam)
+                panel = getattr(self.win, "camera_panel", None)
+                store = getattr(panel, "store", None)
+                w = CameraCheck(cam, save=getattr(store, "save", None))
                 w.b_ok.setParent(self)
                 w.b_ok.hide()
                 w.external_ok = True

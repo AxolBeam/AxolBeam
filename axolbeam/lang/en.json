@@ -1,4 +1,13 @@
 {
+  "cam.quick.exposure": "Exposure",
+  "cam.quick.usb_brightness": "Brightness",
+  "cam.quick.usb_contrast": "Contrast",
+  "cam.quick.focus": "Focus",
+  "cam.quick.white_balance": "White balance",
+  "cam.quick.auto": "Auto",
+  "cam.quick.reset": "Restore defaults",
+  "cam.quick.software": "Image adjustment in AxolBeam",
+  "cam.quick.rejected": "The camera did not accept all settings.",
   "pi.wifi.scanning": "Searching for Wi-Fi …",
   "pi.setup.hardware": "You need a Raspberry Pi 3, 4 or 5 with a power supply and an SD card of at least 16 GB. For Wi-Fi, have your password ready. Connect the laser and cameras to the Pi later.",
   "brand.setup": "Setup wizard",

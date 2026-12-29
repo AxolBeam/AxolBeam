@@ -444,7 +444,7 @@ class CameraCheck(QWidget):
 
     answered = Signal(str)
 
-    def __init__(self, cam: CameraConfig, parent=None):
+    def __init__(self, cam: CameraConfig, parent=None, *, save=None):
         super().__init__(parent)
         self.cam = cam
         v = QVBoxLayout(self)
@@ -453,7 +453,17 @@ class CameraCheck(QWidget):
         self.live = LiveView(cam.source)
         self.live.view.setMinimumSize(320, 220)
         self.live.pictured.connect(lambda _on: self.refresh())
-        v.addWidget(self.live, 1)
+        preview = QHBoxLayout()
+        preview.addWidget(self.live, 1)
+        from .camera_pi import PiSliders
+        from .usb_controls import CameraControls
+        factory = PiSliders if PiSliders.fits(cam.source) else CameraControls
+        if save is not None and (cam.source.startswith("dshow:") or factory is PiSliders):
+            self.controls = factory(cam, save)
+            self.controls.setFixedWidth(224)
+            preview.addWidget(self.controls, 0, Qt.AlignVCenter)
+            self.live.pictured.connect(lambda ready: self.controls.refresh() if ready else self.controls.hide())
+        v.addLayout(preview, 1)
         self.text = QLabel("")
         self.text.setWordWrap(True)
         v.addWidget(self.text)
