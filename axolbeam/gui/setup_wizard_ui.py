@@ -1236,13 +1236,9 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         fv.addLayout(hd)
 
 
-        self.b_focus_ok = QPushButton(t("focus.ok"))
-        self.b_focus_ok.setMinimumHeight(38)
-        self.b_focus_ok.setStyleSheet("QPushButton { font-weight: bold; padding: 6px 18px; }")
-        self.b_focus_ok.clicked.connect(self.focus_confirm)
-        fv.addWidget(self.b_focus_ok, 0, Qt.AlignLeft)
         self.focus_box.setVisible(False)
         v.addWidget(self.focus_box)
+        self._focus_edited = False
         self._z_view = None                     # a part of the page chosen with "Zurück" (else the open one)
         self._z_last = None
         self._z_pending = False                 # 1 mm away from the start, the answer is missing
@@ -2378,7 +2374,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         elif key == "z" and self._z_view is not None and self._z_phase(free=True) != self._z_view:
             text = "Weiter"                     # a part looked at again: on to the open one
         elif key == "z" and self.focus_needs_ok():
-            text = t("setup.next.skip" if self.results.get("focus_method") == "later" else "focus.ok")
+            text = t("setup.next.skip") if self.results.get("focus_method") == "later" else "Weiter"
         elif key not in ("connect", "wifi") and self.driver() is not None and self.page_result(key) == "skipped":
 
 
@@ -2403,11 +2399,6 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             text = t("setup.next.skip")
         if key == "z" and not self.results.get("focus") and self.route_group.checkedButton():
             text = t("focus.accept_hint")
-        elif key == "z" and self._z_phase() == "set" and self._use_probe_settings() and self.focus_needs_ok():
-            text = t("focus.accept_macro" if self.results.get("focus_source") == "macro" else "focus.accept_lift")
-        if (key == "z" and self.focus_needs_ok() and self.results.get("focus_method") == "probe"
-                and not self._use_probe_settings()):
-            text = t("focus.manual_later")
         if key == "z" and self._z_phase() == "kind" and self.results.get("focus_route") and not self.has_z():
             text = t("focus.dir.check")
         if key == "connect" and self._area_pending() and not self.identity_open():
@@ -2476,8 +2467,8 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         ""
         if key == "cameras" and self.cam_tasks[self.cam_i][0] == "align":
             done = self._cam_task_done(self.cam_tasks[self.cam_i])
-        elif key == "z" and text == t("focus.ok"):
-            done = True                         # "Stimmt so, weiter" is the main button of the focus page
+        elif key == "z" and self._z_phase() == "set":
+            done = self._method_ready()
         else:
             done = None
         done = done or text in ("Weiter", "Fertig") and (
@@ -2651,6 +2642,18 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             return
         if key != "connect" and self._must_connect():
             return
+        # Forward navigation through the sidebar must keep an explicit choice too.
+        # Merely displaying a model suggestion is not a user selection.
+        if (self.current_key() == "z" and PAGE_KEYS.index(key) > PAGE_KEYS.index("z")
+                and self._focus_edited and self.focus_needs_ok() and self._method_ready()):
+            # A different saved lift is only replaced by the explicit Next action.
+            if self._lift_replacement():
+                self.scroll.ensureWidgetVisible(self.focus_read)
+                return
+            if not self._save_focus_choice():
+                return
+        if key != "connect" and self.current_key() == "connect":
+            self._restore_existing_focus()
         if key != "connect" and self.fingerprint():
             self._own_taken = True              # this run belongs to this laser, also when its line is lost
         if key != "headcal" and self.current_key() == "headcal" and not self._hc_open():
@@ -2792,6 +2795,8 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         if key == "cameras" and j is not None:
             if self.current_key() != "cameras":
                 self.go_to("cameras")
+                if self.current_key() != "cameras":
+                    return
             self.cam_i = max(0, min(j, len(self.cam_tasks) - 1))
             self._show_cam_task()
         else:
@@ -2829,6 +2834,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         if k == "connect":
             if self._must_connect():
                 return
+            self._restore_existing_focus()
             self.saved_state = {}              # from here on the new run counts
         text = self.b_next.text()
         note = self._next_note(k, text) if text == t("setup.next.skip") else ""
@@ -2862,8 +2868,8 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         if k == "z" and self._focus_incomplete():
             return
         if k == "z" and self.focus_needs_ok() and self._method_ready():
-            self.focus_confirm()
-            return
+            if not self._save_focus_choice():
+                return
         if k == "z" and not self.results.get("focus_ok") and self.results.get("focus"):
             if not self._store_method({"method": "pending", "axis": self.results["focus"]}):
                 return
@@ -2887,6 +2893,8 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         """Status of a page that is left with "Weiter"."""
         if self.page_task_done(k):
             return "done"
+        if k == "z" and (self.results.get("focus_method") == "later" or self.results.get("focus") == "unknown"):
+            return "open"
         if k == "autotest" and self.settings and not self.homing():
             return "none" if self.homing_known() else "skipped"   # no home switches: nothing to measure
         if k == "autotest" and self._switch_far():
@@ -2921,9 +2929,9 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         if k == "autotest":
             return "area" in r
         if k == "z":
-            if self.has_z() and "z" in r:
-                return bool(r.get("focus_ok"))             # the way of focusing was confirmed, not only proposed
-            return "z" in r or (r.get("has_z") is False and r.get("focus_method") in ("spacer", "optical"))
+            if not r.get("focus"):
+                return self.status["z"] == "done" and bool(self._saved_focus_method())
+            return bool(r.get("focus_ok") and r.get("focus_method") in self._focus_choices())
         if k == "cameras":
             tasks = getattr(self, "cam_tasks", [])
             return len(tasks) > 1 and all(self._cam_task_done(t) for t in tasks)
@@ -3133,13 +3141,11 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         res = st.get("results") or {}
         if isinstance(res, dict):
             self.results.update(res)
-            # A correction made in the focus test is newer than the wizard checkpoint.
-            cfg = getattr(self.profile, "focus_setup", {}) or {}
-            if (self.results.get("focus_ok") and cfg.get("method") == "probe"
-                    and cfg.get("verified") and isinstance(cfg.get("extra"), (int, float))
-                    and (self.results.get("focus_module") or self.profile.name) == cfg.get("module")):
-                self.results.update(focus_extra=cfg.get("extra"), lift_checked=True,
-                                    focus_source=cfg.get("source", "input"))
+            if not self._restore_profile_focus():
+                self.results.pop("focus_ok", None)
+                self.results.pop("lift_checked", None)
+                if self.status.get("z") == "done":
+                    self.status["z"] = "open"
             if self.results.get("headcal_step") == 2 and self.hc_draft is None:
                 self.results["headcal_step"] = 1    # a lost photo does not mean the crosses disappeared
             if not self.results.get("headcal_step"):
@@ -4976,6 +4982,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
                 if self.route_buttons[route].isChecked():
                     self.results["focus_route"] = route
         same_axis = kind in Z_ASK and kind == self.results.get("focus") and "z" in self.results
+        self._focus_edited = False
         self.results["focus"] = kind
         self._z_view = "kind" if kind in Z_ASK else None
         if self.win is not None and hasattr(self.win, "invalidate_reference"):
@@ -5089,7 +5096,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             self.results.update(focus_method=method, probe=method == "probe")
         self.method_group.setExclusive(False)
         for key, button in self.method_buttons.items():
-            visible = key in keys or (key == "later" and method != "probe")
+            visible = key in keys or key == "later"
             button.setVisible(visible)
             button.setChecked(visible and key == method)
         self.method_group.setExclusive(True)
@@ -5158,9 +5165,6 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             hint = "focus.special"
         self.focus_text.setText(t(hint))
         self.focus_text.setVisible(not with_value and not (probe and supported))
-        # the confirmation is the main button at the bottom ("Stimmt so, weiter"), not a second one up here
-        self.b_focus_ok.setVisible(False)
-        self.b_focus_ok.setText(t("focus.ok.done") if self.results.get("focus_ok") else t("focus.ok"))
         self._show_z_phase()
 
     def _z_phases(self) -> list[str]:
@@ -5238,6 +5242,16 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self.raw_probe.setText(t("guide.raw", mm=num(base)) if base else "")
         self.raw_probe.setVisible(show and bool(base))
 
+    def _lift_replacement(self):
+        if (self.results.get("focus_method") != "probe" or not self._use_probe_settings()
+                or self._saved_focus_method() != "probe"):
+            return ""
+        cfg = self.profile.focus_setup
+        new = self.focus_value.value()
+        if new >= 0 and new != cfg["extra"]:
+            return t("focus.replace", old=num(cfg["extra"]), new=num(new))
+        return ""
+
     def _source_text(self):
         f = self._rules_focus()
         if not f:
@@ -5252,7 +5266,8 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
                 self.focus_read.setText(t(key, lift=num(f.lift)))
             else:
                 key = "focus.zero_macro" if extra == 0 else "focus.preview"
-                self.focus_read.setText(t(key, lift=num(f.lift), back=num(f.lift-extra), extra=num(extra)))
+                preview = t(key, lift=num(f.lift), back=num(f.lift-extra), extra=num(extra))
+                self.focus_read.setText((preview + "\n" + self._lift_replacement()).strip())
             return
         if extra < 0:
             self.focus_read.setText(t("focus.need_value", lift=num(f.lift)))
@@ -5261,7 +5276,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         text = t("guide.source."+source, lift=num(f.lift), back=num(f.lift-extra))
         if self.results.get("lift_checked"):
             text += " " + t("guide.verified")
-        self.focus_read.setText(t("guide.help.probe") + "\n" + text)
+        self.focus_read.setText((t("guide.help.probe") + "\n" + text + "\n" + self._lift_replacement()).strip())
 
     def _tell_probe(self):
         if self.win is not None:
@@ -5270,6 +5285,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
 
     def _method_changed(self, method):
         if self.results.get("focus_method") == method:
+            self._focus_edited = True
             return
         self.results["focus_method"] = method
         self.results["probe"] = method == "probe"
@@ -5281,6 +5297,8 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self._next_label()
 
     def _forget_lift(self):
+        self.status["z"] = "open"
+        self._focus_edited = True
         self.results.pop("focus_ok", None)
         self.results.pop("lift_checked", None)
         self._tell_probe()
@@ -5303,6 +5321,76 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         if self.results.get("focus_method") == "later":
             self.results.pop("focus_method")
         self.go_to("z")
+
+    def _saved_focus_method(self):
+        """A usable profile method is independent of the current workpiece and wizard page."""
+        from ..core.material import profile_focus
+        cfg = self.profile.focus_setup or {}
+        axis, method = cfg.get("axis"), cfg.get("method")
+        if axis == "manual":
+            if self.profile.no_z_axis and not self.profile.enable_z and method in ("optical", "spacer"):
+                return method
+            return None
+        if axis not in ("head", "table") or not self.profile.enable_z or self.profile.no_z_axis:
+            return None
+        if method == "probe":
+            rules = self._rules_focus()
+            if (rules and cfg.get("module") == (self.results.get("focus_module") or self.profile.name)
+                    and profile_focus(self.profile, rules)):
+                return method
+        elif method in ("internal", "optical", "spacer"):
+            return method
+        elif method == "fixed" and axis == "head" and not self.profile.reverse_z:
+            return method
+        return None
+
+    def _restore_existing_focus(self):
+        """Reuse only matching focus data, never a workpiece reference or a guessed direction."""
+        st = self.saved_state
+        if "focus" in self.results or (st and st.get("device") != self.profile.name):
+            return
+        old = st.get("results") or {}
+        if st.get("finished") and old.get("focus"):
+            fields = ("focus", "focus_module", "focus_route", "focus_method", "has_z", "z", "z_direction_ok")
+            self.results.update({k: old[k] for k in fields if k in old})
+            if not self._restore_profile_focus():
+                for k in fields:
+                    self.results.pop(k, None)
+        elif not old.get("focus") and self._saved_focus_method():
+            self.status["z"] = "done"
+
+    def _restore_profile_focus(self):
+        """A stored device correction takes precedence over a wizard preview."""
+        cfg = self.profile.focus_setup or {}
+        r = self.results
+        method = self._saved_focus_method()
+        if not method or r.get("focus_method") == "later":
+            return False
+        if not r.get("focus"):
+            self.status["z"] = "done"
+            return True
+        axis = r.get("focus")
+        manual_probe = method == "optical" and cfg.get("probe_available")
+        choice = "probe" if manual_probe else method
+        if (cfg.get("axis") != axis or choice not in self._focus_choices()
+                or choice != r.get("focus_method")):
+            return False
+        if self.has_z():
+            z = r.get("z") or {}
+            if (not isinstance(z, dict) or z.get("enable_z") is not True
+                    or z.get("reverse_z") != self.profile.reverse_z):
+                return False
+        if method == "probe":
+            r.update(focus_extra=cfg["extra"], lift_checked=True,
+                     focus_source=cfg.get("source", "input"))
+        else:
+            for field in ("focus_extra", "lift_checked", "focus_source"):
+                r.pop(field, None)
+        r.update(probe=choice == "probe", probe_details=method == "probe", focus_ok=True)
+        self.status["z"] = "done"
+        self._focus_edited = False
+        self._tell_probe()
+        return True
 
     def _focus_choices(self):
         if self.results.get("focus") == "manual":
@@ -5400,6 +5488,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
 
     def _probe_details_changed(self, on):
         if on == self._use_probe_settings() and self.results.get("focus_source") != "macro":
+            self._focus_edited = True
             return
         if not on or self.results.get("focus_source") == "macro":
             self.results.pop("focus_extra", None)
@@ -5448,9 +5537,10 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             self.win.invalidate_reference(t("guide.changed"))
         return True
 
-    def focus_confirm(self) -> None:
+    def _save_focus_choice(self) -> bool:
+        """Persist the method only. Focusing on the workpiece is a separate operation."""
         if self.held() or not self._method_ready():
-            return
+            return False
         method = self.results["focus_method"]
         data = {"method": method, "axis": self.results["focus"]}
         if method == "probe" and self._use_probe_settings():
@@ -5461,16 +5551,16 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             # Remember the hardware, but only allow manual focusing until the sequence is verified.
             data.update(method="optical", probe_available=True)
         if not self._store_method(data):
-            return
+            return False
+        self._focus_edited = False
+        self.status["z"] = "done"
         self.results["focus_ok"] = True
         if data.get("verified"):
             self.results["lift_checked"] = True
         self.log.append(t("guide.configured", method=t("guide.method."+data["method"])))
         self.save_state()
         self._tell_probe()
-        self._refresh_nav()
-        if self.current_key() == "z":
-            self.next()
+        return True
 
     def set_probe(self, yes: bool) -> None:
         """Compatibility for the simulator walkthroughs."""
@@ -6677,6 +6767,12 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             if type(self.driver()).__name__ == "RemoteDriver":
                 return t("setup.summary.pi")
             return t("setup.summary.sim" if self.is_simulator() else "setup.summary.usb")
+        if key == "z" and st == "done":
+            method = (self.profile.focus_setup or {}).get("method")
+            if method in ("probe", "optical", "spacer"):
+                return t("setup.summary.focus." + method)
+            if method in ("fixed", "internal"):
+                return t("guide.method." + method)
         if key == "cameras" and st == "none":
             return t("setup.summary.cam_unused" if self.assign.tiles else "setup.summary.cam_none")
         if key == "autotest" and st == "none":
