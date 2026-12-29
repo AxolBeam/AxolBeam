@@ -249,6 +249,8 @@ class CameraHeightWizard(WizardBase):
         pl.addWidget(self.frame_summary, 1)
         self.view.clicked.connect(self._click)
         pl.addWidget(self.view, 1)
+        from .usb_controls import PictureControls
+        self.picture_controls = PictureControls(pl, self.mark_tools, self.orig, self.panel)
         self._built.append(p)
 
         # ---- 4 summary

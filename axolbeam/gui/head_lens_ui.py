@@ -149,6 +149,8 @@ class HeadLensWizard(WizardBase):
         right.addWidget(self.example, 1)
         row.addLayout(right, 2)
         v.addLayout(row, 1)
+        from .usb_controls import PictureControls
+        self.picture_controls = PictureControls(v, self.view, self.cam, getattr(self.host, "camera_panel", None))
         self.keep_z = QCheckBox(t("headlens.keep_z"))
         v.addWidget(self.keep_z)
         self.b_measure = StepButton(self._offer_measure, parent=self)

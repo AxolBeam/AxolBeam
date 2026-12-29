@@ -334,9 +334,14 @@ class EditCameraDialog(QDialog):
         self.preview = LivePreview(cam.source)
         right = QVBoxLayout()
         right.addWidget(self.preview, 1)
+        from .usb_controls import PictureControls
+        self.picture_controls = PictureControls(
+            right, self.preview, lambda: self.cam if self.source.text().strip() == self.cam.source else None,
+            panel, save=lambda: None)  # Changes to this copy are committed with the dialog.
         right.addWidget(self.head_info)
         v.addLayout(right, 1)
         self.source.editingFinished.connect(lambda: self.preview.set_source(self.source.text().strip()))
+        self.source.editingFinished.connect(self.picture_controls.refresh)
         fit_resize(self, 1000, 600)
         self._refresh()
 

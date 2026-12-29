@@ -1,8 +1,8 @@
 """Compact driver controls shared by the camera check and the camera panel."""
 from __future__ import annotations
 
-from PySide6.QtCore import Qt, QTimer, QSignalBlocker
-from PySide6.QtWidgets import QCheckBox, QGridLayout, QLabel, QPushButton, QSlider, QWidget
+from PySide6.QtCore import QEvent, QObject, Qt, QTimer, QSignalBlocker
+from PySide6.QtWidgets import QCheckBox, QComboBox, QGridLayout, QLabel, QPushButton, QSlider, QWidget
 
 from ..camera.live import set_controls
 from ..camera.usb_controls import adjust
@@ -68,6 +68,37 @@ class CameraControls(QWidget):
         self.reset.clicked.connect(self.defaults)
         grid.addWidget(self.reset, 1 + len(self.keys) * 2, 0, 1, 3)
         self.available = {}
+        self.selector = None
+
+    def compact(self, picture):
+        """One shared row below the picture, leaving space for the picture and STOP."""
+        self.picture = picture
+        grid = self.layout()
+        self.selector = QComboBox()
+        self.selector.setAccessibleName(t("cam.quick.choose"))
+        self.selector.currentIndexChanged.connect(self._select)
+        grid.setColumnStretch(0, 0)
+        grid.setColumnStretch(1, 1)
+        grid.addWidget(self.selector, 0, 0)
+        for title, number, slider, auto in self.rows.values():
+            grid.removeWidget(title)
+            title.hide()
+            grid.addWidget(slider, 0, 1)
+            grid.addWidget(number, 0, 2)
+            grid.addWidget(auto, 0, 3)
+        grid.addWidget(self.reset, 0, 4)
+        grid.addWidget(self.note, 1, 0, 1, 5)
+        self.setMaximumHeight(88)
+        self._display(self.available)
+
+    def _select(self):
+        selected = self.selector.currentData()
+        for key, (title, number, slider, auto) in self.rows.items():
+            on = key == selected and key in self.available
+            title.hide()
+            number.setVisible(on)
+            slider.setVisible(on)
+            auto.setVisible(on and self.available[key].supports_auto)
 
     def showEvent(self, event):
         super().showEvent(event)
@@ -117,10 +148,19 @@ class CameraControls(QWidget):
                 slider.setEnabled(not spec.automatic)
                 label.setText(str(spec.value))
         enabled = bool(self.rows.keys() & values.keys())
+        if self.selector is not None:
+            previous = self.selector.currentData()
+            with QSignalBlocker(self.selector):
+                self.selector.clear()
+                for key, row in self.rows.items():
+                    if key in values:
+                        self.selector.addItem(row[0].text(), key)
+                self.selector.setCurrentIndex(max(0, self.selector.findData(previous)))
+            self._select()
         self.reset.setVisible(enabled)
         self.note.hide()
         if self.parentWidget() is not None:
-            self.setVisible(enabled)
+            self.setVisible(enabled and (self.selector is None or self.picture.isVisible()))
 
     def _range(self, key, spec):
         return spec.low, spec.high, spec.step
@@ -175,3 +215,50 @@ class CameraControls(QWidget):
             if self.cam.source.startswith("dshow:"):
                 set_controls(self.cam.source, current)
             self.save()
+
+
+class PictureControls(QObject):
+    """Follow a visible camera view. Do not query hidden wizard pages or unsupported sources."""
+
+    def __init__(self, layout, view, camera, panel, *, save=None):
+        super().__init__(view)
+        self.layout, self.view = layout, view
+        self.camera, self.panel, self.save = camera, panel, save
+        self.bar = self.bound = None
+        self.index = layout.count()
+        view.installEventFilter(self)
+        if view.isVisible():
+            self.refresh()
+
+    def eventFilter(self, obj, event):
+        if event.type() == QEvent.Show:
+            self.refresh()
+        elif event.type() == QEvent.Hide and self.bar is not None:
+            self.bar.hide()
+        return False
+
+    def refresh(self):
+        from .camera_pi import PiSliders
+        cam = self.camera() if callable(self.camera) else self.camera
+        src = getattr(cam, "source", "") or ""
+        key = (id(cam), src)
+        if self.bar is not None and key != self.bound:
+            self.bar.hide()
+            self.layout.removeWidget(self.bar)
+            self.bar.deleteLater()
+            self.bar = None
+        if not src or not self.view.isVisible():
+            return
+        save = self.save or getattr(getattr(self.panel, "store", None), "save", None)
+        if save is None:
+            return
+        if self.bar is None:
+            factory = PiSliders if PiSliders.fits(src) else CameraControls
+            if factory is CameraControls and not src.startswith("dshow:"):
+                return
+            self.bar = factory(cam, save)
+            self.bound = key
+            self.bar.hide()
+            self.bar.compact(self.view)
+            self.layout.insertWidget(self.index, self.bar)
+        self.bar.refresh()

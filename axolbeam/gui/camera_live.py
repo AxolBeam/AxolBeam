@@ -338,6 +338,8 @@ class LiveWindow(QDialog):
         self.view.painter_hook = self._paint_overlay
         self.view.pip_clicked = self.swap
         v.addWidget(self.view, 1)
+        from .usb_controls import PictureControls
+        self.picture_controls = PictureControls(v, self.view, lambda: self.cur_cam, panel)
         self.b_add_cam = QPushButton("Kamera hinzufügen …")
         self.b_add_cam.setObjectName("glasbtn")
         self.b_add_cam.setFixedHeight(H)
@@ -448,6 +450,7 @@ class LiveWindow(QDialog):
         self._last_frame = None
         self.view.update()
         self.cur_feed = feed(self.cur_cam.source).start()
+        self.picture_controls.refresh()
         self.last = -1
         self.view.fit()
 
@@ -754,6 +757,8 @@ class LensWizard(GlasBackground, QDialog):
         mid.addLayout(side, 2)
         mid.addWidget(self.view, 3)
         v.addLayout(mid, 1)
+        from .usb_controls import PictureControls
+        self.picture_controls = PictureControls(v, self.view, self.cam, self.panel)
         row = QHBoxLayout()
         self.b_take = QPushButton("Aufnehmen")
         self.b_take.setStyleSheet("font-size: 15px; font-weight: bold; padding: 6px 18px;")

@@ -249,6 +249,10 @@ class ResumeWizard(GlasBackground, QDialog):
         hl = QVBoxLayout(holder)
         hl.setContentsMargins(0, 0, 0, 0)
         hl.addWidget(self.frame_view, 1)
+        from .usb_controls import PictureControls
+        panel = getattr(win, "camera_panel", None)
+        camera = getattr(win, "resume_photo_camera", None)
+        self.frame_controls = PictureControls(hl, self.frame_view, camera, panel)
         sr = QHBoxLayout()
         sr.addWidget(QLabel("Kontrast"))
         sl = QSlider(Qt.Horizontal)
@@ -274,6 +278,7 @@ class ResumeWizard(GlasBackground, QDialog):
         self.check_view = MarkView(win.doc.width, win.doc.height, "look")
         self.check_view.setMinimumSize(480, 300)
         gl.addWidget(self.check_view, 1)
+        self.check_controls = PictureControls(gl, self.check_view, camera, panel)
         self.confirm = QCheckBox(_tx("resume.twins.confirm"))
         self.confirm.toggled.connect(self._confirmed)
         gl.addWidget(self.confirm)

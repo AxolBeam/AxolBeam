@@ -1,4 +1,5 @@
 {
+  "cam.quick.choose": "Camera control",
   "pi.check.mismatch": "This source does not match the saved calibration. Check the camera selection.",
   "pi.transfer.running": "Transferring and checking camera settings …",
   "pi.transfer.failed": "Some settings could not be verified. Check the image for {names}.",

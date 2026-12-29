@@ -172,6 +172,12 @@ class CameraCheck(QWidget):
                     cam.source, cam.alignments, cam.settings = source, alignments, settings
                 raise
             panel.refresh_sources()
+        # The stream must be assigned and verified before enabling hardware controls.
+        from .usb_controls import PictureControls
+        for cam, choices, live, _ in self.rows:
+            choices.setEnabled(False)
+            if not hasattr(live, "picture_controls"):
+                live.picture_controls = PictureControls(live.parentWidget().layout(), live, cam, panel)
         return True
 
 

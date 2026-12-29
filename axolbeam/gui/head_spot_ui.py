@@ -61,6 +61,8 @@ class _HeadView(ToolDialog):
         self._age = PreviewAge()
         row.addWidget(self.pad, 4)
         self.body.addLayout(row, 1)
+        from .usb_controls import PictureControls
+        self.picture_controls = PictureControls(self.body, self.view, self.cam, getattr(host, "camera_panel", None))
 
     def _buttons(self, key):
         self._action = key

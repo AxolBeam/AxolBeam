@@ -290,6 +290,9 @@ class MarkFinder(QWidget):
         self.view.pointed.connect(lambda *_: self.refresh())
         self.pad.layout().insertWidget(0, self.view, 1)
         v.addWidget(self.pad, 1)
+        from .usb_controls import PictureControls
+        self.picture_controls = PictureControls(v, self.view, getattr(win, "resume_photo_camera", None),
+                                                getattr(win, "camera_panel", None))
 
         def key(text, slot, tip=""):
             b = QPushButton(text)

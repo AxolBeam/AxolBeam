@@ -1354,6 +1354,10 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self.hc_view.clicked.connect(self.headcal_click)
         self.hc_view.hide()
         v.addWidget(self.hc_view, 1)
+        from .usb_controls import PictureControls
+        panel = getattr(self.win, "camera_panel", None)
+        self.head_controls = [PictureControls(v, view, self.head_cam, panel)
+                              for view in (self.hc_look, self.hc_see, self.hc_view)]
         self._hc_homes = False                      # the page asks for the zero run
         self.hc_draft = self.hc_shot_cam = None     # measured but not taken over; the camera of the photo
         self.hc_shot, self.hc_marks = None, []      # (size, head position, cross A, cross B) of the photo; pixels of A, B

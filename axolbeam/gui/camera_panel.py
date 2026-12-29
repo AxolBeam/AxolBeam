@@ -902,6 +902,8 @@ class OverviewWizard(GlasBackground, QDialog):
         self.view.doubleClicked.connect(self.nudge)
         self.view.setMinimumSize(300, 180)
         v.addWidget(self.view, 1)
+        from .usb_controls import PictureControls
+        self.picture_controls = PictureControls(v, self.info, self.cam, self.panel)
         self.zoom_hint = NoticeLabel(t("align.zoom"), kind="attention")
         self.zoom_hint.setWordWrap(True)
         beside.insertWidget(1, self.zoom_hint)
