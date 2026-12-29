@@ -1,3 +1,23 @@
+# Unreleased
+
+## Setup and focus
+
+- Choose an installation folder in the Windows installer and complete setup in English or German.
+- Save your focus method when moving to the next step. The summary shows the saved method. Check the focus on each workpiece separately.
+- Go directly from camera calibration to the wireless connection options and the summary. If you left the wizard on engraving fine-tuning, it resumes at the wireless step. Existing scan offset tables stay in the device profile.
+
+## Raspberry Pi and cameras
+
+- Refresh the list of nearby Wi-Fi networks and check the connection details before writing the SD card. The wizard verifies the card after writing.
+- Pair the Pi before moving the laser and the cameras you have already calibrated. AxolBeam checks for a response from the laser controller automatically.
+- Confirm the overview and head camera images on the Pi. AxolBeam keeps camera roles and calibrations when switching between USB and the Pi. Check the assignments after replacing a camera, especially if identical cameras have no distinct serial numbers.
+- Adjust supported camera controls in the live view. The Pi checks the camera identity before restoring hardware settings. Calibration and software image corrections stay on the PC.
+
+## Projects and alignment
+
+- New projects use the `.axb` extension. You can still open and save `.lwk` files.
+- When aligning a job to saved registration marks, AxolBeam uses the current layer output and selection.
+
 # v0.1.0-beta.2 · AxolBeam
 
 - New profiles start in English. Existing language preferences are retained.
