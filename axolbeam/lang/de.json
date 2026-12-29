@@ -1,4 +1,7 @@
 {
+  "pi.transfer.running": "Kameraeinstellungen werden übertragen und geprüft …",
+  "pi.transfer.failed": "Nicht alle Einstellungen wurden bestätigt. Bitte prüfe das Bild für {names}.",
+  "pi.transfer.ok": "Kameraeinstellungen übertragen und geprüft.",
   "cam.quick.exposure": "Belichtung",
   "cam.quick.usb_brightness": "Helligkeit",
   "cam.quick.usb_contrast": "Kontrast",

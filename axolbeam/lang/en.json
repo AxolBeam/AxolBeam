@@ -1,4 +1,7 @@
 {
+  "pi.transfer.running": "Transferring and checking camera settings …",
+  "pi.transfer.failed": "Some settings could not be verified. Check the image for {names}.",
+  "pi.transfer.ok": "Camera settings transferred and verified.",
   "cam.quick.exposure": "Exposure",
   "cam.quick.usb_brightness": "Brightness",
   "cam.quick.usb_contrast": "Contrast",

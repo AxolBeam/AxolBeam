@@ -117,7 +117,13 @@ class CameraCheck(QWidget):
             live.source and live.has_picture and live.view.img is not None
             for _, _, live, _ in self.rows)
 
-    def apply(self, panel):
+    def transfers(self):
+        from ..camera.pi_controls import camera_number
+        return [(cam.name, live.source, copy.deepcopy(cam.settings), cam.source.startswith("dshow:"))
+                for cam, _, live, _ in self.rows
+                if is_usb(cam) and camera_number(live.source) is not None]
+
+    def apply(self, panel, verified=None):
         if not self.ready() or [id(c) for c in configured(panel)] != [id(r[0]) for r in self.rows]:
             return False
         changes = [(cam, live) for cam, _, live, _ in self.rows if is_usb(cam)]
@@ -127,6 +133,8 @@ class CameraCheck(QWidget):
                 for cam, live in changes:
                     cam.source = live.source
                     cam.settings["pi_stream"] = live.source
+                    if verified and live.source in verified:
+                        cam.settings["pi_controls"] = verified[live.source]
                     from ..camera.still import available
                     if not available(live.source):
                         cam.mark_other_size(live.view.img.width(), live.view.img.height())
@@ -138,3 +146,19 @@ class CameraCheck(QWidget):
             panel._grid_cache.clear()
             panel._fill_rows()
         return True
+
+
+def transfer_all(jobs):
+    """Worker thread. Never access a Qt widget or mutate a camera profile here."""
+    from ..camera.pi_controls import transfer
+    verified, failed = {}, []
+    for name, source, settings, from_usb in jobs:
+        try:
+            values, missed = transfer(source, settings, from_usb=from_usb)
+            if values:
+                verified[source] = {**(settings.get("pi_controls") or {}), **values}
+            if missed:
+                failed.append(name)
+        except Exception:
+            failed.append(name)
+    return verified, failed

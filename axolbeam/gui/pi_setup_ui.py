@@ -1058,15 +1058,42 @@ class PiSetupWizard(QDialog):
         if not self.check_grid.rows:
             self._check_devices()
             return
+        if not self.check_grid.ready():
+            return
+        jobs = self.check_grid.transfers()
+        if jobs:
+            self.check_grid.setEnabled(False)
+            self.b_retry.setEnabled(False)
+            self.check_note.setText(t("pi.transfer.running"))
+            self._thread(lambda: pc.transfer_all(jobs), "controls")
+        else:
+            self._on_controls(({}, []), None)
+
+    def _on_controls(self, result, err):
+        self._busy = False
+        self.check_grid.setEnabled(True)
+        self.b_retry.setEnabled(True)
+        self._refresh_nav()
+        if err or not self.check_grid.ready():
+            self.check_note.setText(t("pi.check.review"))
+            return
+        verified, failed = result
         try:
-            if not self.check_grid.apply(self.win.camera_panel):
+            if not self.check_grid.apply(self.win.camera_panel, verified):
+                self.check_note.setText(t("pi.check.review"))
                 return
         except OSError:
             self.check_note.setText(t("pi.check.save_error"))
             return
         self._checked = self._serial_found
-        self.check_note.setText(t("pi.check.saved") if self._checked else
-                                t("pi.check.saved") + "\n" + t("pi.check.no_serial"))
+        notes = [t("pi.check.saved")]
+        if failed:
+            notes.append(t("pi.transfer.failed", names=", ".join(failed)))
+        elif verified:
+            notes.append(t("pi.transfer.ok"))
+        if not self._checked:
+            notes.append(t("pi.check.no_serial"))
+        self.check_note.setText("\n".join(notes))
         self.b_retry.hide()
         if not self._checked:
             self.check_grid.clear()

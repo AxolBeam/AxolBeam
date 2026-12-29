@@ -57,6 +57,52 @@ def _known(got: dict) -> dict:
     return {k: v for k, v in got.items() if k in KEYS}
 
 
+def transfer(source, settings, *, from_usb):
+    """Apply preferences to a visually confirmed stream. Return verified Pi units and skipped keys."""
+    if camera_number(source) is None:
+        return {}, []
+    saved = settings.get("pi_controls") or {}
+    automatic = settings.get("usb_auto") or []
+    requested = {}
+    for key in KEYS:
+        if not from_usb and key in saved:
+            requested[key] = saved[key]
+        elif settings.get(key) is not None or key in automatic:
+            value = settings.get(key)
+            # DirectShow uses log2(seconds), V4L2 exposure_absolute uses 100 microseconds.
+            if key == "exposure" and value is not None:
+                value = round(10000 * 2.0 ** value)
+            requested[key] = value
+    try:
+        info = read(source)
+    except NotOffered:
+        return {}, list(requested)
+    wish = {}
+    for key, spec in info.items():
+        if key not in requested:
+            if spec.get("fresh") and spec["can_auto"]:
+                wish[key] = None
+            continue
+        value = requested[key]
+        if value is None:
+            if spec["can_auto"]:
+                wish[key] = None
+        elif spec["min"] <= value <= spec["max"]:
+            step = max(1, spec["step"])
+            aligned = spec["min"] + round((value - spec["min"]) / step) * step
+            if aligned <= spec["max"]:
+                wish[key] = aligned
+    verified = {}
+    if wish:
+        write(source, wish)
+        actual = read(source)
+        for key, value in wish.items():
+            spec = actual.get(key)
+            if spec and (None if spec["auto"] else spec["value"]) == value:
+                verified[key] = value
+    return verified, sorted((requested.keys() | wish.keys()) - verified.keys())
+
+
 def write(source: str, wish: dict, timeout: float = 20.0) -> dict:
     """Sends {key: whole number, or None = automatic}; the answer is what the camera has now. Only a paired PC may
     change something: the wish goes to the job server of the Pi, with the login of the pairing."""
