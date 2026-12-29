@@ -9,11 +9,9 @@ After=network-online.target
 User=laserwerk
 SupplementaryGroups=video
 EnvironmentFile=/etc/laserwerk-pi/cam-%i.env
-# CTRLS as set in AxolBeam (exposure ...), if any
-EnvironmentFile=-/var/lib/laserwerk-cam/cam-%i.env
 ExecStart=/usr/bin/ustreamer --device=${DEVICE} --format=${FORMAT} --encoder=${ENCODER} --resolution=${RES} --desired-fps=${FPS} --host=0.0.0.0 --port=${PORT} --device-timeout=5 --persistent
-# picture settings (exposure, gain ...) once the stream runs; CTRLS may be empty
-ExecStartPost=-/bin/sh -c 'sleep 2; [ -z "$CTRLS" ] || v4l2-ctl -d "$DEVICE" -c "$CTRLS"'
+# Only restore settings if the current USB device matches the saved camera.
+ExecStartPost=-/usr/bin/python3 /opt/laserwerk-cam/snapshot_full.py --restore %i
 Restart=always
 RestartSec=3
 Nice=10

@@ -57,26 +57,36 @@ def _known(got: dict) -> dict:
     return {k: v for k, v in got.items() if k in KEYS}
 
 
+def camera_id(info):
+    return next((v["camera_id"] for v in info.values() if v.get("camera_id")), None)
+
+
 def transfer(source, settings, *, from_usb):
     """Apply preferences to a visually confirmed stream. Return verified Pi units and skipped keys."""
     if camera_number(source) is None:
         return {}, []
     saved = settings.get("pi_controls") or {}
+    try:
+        info = read(source)
+    except NotOffered:
+        info = {}
+    identity = camera_id(info)
+    # USB preferences are imported once, when the operator confirms the move
+    # from DirectShow. Later the stream URL alone is no proof of identity.
+    changed = not from_usb and saved.get("_camera_id") != identity
     automatic = settings.get("usb_auto") or []
     requested = {}
     for key in KEYS:
+        if changed:
+            continue
         if not from_usb and key in saved:
             requested[key] = saved[key]
-        elif settings.get(key) is not None or key in automatic:
+        elif (from_usb or not identity) and (settings.get(key) is not None or key in automatic):
             value = settings.get(key)
             # DirectShow uses log2(seconds), V4L2 exposure_absolute uses 100 microseconds.
             if key == "exposure" and value is not None:
                 value = round(10000 * 2.0 ** value)
             requested[key] = value
-    try:
-        info = read(source)
-    except NotOffered:
-        return {}, list(requested)
     wish = {}
     for key, spec in info.items():
         if key not in requested:
@@ -92,15 +102,20 @@ def transfer(source, settings, *, from_usb):
             aligned = spec["min"] + round((value - spec["min"]) / step) * step
             if aligned <= spec["max"]:
                 wish[key] = aligned
-    verified = {}
+    verified = {"_camera_id": identity} if identity else {}
     if wish:
         write(source, wish)
         actual = read(source)
+        if camera_id(actual) != identity:
+            raise RuntimeError("Camera changed during transfer")
         for key, value in wish.items():
             spec = actual.get(key)
             if spec and (None if spec["auto"] else spec["value"]) == value:
                 verified[key] = value
-    return verified, sorted((requested.keys() | wish.keys()) - verified.keys())
+    missed = (requested.keys() | wish.keys()) - verified.keys()
+    if changed and saved:
+        missed.add("camera_id")
+    return verified, sorted(missed)
 
 
 def write(source: str, wish: dict, timeout: float = 20.0) -> dict:

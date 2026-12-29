@@ -1089,7 +1089,7 @@ class PiSetupWizard(QDialog):
         notes = [t("pi.check.saved")]
         if failed:
             notes.append(t("pi.transfer.failed", names=", ".join(failed)))
-        elif verified:
+        elif any(set(values) - {"_camera_id"} for values in verified.values()):
             notes.append(t("pi.transfer.ok"))
         if not self._checked:
             notes.append(t("pi.check.no_serial"))

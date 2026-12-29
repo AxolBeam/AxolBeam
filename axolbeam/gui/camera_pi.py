@@ -73,13 +73,18 @@ class PiSliders(CameraControls):
                         values[key] = spec
                 except (KeyError, TypeError):
                     continue
+            identity = P.camera_id(res)
+            saved = self.cam.settings.get("pi_controls", {})
+            replaced = identity and saved.get("_camera_id") != identity
             if wish is None:
                 self._display(values)
                 # Older helpers cannot distinguish manual preferences from factory defaults.
                 self.pending.update({k: None for k, s in values.items() if s.supports_auto
                                      and not s.automatic and res[k].get("fresh")
-                                     and k not in self.cam.settings.get("pi_controls", {})})
+                                     and (replaced or k not in saved)})
             else:
+                if replaced:
+                    self.cam.settings["pi_controls"] = {"_camera_id": identity}
                 self._accept(values, wish)
         self.flush()
 

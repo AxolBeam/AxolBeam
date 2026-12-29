@@ -50,6 +50,8 @@ if [ -f /etc/systemd/system/laserwerk-uebersicht.service ]; then
     rm -f /etc/systemd/system/laserwerk-uebersicht.service
 fi
 install -m 644 "$CAM/axolbeam-cam@.service" /etc/systemd/system/laserwerk-cam@.service
+install -d -m 755 /opt/laserwerk-cam
+install -m 644 "$CAM/snapshot_full.py" /opt/laserwerk-cam/
 systemctl daemon-reload
 
 # best mode of a camera: "FORMAT WxH" - MJPEG up to MAX_W x MAX_H, else YUYV up to 1280x720
@@ -98,13 +100,16 @@ for dev in /dev/v4l/by-path/*usb*-video-index0 /dev/v4l/by-id/*-video-index0; do
     half=${name:0:$(( (${#name} - 1) / 2 ))}
     [ "$name" = "$half $half" ] && name=$half          # vendor and product often carry the same text
     # Restore settings only for the same camera. New cameras keep their own defaults.
+    identity=$(python3 "$CAM/snapshot_full.py" --identify "$dev")
     ctrls=""
-    if [ -f "$ETC/cam-$n.env" ] && grep -qxF "DEVICE=$dev" "$ETC/cam-$n.env"; then
+    if [ -n "$identity" ] && [ -f "$ETC/cam-$n.env" ] && grep -qxF "DEVICE=$dev" "$ETC/cam-$n.env" &&
+        grep -qxF "CAMERA_ID=$identity" "$ETC/cam-$n.env"; then
         ctrls=$(sed -n 's/^CTRLS=//p' "$ETC/cam-$n.env")
     fi
     # set in AxolBeam for this camera: taken over, the file itself starts anew with the new numbers
     if [ -f "$KEEP/cam-$n.env" ]; then
-        if grep -qxF "# DEVICE=$dev" "$KEEP/cam-$n.env"; then
+        if [ -n "$identity" ] && grep -qxF "# DEVICE=$dev" "$KEEP/cam-$n.env" &&
+            grep -qxF "# CAMERA_ID=$identity" "$KEEP/cam-$n.env"; then
             ctrls=$(sed -n 's/^CTRLS=//p' "$KEEP/cam-$n.env")
         fi
         rm -f "$KEEP/cam-$n.env"
@@ -112,6 +117,7 @@ for dev in /dev/v4l/by-path/*usb*-video-index0 /dev/v4l/by-id/*-video-index0; do
     cat > "$ETC/cam-$n.env" <<EOF
 # $name
 DEVICE=$dev
+CAMERA_ID=$identity
 FORMAT=$fmt
 ENCODER=$enc
 RES=$res
@@ -137,8 +143,6 @@ done
 
 # High-resolution stills on cameras with a compatible capture mode.
 if [ $n -gt 0 ]; then
-    install -d -m 755 /opt/laserwerk-cam
-    install -m 644 "$CAM/snapshot_full.py" /opt/laserwerk-cam/
     install -m 644 "$CAM/axolbeam-snapshot.service" /etc/systemd/system/laserwerk-snapshot.service
     if visudo -cqf "$CAM/axolbeam-cam.sudoers"; then
         install -m 440 -o root -g root "$CAM/axolbeam-cam.sudoers" /etc/sudoers.d/laserwerk-cam

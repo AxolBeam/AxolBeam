@@ -156,7 +156,10 @@ def transfer_all(jobs):
         try:
             values, missed = transfer(source, settings, from_usb=from_usb)
             if values:
-                verified[source] = {**(settings.get("pi_controls") or {}), **values}
+                old = settings.get("pi_controls") or {}
+                if from_usb or values.get("_camera_id") != old.get("_camera_id"):
+                    old = {}
+                verified[source] = {**old, **values}
             if missed:
                 failed.append(name)
         except Exception:

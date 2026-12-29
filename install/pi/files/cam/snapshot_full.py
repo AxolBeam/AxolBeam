@@ -24,10 +24,12 @@ so they also hold after a restart.
 Runs as the user laserwerk, not as root. The only thing it may do as root is to stop and start the stream services
 (laserwerk-cam.sudoers). Installed by install/pi/cameras.sh."""
 import glob
+import hashlib
 import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -43,6 +45,21 @@ STREAM_REST = 2.0                           # seconds the stream runs at least b
 _last_picture = -STREAM_REST
 
 
+def camera_id(dev: str) -> str:
+    """Distinguish a replacement camera on a reused /dev/v4l/by-path link."""
+    try:
+        result = subprocess.run(["udevadm", "info", "-q", "property", "-n", dev],
+                                capture_output=True, text=True, timeout=4, check=True)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    fields = dict(line.split("=", 1) for line in result.stdout.splitlines() if "=" in line)
+    if not fields.get("ID_VENDOR_ID") or not fields.get("ID_MODEL_ID"):
+        return ""
+    identity = [fields.get(k, "") for k in ("ID_VENDOR_ID", "ID_MODEL_ID", "ID_SERIAL_SHORT",
+                                            "ID_V4L_PRODUCT", "ID_USB_INTERFACE_NUM")]
+    return hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+
+
 def env_of(cam: int) -> dict:
     d = {}
     with open(os.path.join(ETC, f"cam-{cam}.env"), encoding="utf-8") as f:
@@ -50,10 +67,16 @@ def env_of(cam: int) -> dict:
             k, sep, v = line.strip().partition("=")
             if sep and not k.startswith("#"):
                 d[k] = v
+    expected = d.get("CAMERA_ID")
+    if not expected:
+        d["CTRLS"] = ""
+        return d
+    if camera_id(d["DEVICE"]) != expected:
+        raise LookupError("Camera changed. Check the camera assignment again.")
     try:                                     # set in AxolBeam, for exactly this camera
         with open(os.path.join(KEEP, f"cam-{cam}.env"), encoding="utf-8") as f:
             kept = f.read().splitlines()
-        if f"# DEVICE={d.get('DEVICE')}" in kept:
+        if f"# DEVICE={d.get('DEVICE')}" in kept and f"# CAMERA_ID={expected}" in kept:
             d["CTRLS"] = next((x[6:] for x in kept if x.startswith("CTRLS=")), d.get("CTRLS", ""))
     except OSError:
         pass
@@ -164,8 +187,10 @@ def merged(old: str, new: dict) -> str:
 def cam_of_port(port: int) -> int:
     for path in sorted(glob.glob(os.path.join(ETC, "cam-*.env"))):
         m = re.search(r"cam-(\d+)\.env$", path)
-        if m and env_of(int(m.group(1))).get("PORT") == str(port):
-            return int(m.group(1))
+        if m:
+            with open(path, encoding="utf-8") as f:
+                if any(line.strip() == f"PORT={port}" for line in f):
+                    return int(m.group(1))
     raise LookupError("No adjustable camera on this port")
 
 
@@ -174,11 +199,11 @@ def read_ctrls(dev: str) -> dict:
     return parse_ctrls(r.stdout)
 
 
-def save_ctrls(cam: int, dev: str, ctrls: str) -> None:
+def save_ctrls(cam: int, dev: str, identity: str, ctrls: str) -> None:
     path = os.path.join(KEEP, f"cam-{cam}.env")
     tmp = path + ".neu"
     with open(tmp, "w", encoding="utf-8") as f:
-        f.write(f"# DEVICE={dev}\nCTRLS={ctrls}\n")
+        f.write(f"# DEVICE={dev}\n# CAMERA_ID={identity}\nCTRLS={ctrls}\n")
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, path)
@@ -191,7 +216,8 @@ def change(cam: int, wish: dict) -> dict:
         if new:
             subprocess.run(["v4l2-ctl", "-d", e["DEVICE"], "-c", ",".join(f"{k}={v}" for k, v in new.items())],
                            check=True, capture_output=True, timeout=10)
-            save_ctrls(cam, e["DEVICE"], merged(e.get("CTRLS", ""), new))
+            if e.get("CAMERA_ID"):
+                save_ctrls(cam, e["DEVICE"], e["CAMERA_ID"], merged(e.get("CTRLS", ""), new))
         return offered(read_ctrls(e["DEVICE"]))
 
 
@@ -274,6 +300,9 @@ class Handler(BaseHTTPRequestHandler):
                         info["fresh"] = saved.isdisjoint(names + switches)
             else:
                 out = change(cam, wish)
+            identity = env.get("CAMERA_ID") if wish is None else env_of(cam).get("CAMERA_ID")
+            for info in out.values():
+                info["camera_id"] = identity
             self._json(200, {"controls": out})
         except LookupError as ex:
             self._json(404, {"error": str(ex)})
@@ -328,5 +357,14 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["--identify"]:
+        print(camera_id(sys.argv[2]))
+        sys.exit(0)
+    if sys.argv[1:2] == ["--restore"]:
+        time.sleep(2)
+        settings = env_of(int(sys.argv[2]))
+        if settings.get("CTRLS"):
+            subprocess.run(["v4l2-ctl", "-d", settings["DEVICE"], "-c", settings["CTRLS"]], check=True)
+        sys.exit(0)
     print(f"Full-resolution snapshot on port {PORT}", flush=True)
     ThreadingHTTPServer(("0.0.0.0", PORT), Handler).serve_forever()
