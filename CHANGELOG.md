@@ -1,4 +1,4 @@
-# Unreleased
+# Build 0.1.0.3 · AxolBeam
 
 ## Setup and focus
 
@@ -14,7 +14,6 @@
 ## Raspberry Pi and cameras
 
 - Adjust supported camera settings directly below the image when calibrating, finding marks or reviewing a field. Controls stay hidden for unsupported sources.
-
 - Refresh the list of nearby Wi-Fi networks and check the connection details before writing the SD card. The wizard verifies the card after writing.
 - Pair the Pi before moving the laser and the cameras you have already calibrated. AxolBeam checks for a response from the laser controller automatically.
 - Confirm the overview and head camera images on the Pi. AxolBeam keeps camera roles and calibrations when switching between USB and the Pi. Check the assignments after replacing a camera, especially if identical cameras have no distinct serial numbers.

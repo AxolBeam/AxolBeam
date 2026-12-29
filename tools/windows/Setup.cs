@@ -16,8 +16,8 @@ using System.Xml.Linq;
 using Microsoft.Win32;
 
 [assembly: AssemblyProduct("AxolBeam")]
-[assembly: AssemblyFileVersion("0.1.0.2")]
-[assembly: AssemblyInformationalVersion("0.1.0.2")]
+[assembly: AssemblyFileVersion("0.1.0.3")]
+[assembly: AssemblyInformationalVersion("0.1.0.3")]
 class Setup {
  const string Name="AxolBeam";
  const string Reg=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\AxolBeam";
@@ -133,7 +133,7 @@ class Setup {
    if(desktop){Shortcut(Desktop,true);desk=true;}
    using(var key=Registry.CurrentUser.CreateSubKey(Reg)){
     reg=true;
-    key.SetValue("DisplayName",Name);key.SetValue("DisplayVersion","0.1.0.2");
+    key.SetValue("DisplayName",Name);key.SetValue("DisplayVersion","0.1.0.3");
     key.SetValue("InstallLocation",Root);key.SetValue("DisplayIcon",Path.Combine(Root,"AxolBeam.exe"));
     key.SetValue("UninstallString","\""+UndoPath()+"\"");
     key.SetValue("NoModify",1);key.SetValue("NoRepair",1);

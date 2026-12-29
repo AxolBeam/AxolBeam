@@ -1,5 +1,5 @@
 """AxolBeam: laser control software."""
-__version__ = "0.1.0b2"
+__version__ = "0.1.0b3"
 
 import os as _os
 if _os.name == "nt":      # headless Qt (tests, command line) finds the Windows fonts too

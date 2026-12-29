@@ -5,8 +5,8 @@ using System.Drawing;
 using System.Windows.Forms;
 using System.Globalization;
 [assembly: System.Reflection.AssemblyProduct("AxolBeam")]
-[assembly: System.Reflection.AssemblyFileVersion("0.1.0.2")]
-[assembly: System.Reflection.AssemblyInformationalVersion("0.1.0-beta.2")]
+[assembly: System.Reflection.AssemblyFileVersion("0.1.0.3")]
+[assembly: System.Reflection.AssemblyInformationalVersion("0.1.0.3")]
 class Start {
     static readonly string root = AppDomain.CurrentDomain.BaseDirectory;
     static readonly bool de = CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "de";
