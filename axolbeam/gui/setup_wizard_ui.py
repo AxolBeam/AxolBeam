@@ -82,8 +82,6 @@ Z_ASK = {"head": "AxolBeam prüft jetzt die Richtung: Der Laserkopf fährt 1 mm 
          "table": "AxolBeam prüft jetzt die Richtung: Der Tisch fährt 1 mm auf den Laserkopf zu. Du sagst, ob das "
                   "stimmt, dann fährt er wieder zurück."}
 Z_SCENE = {"head": "z", "table": "z_table", "manual": "z_manual", "unknown": "z_unknown"}
-WIFI_HINT = ("Du brauchst: Raspberry Pi 4 oder 5 mit Netzteil, eine SD-Karte ab 16 GB und dein WLAN-Passwort. "
-             "Laser und Kameras steckst du danach an den Pi um.")
 
 
 def burn_head_crosses(win, a, b, speed: float, power: float, size: float = 4.0) -> bool:
@@ -657,7 +655,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         wf = QVBoxLayout(self.wifi_box)
         wf.setContentsMargins(0, 8, 0, 0)
         wf.setSpacing(10)
-        wf.addWidget(_label(WIFI_HINT))
+        wf.addWidget(_label(t("pi.setup.hardware")))
         row = QHBoxLayout()
         self.b_pi_setup = QPushButton("1. Raspberry Pi einrichten …")
         self.b_pi_setup.setToolTip("Schreibt die SD-Karte und richtet den Pi als AxolBeam-Pi ein.")

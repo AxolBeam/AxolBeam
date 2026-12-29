@@ -1,4 +1,6 @@
 {
+  "pi.wifi.scanning": "Searching for Wi-Fi …",
+  "pi.setup.hardware": "You need a Raspberry Pi 3, 4 or 5 with a power supply and an SD card of at least 16 GB. For Wi-Fi, have your password ready. Connect the laser and cameras to the Pi later.",
   "brand.setup": "Setup wizard",
   "brand.new_device": "New device created. Set up its parameters, origin, work area and speed now?",
   "brand.welcome": "Welcome to AxolBeam! Would you like help setting up your first laser step by step?",

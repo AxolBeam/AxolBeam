@@ -1,4 +1,6 @@
 {
+  "pi.wifi.scanning": "Suche WLANs …",
+  "pi.setup.hardware": "Du brauchst einen Raspberry Pi 3, 4 oder 5 mit Netzteil und eine SD-Karte ab 16 GB. Für WLAN halte das Passwort bereit. Laser und Kameras steckst du später an den Pi um.",
   "brand.setup": "Einrichtungsassistent",
   "brand.new_device": "Neues Gerät angelegt. Jetzt Schritt für Schritt einrichten (Werte lesen, Nullpunkt, Arbeitsfläche, Tempo)?",
   "brand.welcome": "Willkommen bei AxolBeam! Möchtest du deinen ersten Laser Schritt für Schritt einrichten?",

@@ -410,11 +410,11 @@ class PiSetupWizard(QDialog):
             lambda: QDesktopServices.openUrl(QUrl("ms-settings:privacy-location")))
         actions.addWidget(self.location_settings)
         self.retry_wifi = QPushButton(t("pi.wifi.retry"))
-        self.retry_wifi.clicked.connect(self.fill_wifi)
+        self.retry_wifi.clicked.connect(self.rescan_wifi)
         actions.addWidget(self.retry_wifi)
         actions.addStretch()
         help_layout.addLayout(actions)
-        self.wifi_help.hide()
+        self._scanning = False
         form.addRow("", self.wifi_help)
         self.wifi_pw = QLineEdit()
         self.wifi_pw.setEchoMode(QLineEdit.Password)
@@ -436,6 +436,13 @@ class PiSetupWizard(QDialog):
         self.settings_note = _label("", style=WARN_STYLE)
         self.settings_note.setVisible(False)
         v.addWidget(self.settings_note)
+        for field in (self.hostname, self.ssid, self.wifi_pw, self.country, self.user, self.user_pw):
+            field.textChanged.connect(self._settings_changed)
+
+    def _settings_changed(self, *_):
+        if self.current_key() == "settings":
+            self.settings_note.hide()
+            self._refresh_nav()
 
     @staticmethod
     def _eye(edit: QLineEdit) -> QPushButton:
@@ -528,6 +535,8 @@ class PiSetupWizard(QDialog):
             self.load_cards()
         if key == "settings":
             self.fill_wifi()
+            if not self.wifi_hook and not _no_prompts():
+                self.rescan_wifi()
             self.check_existing()
         self._refresh_nav()
 
@@ -750,13 +759,49 @@ class PiSetupWizard(QDialog):
     def fill_wifi(self) -> None:
         """WLAN name from this PC, the networks in reach as a list."""
         cur, nets, error = (*self.wifi_hook(), "") if self.wifi_hook else _wifi_scan()
-        self.wifi_help.setVisible(bool(error))
+        self._display_wifi(cur, nets, error)
+
+    def rescan_wifi(self):
+        if self._scanning:
+            return
+        if self.wifi_hook or _no_prompts():
+            return self.fill_wifi()
+        self._scanning = True
+        self.retry_wifi.setEnabled(False)
+        self.retry_wifi.setText(t("pi.wifi.scanning"))
+
+        def scan():
+            from ..pi_setup.wifi import request_scan
+            state = request_scan()
+            if not state:
+                time.sleep(4)  # Windows updates its network list asynchronously.
+            cur, nets, err = _wifi_scan()
+            return cur, nets, err or state
+
+        def run():
+            try:
+                result = scan()
+            except Exception:
+                result = ("", [], "unavailable")
+            self._q.put(("wifi", result, None))
+        threading.Thread(target=run, daemon=True, name="pi-wifi").start()
+
+    def _on_wifi(self, result, err):
+        self._scanning = False
+        self.retry_wifi.setEnabled(True)
+        self.retry_wifi.setText(t("pi.wifi.retry"))
+        if self.current_key() == "settings":
+            self._display_wifi(*result, prefill=False)
+
+    def _display_wifi(self, cur, nets, error, *, prefill=True):
+        nets = list(nets)
+        self.wifi_note.setVisible(bool(error))
         self.location_settings.setVisible(error == "location")
         hint = "connected" if cur and error == "location" and self.ssid.text() in ("", cur) else error
         self.wifi_note.setText(t("pi.wifi." + hint) if hint else "")
         if cur and cur not in nets:
             nets = [cur] + nets
-        if not self.ssid.text() and cur:
+        if prefill and not self.ssid.text() and cur:
             self.ssid.setText(cur)
         self.ssid_pick.clear()
         self.ssid_pick.addItem(t("pi.network.scan" if nets or error else "pi.network.empty"))
