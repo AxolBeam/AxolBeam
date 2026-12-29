@@ -346,13 +346,17 @@ class LaserOpsMixin:
         only = {s.id for s in sel} if (self.laser.only_selected.isChecked() and not test_doc) else None
         self.device.optimize.enabled = self.laser.optimize.isChecked()
         self.device.optimize.remove_overlaps = self.laser.remove_overlaps.isChecked()   # one switch, shown in three places
+        device = self.device
+        if test_doc and getattr(self._doc_override, "scan_speeds", None):
+            from ..core.setup_wizard import device_for_scan_test
+            device = device_for_scan_test(device)
         return GcodeOptions(max_power_cap=self.laser.cap.value(),
                             return_to_origin=self.laser.return_origin.isChecked(),
                             remove_overlaps=self.laser.remove_overlaps.isChecked(),
                             rules=self.rules,
                             focus=self._focus(),
                             selection_only=only,
-                            device=self.device,
+                            device=device,
                             # a pattern whose place was driven to with the arrows lies exactly there
                             start_from="absolute" if test_doc and getattr(self._doc_override, "placed", False)
                             else self.laser.start_from.currentData(),

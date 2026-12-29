@@ -24,6 +24,7 @@ jobs:
       - run: python -m pytest -q tests/test_pdf_io.py
       - run: python -m pytest -q tests/test_still_quality.py
       - run: python -m pytest -q tests/test_texts.py
+      - run: python -m pytest -q tests/test_picture_controls.py tests/test_scan_review.py
       - run: python -m pytest -q tests/test_branding.py
       - run: python -m pytest -q tests/test_preview_startup.py
       - run: python -m pytest -q tests/test_community.py

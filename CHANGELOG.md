@@ -6,7 +6,14 @@
 - Save your focus method when moving to the next step. The summary shows the saved method. Check the focus on each workpiece separately.
 - Go directly from camera calibration to the wireless connection options and the summary. If you left the wizard on engraving fine-tuning, it resumes at the wireless step. Existing scan offset tables stay in the device profile.
 
+## Material Test
+
+- Open Engraving fine-tuning from Material Test. Place a pattern over USB, then select a speed to inspect the head camera image and the detected line ends. Watch the live view during measurement. Retry one speed on a fresh spot with a different power setting or enter the shift by hand. Only confirmed entries replace the device's scan offset table.
+- Existing scan corrections are disabled for the calibration pattern alone. Incomplete or low-contrast fields are left blank for review.
+
 ## Raspberry Pi and cameras
+
+- Adjust supported camera settings directly below the image when calibrating, finding marks or reviewing a field. Controls stay hidden for unsupported sources.
 
 - Refresh the list of nearby Wi-Fi networks and check the connection details before writing the SD card. The wizard verifies the card after writing.
 - Pair the Pi before moving the laser and the cameras you have already calibrated. AxolBeam checks for a response from the laser controller automatically.

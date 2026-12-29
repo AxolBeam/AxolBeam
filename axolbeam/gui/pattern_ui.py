@@ -206,6 +206,7 @@ class MaterialTestDialog(_RunDialog):
 
     def __init__(self, win):
         super().__init__(win, "mtest")
+        self.body.addWidget(self.button("fine.title", self._fine))
         self.preset = QComboBox()
         self._fill_presets()
         self.preset.activated.connect(self._load_preset)
@@ -317,6 +318,14 @@ class MaterialTestDialog(_RunDialog):
         return self._build()
 
     # ---------------------------------------------------------------- templates
+    def _fine(self):
+        from .scan_review import ScanReview
+        dialog = ScanReview(self.win, self)
+        try:
+            dialog.exec()
+        finally:
+            dialog.deleteLater()
+
     def _engrave(self) -> T.MaterialTest:
         return T.MaterialTest(x_center=self.win.doc.width / 2, y_center=self.win.doc.height / 2)
 
