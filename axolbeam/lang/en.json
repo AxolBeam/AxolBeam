@@ -58,7 +58,7 @@
   "pi.check.retry": "Check again",
   "pi.check.start": "Check connection",
   "pi.check.laser": "Connect the laser to the Raspberry Pi via USB and check the connection.",
-  "pi.check.usb": "Connect the laser and your configured USB cameras to the Pi. The check sets up camera streams. Connect only cameras you want to use.",
+  "pi.check.usb": "Now move the laser’s USB cable from the PC to the Raspberry Pi. Connect only the cameras you previously set up and calibrated in AxolBeam. Then click “Check connection”.",
   "pi.check.paired": "Raspberry Pi {host} ({ip}) is paired with this PC.",
   "pi.boot.wait": "The first startup usually takes 2 to 5 minutes. The Pi restarts once. Leave it powered on while AxolBeam waits for the connection.",
   "pi.boot.instructions": "Insert the SD card into the Raspberry Pi. Turn it on and click “Set up Pi”.",
