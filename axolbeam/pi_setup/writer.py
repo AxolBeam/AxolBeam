@@ -144,40 +144,50 @@ def write(path: str, target: str, info: ImageInfo, progress=None, cancel=None, d
             if device and n % SECTOR:
                 b = b + bytes(SECTOR - n % SECTOR)
             if device and first is None:
-                # the partition table goes on last: Windows must not mount the new partitions while
-                # we still write into them (it refuses writes into a mounted volume)
-                first = b
-                out.seek(len(b))
-            else:
-                out.write(b)
+                # The card has been cleared. Keep the MBR unpublished until readback
+                # finishes so Windows cannot add files to the FAT volume mid-check.
+                first, b = b[:SECTOR], b[SECTOR:]
+                out.seek(SECTOR)
+            if b and out.write(b) != len(b):
+                raise OSError("Incomplete image write")
             done += n
             _tick(progress, "write", done, info.extract_size or done)
+        if info.extract_sha256 and h.hexdigest() != info.extract_sha256:
+            raise ChecksumError("Beim Entpacken stimmte die Prüfsumme nicht. Die Karte ist unbrauchbar, bitte neu schreiben.")
         if device:
-            if first is not None:
-                out.seek(0)
-                out.write(first)
+            if first is None:
+                raise ChecksumError("Empty disk image")
             os.fsync(out.fileno())
-    if info.extract_sha256 and h.hexdigest() != info.extract_sha256:
-        raise ChecksumError("Beim Entpacken stimmte die Prüfsumme nicht. Die Karte ist unbrauchbar, bitte neu schreiben.")
-    if device and read_back:
-        check_target(target, done, info.extract_sha256, progress, cancel)
+            if read_back:
+                _verify_body(out, first, done, h.hexdigest(), progress, cancel)
+            _check(cancel)
+            out.seek(0)
+            if out.write(first) != len(first):
+                raise OSError("Incomplete partition table write")
+            os.fsync(out.fileno())
+            if read_back:
+                out.seek(0)
+                if out.read(SECTOR) != first:
+                    raise ChecksumError("Partition table readback failed")
+                _tick(progress, "readback", done, done)
     return done
 
 
-def check_target(target: str, size: int, sha256: str, progress=None, cancel=None) -> None:
-    """Read the written bytes back and compare (catches fake or worn cards)."""
-    h = hashlib.sha256()
-    left = size
-    with open(target, "rb", buffering=0) as f:
-        while left > 0:
-            _check(cancel)
-            want = min(CHUNK, left)
-            rd = want + (-want) % SECTOR
-            b = f.read(rd)
-            if not b:
-                break
-            h.update(b[:want])
-            left -= want
-            _tick(progress, "readback", size - left, size)
-    if left or (sha256 and h.hexdigest() != sha256):
+def _verify_body(f, first, size, sha256, progress, cancel):
+    """Hash the original MBR plus every byte read back from the same open device.
+    The MBR itself is compared byte for byte immediately after the final write."""
+    h = hashlib.sha256(first[:size])
+    left = size - min(size, len(first))
+    f.seek(len(first))
+    while left > 0:
+        _check(cancel)
+        want = min(CHUNK, left)
+        rd = want + (-want) % SECTOR
+        b = f.read(rd)
+        if len(b) != rd:
+            break
+        h.update(b[:want])
+        left -= want
+        _tick(progress, "readback", size - left - len(first), size)
+    if left or h.hexdigest() != sha256:
         raise ChecksumError("Die Karte liest nicht zurück, was geschrieben wurde (Karte defekt oder gefälscht?).")
