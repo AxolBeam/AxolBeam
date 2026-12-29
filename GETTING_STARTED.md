@@ -8,7 +8,7 @@ Open a two-layer flower, change what you see and save your own copy. Leave the m
 
 ## 1. Start the editor
 
-[Download Beta 2 for Windows x64](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2). Run **Setup.exe** and open **AxolBeam Beta 2** from the Start menu, or extract the entire **Portable.zip** and open **AxolBeam.exe**. Both editions include Python. On first launch, approve the 275 MB library download from PyPI. Each file is verified before extraction. No additional downloads are needed for this exercise. If Windows warns about an unknown publisher, [check the file first](WINDOWS.md#if-windows-shows-a-warning). Skip the commands below.
+[Download AxolBeam 0.1.0.3 for Windows x64](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.3). Run **AxolBeam-Setup-x64.exe** and open **AxolBeam** from the Start menu, or extract the entire **AxolBeam-Portable-x64.zip** and open **AxolBeam.exe**. Both editions include Python. On first launch, approve the 275 MB library download from PyPI. Each file is verified before extraction. No additional downloads are needed for this exercise. If Windows warns about an unknown publisher, [check the file first](WINDOWS.md#if-windows-shows-a-warning). Skip the commands below.
 
 **Building from source** requires 64-bit Python 3.13. Download the source ZIP above and extract it. Open PowerShell in the folder containing **pyproject.toml**. The first two commands create an isolated environment and download the dependencies. The last two select English for a fresh profile and open AxolBeam.
 

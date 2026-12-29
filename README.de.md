@@ -4,9 +4,9 @@
 
 Zeichne ein Motiv, richte es am Kamerabild deines Werkstücks aus und schicke es per USB oder WLAN an deinen GRBL-Laser. AxolBeam ist eine kostenlose, quelloffene Windows-App für Lasercutter und Gravierer.
 
-**[Beta 2 für Windows 10/11 herunterladen](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2)** &nbsp; · &nbsp; [Ohne Laser ausprobieren](docs/de/GETTING_STARTED.md) &nbsp; · &nbsp; [Bildrundgang (Englisch)](DEMO.md) &nbsp; · &nbsp; [English](README.md)
+**[AxolBeam 0.1.0.3 für Windows 10/11 herunterladen](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.3)** &nbsp; · &nbsp; [Ohne Laser ausprobieren](docs/de/GETTING_STARTED.md) &nbsp; · &nbsp; [Bildrundgang (Englisch)](DEMO.md) &nbsp; · &nbsp; [English](README.md)
 
-**Setup.exe** legt einen Startmenüeintrag an. Für **Portable.zip** entpackst du den ganzen Ordner. Beide x64-Versionen sind unsigniert und laden beim ersten Start rund 275 MB nach. [Windows-Hilfe](docs/de/WINDOWS.md)
+**AxolBeam-Setup-x64.exe** legt einen Startmenüeintrag an. Für **AxolBeam-Portable-x64.zip** entpackst du den ganzen Ordner. Beide x64-Versionen sind unsigniert und laden beim ersten Start rund 275 MB nach. [Windows-Hilfe](docs/de/WINDOWS.md)
 
 [![Die Beispielblume mit den beiden Ebenen Petals und Filigree](images/studio-de.png)](docs/de/GETTING_STARTED.md)
 

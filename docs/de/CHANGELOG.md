@@ -1,3 +1,12 @@
+# AxolBeam 0.1.0.3 · Neuerungen
+
+- Das Windows-Setup bietet eine Ordnerwahl und deutsche und englische Texte. Wähle einen neuen Ordner und sichere vor dem Wechsel deine Projekte und Profile.
+- Die Einrichtung speichert die Fokusmethode und führt nach den Kameras direkt zur WLAN-Einrichtung. Den Gravur-Feinschliff findest du jetzt im Materialtest.
+- Bei der Messung siehst du die Kopfkamera und kannst den erkannten Versatz korrigieren. Wiederhole ein einzelnes Feld bei Bedarf auf einer freien Stelle mit angepasster Leistung.
+- Unterstützte Kameraregler erscheinen am Bild. Beim Wechsel zwischen USB und Raspberry Pi bleiben Zuordnung und Kalibrierung erhalten. Kontrolliere die Bilder beim Kameratausch.
+- Neue Projekte verwenden `.axb`. Bisherige `.lwk`-Dateien bleiben lesbar und können weiterhin gespeichert werden.
+- Die abschließende WLAN-Prüfung und der neue Gravurablauf am Gerät stehen noch aus.
+
 # AxolBeam Beta 2 · Neuerungen
 
 - Neue Profile starten auf Englisch. Deine gespeicherte Sprache bleibt erhalten.

@@ -1,18 +1,18 @@
 # AxolBeam on Windows x64
 
-[Windows downloads](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2) · Windows 10 (1809 or later) and Windows 11, x64. These are unsigned beta builds. Check the downloaded file against SHA256.txt before running it.
+[Windows downloads](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.3) · Windows 10 (1809 or later) and Windows 11, x64. These are unsigned beta builds. Check the downloaded file against SHA256.txt before running it.
 
-Choose **Setup.exe** for a Start menu entry or extract **Portable.zip** to a writable folder and run **AxolBeam.exe**. At first launch the app asks to download 22 libraries (about 275 MB) directly from PyPI. Allow 2 GB of free space. The launcher checks each file against the SHA-256 digest in [windows-lock.json](tools/windows/windows-lock.json). Both editions share the verified library cache under %LOCALAPPDATA%\AxolBeam\Libraries. Profiles stay separate. If the download fails, check access to files.pythonhosted.org and reopen the app. No separate Python installation is needed.
+Choose **AxolBeam-Setup-x64.exe** for a Start menu entry or extract **AxolBeam-Portable-x64.zip** to a writable folder and run **AxolBeam.exe**. At first launch the app asks to download 22 libraries (about 275 MB) directly from PyPI. Allow 2 GB of free space. The launcher checks each file against the SHA-256 digest in [windows-lock.json](tools/windows/windows-lock.json). Both editions share the verified library cache under %LOCALAPPDATA%\AxolBeam\Libraries. Profiles stay separate. If the download fails, check access to files.pythonhosted.org and reopen the app. No separate Python installation is needed.
 
 ### If Windows shows a warning
 
 The beta files are not signed. Windows may therefore show **Windows protected your PC** with an unknown publisher.
 
-1. Make sure the file comes from the [AxolBeam release page](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.2).
+1. Make sure the file comes from the [AxolBeam release page](https://github.com/AxolBeam/AxolBeam/releases/tag/v0.1.0-beta.3).
 2. Open PowerShell in your download folder and compute the checksum. Use the name of your file.
 
 ~~~powershell
-Get-FileHash .\AxolBeam-0.1.0-beta.2-Windows-x64-Setup.exe
+Get-FileHash .\AxolBeam-Setup-x64.exe
 ~~~
 
 3. Compare the result with the line for that file in **SHA256.txt** on the release page. Upper and lower case do not matter.

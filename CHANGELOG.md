@@ -1,4 +1,6 @@
-# Build 0.1.0.3 · AxolBeam
+# v0.1.0-beta.3 · AxolBeam for Windows x64 (0.1.0.3)
+
+Back up projects and profiles before changing versions. Close the previous version and choose a new installation folder. The final Wi-Fi check and the revised engraving workflow still need verification on physical hardware.
 
 ## Setup and focus
 
