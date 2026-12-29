@@ -12,7 +12,7 @@ import time
 
 from PySide6.QtCore import QEventLoop, QPointF, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor, QPainter, QPainterPath, QPen, QPolygonF
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFrame, QGridLayout,
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QFrame,
                                QGroupBox, QHBoxLayout, QHeaderView, QInputDialog, QLabel, QLineEdit, QListWidget,
                                QListWidgetItem, QMessageBox, QPushButton, QRadioButton, QScrollArea, QSizePolicy,
                                QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
@@ -22,7 +22,7 @@ from .main_button import MainButton
 from .winfit import PageStack
 from .number_field import ExactSpin
 from .beside import asking, beside
-from . import burn_place, last_values, z_height
+from . import last_values, z_height
 from ..core.laser_models import MODELS, suggestions
 from .texts import num, t
 from ..core import devices as D
@@ -40,20 +40,20 @@ from .setup_wizard_parts import AutoSketch, ChecklistBox, FactCard, HomeBar, gro
 
 PAGES = (("connect", "Laser verbinden"), ("origin", "Nullpunkt"), ("autotest", "Fläche & Tempo"), ("z", "Fokus"),
          ("cameras", "Kameras einrichten"), ("headcal", "Kopfkamera einmessen"),
-         ("scan", "Gravur-Feinschliff"), ("wifi", "Kabellos arbeiten"), ("summary", "Zusammenfassung"))
+         ("wifi", "Kabellos arbeiten"), ("summary", "Zusammenfassung"))
 
 GROUPS = (("Verbinden", ("connect",)), ("Nullpunkt", ("origin",)),
           ("Fläche & Tempo", ("autotest",)), ("Fokus", ("z",)), ("Kameras", ("cameras", "headcal")),
-          ("Abschluss", ("scan", "wifi", "summary")))
+          ("Abschluss", ("wifi", "summary")))
 GROUP_OF = {k: i for i, (_n, keys) in enumerate(GROUPS) for k in keys}
 # the animated picture of pages that have no drawing of their own (one drawing per page)
 GLAS_SCENES = {"connect": "link", "wifi": "link", "z": "z", "cameras": "camera", "summary": "done"}
-OWN_DRAWING = {"origin", "autotest", "headcal", "scan"}     # these draw the bed or their steps themselves
+OWN_DRAWING = {"origin", "autotest", "headcal"}     # these draw the bed or their steps themselves
 PAGE_KEYS = tuple(k for k, _ in PAGES)
 PAGE_NAMES = dict(PAGES)
-MOVING_PAGES = {"origin", "autotest", "z", "cameras", "headcal", "scan"}   # these show the STOP button
-OPTIONAL = {"scan", "wifi"}                 # never counted as missing
-SKIP_NOTES = {"origin", "autotest", "z", "cameras", "headcal", "scan"}   # "Überspringen" says after the click what is then missing
+MOVING_PAGES = {"origin", "autotest", "z", "cameras", "headcal"}   # these show the STOP button
+OPTIONAL = {"wifi"}                 # never counted as missing
+SKIP_NOTES = {"origin", "autotest", "z", "cameras", "headcal"}   # "Überspringen" says after the click what is then missing
 SKIP_SAID_MS = 8000        # how long that line stays
 # "none": this machine does not have it (no homing, no camera) - neither done nor forgotten (review W05)
 STATUS_TEXT = {"done": "erledigt", "skipped": "übersprungen", "open": "offen", "none": "nicht nötig"}
@@ -119,6 +119,9 @@ def load_state(device: str = "") -> dict:
         except (OSError, ValueError):
             continue
         if isinstance(d, dict) and (not device or d.get("device") == device):
+            # Older versions offered engraving fine-tuning before the wireless step.
+            if d.get("page") == "scan":
+                d["page"] = "wifi"
             return d
     return {}
 
@@ -564,6 +567,9 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self.state_note = _label("", style="QLabel { color: #8a96a5; font-size: 12px; }")   # readable on both themes
         outer.insertWidget(1, self.state_note)
         self.state_note.hide()
+        self.job_notice = _label("")
+        self.job_notice.hide()
+        outer.insertWidget(2, self.job_notice)
         bottom.addStretch(1)
         for b in (self.b_back, self.b_next):
             bottom.addWidget(b)
@@ -1356,88 +1362,6 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self.hc_job.progress.connect(lambda p: self._hc_say(t("headcal.both.burning", pct=p)))
         self.hc_job.ended.connect(self._headcal_burnt)
 
-    # ---- 9 scan offset
-    def _page_scan(self, v) -> None:
-        self.scan_intro = self._intro(
-            v, t("setup.scan.intro"),
-            "AxolBeam brennt ein kleines Testmuster mit einem Feld je Tempo. In jedem Feld wird gemessen, wie weit "
-            "die Rückzeilen neben den Hinzeilen liegen. Daraus entsteht eine Korrektur für jedes Tempo.")
-        self.scan_state = _label("")
-        self.scan_state.hide()
-        v.addWidget(self.scan_state)
-        self.scan_why = _label("", style=notice_style("attention"))
-        v.addWidget(self.scan_why)
-        self.scan_check = self._safety(v, "scan")
-        self.scan_active = QWidget()
-        ar = QHBoxLayout(self.scan_active)
-        ar.setContentsMargins(0, 0, 0, 0)
-        ar.addWidget(_label("In deinem Gerät ist schon eine Korrektur eingeschaltet."), 1)
-        self.b_scan_off = QPushButton("Korrektur ausschalten")
-        from .number_field import at_once
-        at_once(self.b_scan_off).clicked.connect(self.scan_switch_off)
-        ar.addWidget(self.b_scan_off)
-        v.addWidget(self.scan_active)
-        self.scan_steps = BigSteps(("Testmuster brennen", "Messen"))
-        v.addWidget(self.scan_steps)
-        self.scan_pic = StepAnim("scan")
-        self.scan_pic.setMinimumHeight(120)
-        self.scan_pic.setMaximumHeight(350)
-        v.addWidget(self.scan_pic, 4)
-        self.scan_list = _label("")
-        v.addWidget(self.scan_list)
-        pr = QHBoxLayout()
-        self.scan_power = ExactSpin()
-        self.scan_power.setRange(1, 100)
-        self.scan_power.setDecimals(2)
-        self.scan_power.setValue(20)
-        self.scan_power.setSuffix(" %")
-        self.scan_power.setToolTip("So stark, dass auf deinem Probestück deutliche Linien entstehen.")
-        pr.addWidget(_label(t("scan.power.label"), wrap=False))
-        pr.addWidget(self.scan_power)
-        pr.addStretch(1)
-        self.scan_power_row = QWidget()
-        prv = QVBoxLayout(self.scan_power_row)
-        prv.setContentsMargins(0, 0, 0, 0)
-        prv.addLayout(pr)
-        self.scan_power_hint = _label(t("scan.power.hint"))
-        self.scan_power_hint.setStyleSheet(notice_style("attention"))
-        prv.addWidget(self.scan_power_hint)
-        pr.setContentsMargins(0, 0, 0, 0)
-        v.addWidget(self.scan_power_row)
-        self.b_scan_burn = FreshButton("Testmuster brennen")
-        self.b_scan_burn.setMinimumHeight(38)
-        self.b_scan_burn.setStyleSheet("QPushButton { font-weight: bold; padding: 6px 18px; }")
-        self.b_scan_burn.clicked.connect(self.scan_run)
-        sr = QHBoxLayout()
-        sr.addWidget(self.b_scan_burn)
-        self.b_scan_new = FreshButton("Neues Testmuster brennen")
-        self.b_scan_new.setMinimumHeight(38)
-        self.b_scan_new.clicked.connect(self.scan_pattern)
-        self.b_scan_new.setVisible(False)
-        sr.addWidget(self.b_scan_new)
-        sr.addStretch(1)
-        v.addLayout(sr)
-        self._scan_power_kept = None
-        self._scan_tried = False                # the camera looked at this pattern and could read nothing
-        # without a head camera: one value per speed, read with a loupe; empty = not measured (review F18)
-        self.scan_hand = QWidget()
-        hv = QVBoxLayout(self.scan_hand)
-        hv.setContentsMargins(0, 0, 0, 0)
-        hv.addWidget(_label("Schau dir jedes Feld mit einer Lupe an: Wie weit liegen die Rückzeilen neben den Hinzeilen? Nach "
-                            "rechts ist plus, nach links ist minus. Was du nicht messen kannst, lässt du leer."))
-        self.scan_grid = QGridLayout()
-        self.scan_grid.setHorizontalSpacing(14)
-        self.scan_grid.setColumnStretch(2, 1)
-        hv.addLayout(self.scan_grid)
-        v.addWidget(self.scan_hand)
-        self.scan_spins: list[QDoubleSpinBox] = []
-        self.scan_speeds: list[float] = []
-        self.scan_done = _label("")
-        v.addWidget(self.scan_done)
-        self.scan_job = JobWatch(self)
-        self.scan_job.progress.connect(lambda p: self._scan_say(f"Das Testmuster wird gebrannt … {p} %"))
-        self.scan_job.ended.connect(self._scan_burnt)
-
     # ---- 10 summary
     def _page_summary(self, v) -> None:
         self.summary_head = _label("", bold=True)
@@ -1554,16 +1478,14 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
                 bar.highlight(False)
         if hasattr(self, "b_auto_start"):
             self._auto_buttons()
-        if hasattr(self, "scan_done") and self.current_key() == "scan":
-            self._scan_refresh()                # the last tick unlocks the burn button (it stayed grey until now)
-        elif hasattr(self, "scan_done") and self.current_key() == "headcal":
+        if "headcal" in self.pages and self.current_key() == "headcal":
             if self._hc_summary:
                 return
             if not self.moving and not self.burning() and (self._hc_task() in ("home", "corner")) != self._hc_homes:
                 self._enter_headcal()           # the zero run is the next step, or it is done
             else:
                 self._hc_lock()
-        if hasattr(self, "b_scan_burn") and self.current_key() in self.home_bars:
+        if "summary" in self.pages and self.current_key() in self.home_bars:
             self._place_buttons(self.current_key())
 
     def home_now(self) -> bool:
@@ -2171,8 +2093,6 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self._photo_on = True
         self._update_nav_lock()
         self._hc_lock()
-        if self.current_key() == "scan":
-            self._scan_refresh()                # the end of the drive had just unlocked its button again
         try:
             img, still = beside(self, shoot)
         except Exception as e:  # noqa: BLE001 - no answer of the laser, camera broken off
@@ -2324,7 +2244,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
 
     def burning(self) -> bool:
         ""
-        return self.hc_job.running or self.scan_job.running or self._photo_on or self._row_on() \
+        return self.hc_job.running or self._photo_on or self._row_on() \
             or self._pad_on() or self._z_on
 
     def held(self) -> bool:
@@ -2368,9 +2288,6 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             text = "Weiter" if done else t("setup.next.skip")
         elif key == "autotest" and getattr(self, "_auto_state", "") == "ask":
             text = "Weiter"                     # a checked result waits: "Weiter" takes it over
-        elif key == "scan" and self.scan_measurements() \
-                and self.scan_measurements() != [tuple(m) for m in self.results.get("scan_measured") or []]:
-            text = "Weiter"                     # typed values wait: "Weiter" saves them
         elif key == "z" and self._z_view is not None and self._z_phase(free=True) != self._z_view:
             text = "Weiter"                     # a part looked at again: on to the open one
         elif key == "z" and self.focus_needs_ok():
@@ -2461,7 +2378,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             button.updateGeometry()
             button.update()
 
-    PAGE_BUTTONS = {"origin": "b_home", "autotest": "b_auto_start", "headcal": "b_hc", "scan": "b_scan_burn"}
+    PAGE_BUTTONS = {"origin": "b_home", "autotest": "b_auto_start", "headcal": "b_hc"}
 
     def _rank_buttons(self, key: str, text: str) -> None:
         ""
@@ -2514,8 +2431,6 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             action = home
         elif key == "autotest" and self._auto_state in ("idle", "") and not self.page_task_done(key):
             action = self.b_auto_start
-        elif key == "scan" and self.b_next.text() == t("setup.next.skip"):
-            action = self.b_scan_burn
         elif key == "z" and not self.z_box.isHidden() and not self._z_pending:
             action = self.b_z_test
         elif key == "cameras" and 0 <= self.cam_i < len(self.cam_tasks):
@@ -2555,8 +2470,8 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
                 if row is not None:
                     self._footer_origin = (owner, row, row.indexOf(action), action.styleSheet())
                     row.removeWidget(action)
-        if key in ("autotest", "scan", "z"):
-            secondary = {"autotest": self.b_auto_start, "scan": self.b_scan_burn, "z": self.b_z_test}[key]
+        if key in ("autotest", "z"):
+            secondary = {"autotest": self.b_auto_start, "z": self.b_z_test}[key]
             if secondary is not action:
                 secondary.setStyleSheet("")
                 secondary.setVisible(home is None and not (key == "autotest" and self._auto_state == "ask"))
@@ -2875,10 +2790,6 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
                 return
         if k == "autotest":
             self.auto_answer(True)             # a good result waits: taken over without an extra button
-        if k == "scan" and self.scan_measurements() != [tuple(m) for m in self.results.get("scan_measured") or []]:
-            if self.scan_measurements() and not self.scan_apply():     # "Weiter" takes typed values over
-                self.scroll.ensureWidgetVisible(self.scan_done)        # not saved: stay, the text says so (M5)
-                return
         self.status[k] = self.page_result(k)
         if self.status[k] == "skipped":
             self._say_skipped(note)
@@ -2937,14 +2848,12 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
             return len(tasks) > 1 and all(self._cam_task_done(t) for t in tasks)
         if k == "headcal":
             return self.head_calibration() is not None or (self.head_cam() is None and "head_offset" in r)
-        if k == "scan":
-            return "scan_offsets" in r
         # choosing it is not enough: the laser has to answer over the Pi
         return k == "wifi" and type(self.driver()).__name__ == "RemoteDriver"
 
     def _recheck(self) -> None:
         ""
-        keys = ("origin", "autotest", "z", "scan") + (("connect", "wifi") if self.driver() is not None else ())
+        keys = ("origin", "autotest", "z") + (("connect", "wifi") if self.driver() is not None else ())
         for k in keys:
             if self.status.get(k) == "done" and not self.page_task_done(k):
                 self.status[k] = "open"
@@ -3140,7 +3049,8 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
                 self.status[k] = v
         res = st.get("results") or {}
         if isinstance(res, dict):
-            self.results.update(res)
+            # Ignore obsolete wizard measurements. The device's offset table is independent.
+            self.results.update((k, v) for k, v in res.items() if not k.startswith("scan_"))
             if not self._restore_profile_focus():
                 self.results.pop("focus_ok", None)
                 self.results.pop("lift_checked", None)
@@ -3785,7 +3695,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
     def _set_moving(self, on: bool) -> None:
         self.moving = on
         for b in (self.b_next, self.b_back, self.b_home, self.b_origin_restart, self.b_auto_start,
-                  self.b_manual_zero, self.b_z_test, self.b_scan_burn, self.b_hc):
+                  self.b_manual_zero, self.b_z_test, self.b_hc):
             if on:
                 b.setProperty("_was_enabled", b.isEnabled())
                 b.setEnabled(False)
@@ -4051,8 +3961,8 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
 
     def stop(self, hard: bool = False, wait: bool = False) -> None:
         """The STOP button (S4): jog cancel; during homing or with hard=True also feed hold and
-        reset (the core makes a stop during $H hard by itself). A running job such as the scan
-        test burn (or other G-code motion) is aborted like with the Stop button of the main
+        reset (the core makes a stop during $H hard by itself). A running job such as the camera
+        calibration (or other G-code motion) is aborted like with the Stop button of the main
         window (review H1). wait=False: the reset follows from a timer, the GUI thread does not
         sleep."""
         d = self.driver()
@@ -4105,7 +4015,7 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
 
             self._auto_pause("stop", t("setup.auto.stopped"))
         if job:
-            self._scan_broken_off()
+            self._job_broken_off()
         if self.moving:
             self._stopped = True
             if not self.stop_reason:
@@ -6374,379 +6284,43 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
         self._next_label()                      # the buttons of this page come back
         return ok
 
-    # ------------------------------------------------------------ scan offset page
-    NOT_MEASURED = -3.01                # lowest value of a field: shown as "nicht gemessen"
-
     def reported_top(self) -> float | None:
         """The slower of the reported top speeds of X and Y ($110/$111), None when not reported."""
         tops = [float(self.settings.get(k) or 0) for k in (110, 111)]
         tops = [t for t in tops if 0 < t < math.inf]
         return min(tops) if tops else None
 
-    def scan_top(self) -> list[float]:
-        """Speeds of the test: never faster than this laser can go."""
-        rep = self.settings.get(110) or 0
-        if rep <= 0:
-            return []
+    def _job_notice(self, text: str, style: str = "") -> None:
+        self.job_notice.setText(text)
+        self.job_notice.setStyleSheet(_st(style) if style else notice_style("attention"))
+        self.job_notice.setVisible(bool(text))
 
-        limits = (self.profile.max_speed_x, self.profile.max_speed_y, rep, self.settings.get(111) or 0)
-        top = min(x for x in limits if x and x > 0)
-        return sw.scan_speeds_for(top)
-
-    def _enter_scan(self) -> None:
-        self._settle_profile()
-        speeds = self.scan_top()
-        if speeds != self.scan_speeds:
-            self._build_scan_rows(speeds)
-        if self._scan_power_kept != self.profile.name:
-            kept = last_values.last(self.profile.name, "scan", ((1, 1e6), (1, 100)))
-            self.scan_power.setValue(kept[1] if kept else 20)
-            self._scan_power_kept = self.profile.name
-
-
-        if [float(x) for x in self.results.get("scan_speeds_used") or []] == [float(x) for x in self.scan_speeds]:
-            for v, d in self.results.get("scan_measured") or []:
-                if v in self.scan_speeds:
-                    self.scan_spins[self.scan_speeds.index(v)].setValue(float(d))
-        self._scan_refresh()
-
-    def _build_scan_rows(self, speeds: list[float]) -> None:
-        while self.scan_grid.count():
-            w = self.scan_grid.takeAt(0).widget()
-            if w is not None:
-                w.hide()
-                w.deleteLater()
-        self.scan_speeds, self.scan_spins = list(speeds), []
-        self.scan_pic.set_labels([f"{sp:g}" for sp in speeds])
-        self.scan_list.setText(t("scan.speeds", speeds=" · ".join(f"{sp:g}" for sp in speeds)) if speeds else "")
-        for k, sp in enumerate(speeds):
-            sb = ExactSpin()
-            sb.setRange(self.NOT_MEASURED, 3)
-            sb.setDecimals(2)
-            sb.setSingleStep(0.01)
-            sb.setSuffix(" mm")
-            sb.setSpecialValueText(tr("nicht gemessen"))
-            sb.setValue(self.NOT_MEASURED)
-            sb.setMinimumWidth(150)
-            self.scan_grid.addWidget(_label(f"Tempo {sp:g}", wrap=False), k, 0)
-            self.scan_grid.addWidget(sb, k, 1)
-            sb.valueChanged.connect(self._next_label)
-            self.scan_spins.append(sb)
-
-    def _scan_camera(self) -> bool:
-        return self.head_calibration() is not None or self.grab_hook is not None
-
-    def _scan_say(self, text: str, style: str = "") -> None:
-        self.scan_state.setText(text)
-        self.scan_state.setStyleSheet(_st(style) if style else notice_style("attention"))
-        self.scan_state.setVisible(bool(text))
-
-    def _scan_refresh(self) -> None:
-        step = int(self.results.get("scan_step", 0))
-        busy = self.scan_job.running
-        self.scan_steps.set_index(step)
-        self.scan_active.setVisible(bool(self.profile.scan_offset_enabled))
-        again = step == 1 and self._scan_camera() and self._scan_holds()
-        self._scan_again = again
-        self.b_scan_burn.setText("Noch einmal messen" if again else
-                                 "Testmuster brennen" if step == 0 else "Neues Testmuster brennen")
-        self.b_scan_burn.setEnabled(self.win is not None and self.driver() is not None and not busy and not self.moving
-                                    and not self._photo_on and bool(self.scan_speeds) and not self.checklist_needed())
-        why = self._scan_locked()
-        self.scan_why.setText(why)
-        # Only describe the current prerequisite. Leave the actual safety controls and
-        # any job/stop messages alone. The measurement page still needs its input rows.
-        home = not self.home_bars["scan"].isHidden()
-        pending = step == 0 and not busy and not self.moving and (home or bool(why))
-        checking = bool(why and self.scan_speeds and self.driver() is not None and self.checklist_needed())
-        self.scan_why.setVisible(bool(why) and (not home or checking))
-        # The instruction above the ticks already serves as their heading.
-        self.scan_check.title.setVisible(not checking and not self.scan_check.all_checked())
-        self.scan_steps.setVisible(not pending)
-        self.scan_list.setVisible(not pending)
-        self.scan_intro.setVisible(not busy and step == 0)
-        unread = again and self._scan_tried and not busy and not self.moving and not self._photo_on
-        self.b_scan_new.setVisible(unread)          # nothing readable: burn again stronger, or measure by hand (M3)
-        self.b_scan_new.setEnabled(self.b_scan_burn.isEnabled())
-        self.scan_power_row.setVisible(not pending and (not again or unread))
-        self.scan_power_hint.setVisible(unread)
-        self.scan_hand.setVisible(step >= 1 and (unread or not again))
-
-    def _scan_locked(self) -> str:
-        """Why the burn button is locked, in one sentence ("" = it is not, or a burn or move says so itself)."""
-        if self.driver() is None:
-            return t("setup.scan.why.offline")
-        if self.scan_job.running or self.moving:
-            return ""
-        if not self.scan_speeds:
-            return "Die Steuerung meldet kein Höchsttempo. Ohne diesen Wert brennt AxolBeam kein Testmuster."
-        if self.checklist_needed():
-            return t("setup.scan.why.checklist")
-        return t("setup.scan.why.window") if self.win is None else ""
-
-    def scan_doc(self):
-        return sw.scan_offset_test(speeds=self.scan_speeds, power=self.scan_power.value())
-
-    def scan_run(self) -> None:
-        """The one button: burn the pattern, then (with a head camera) measure every field by itself."""
-        if self.moving or self.burning():
-            return
-        if self._scan_again:                        # what stands on the button
-            self.scan_measure_all()
-        else:
-            self.scan_pattern()
-
-    def _scan_offset(self):
-        """How far the head camera looks beside the laser spot."""
-        off = getattr(self.head_calibration(), "offset", None)
-        return off if off is not None else (self.profile.head_camera_offset_x, self.profile.head_camera_offset_y)
-
-    _scan_again = False     # "Noch einmal messen" stands on the button
-    _scan_of = None         # burn_place.ground when the pattern was burnt here; a saved run has none
-
-    def _scan_holds(self) -> bool:
-        """Is the burnt pattern still where "scan_at" says? Not after a zero run, a STOP or another connection."""
-        return burn_place.holds(self._scan_of, self.win, self.driver())
-
-    def _scan_place(self, doc) -> bool:
-        ""
-        from .pattern_place import PatternPlaceDialog
-        x0, y0, x1, y1 = doc.bounds()
-        width, height = float(self.profile.width), float(self.profile.height)
-
-        def refuse(pos) -> str:                     # afterwards the head camera must get over every field
-            if not self._scan_camera():
-                return ""
-            field = {"x": sw.SCAN_FIELD["x"] + pos[0] - (x0 + x1) / 2, "y": sw.SCAN_FIELD["y"] + pos[1] - (y0 + y1) / 2}
-            ox, oy = self._scan_offset()
-            for k in range(len(self.scan_speeds)):
-                cx, cy = sw.scan_field_center(k, field)
-                if not (0 <= cx - ox <= width and 0 <= cy - oy <= height):
-                    return t("scan.place.reach")
-            return ""
-        dlg = PatternPlaceDialog(self.win, doc, over=self, refuse=refuse)
-        try:
-            return bool(dlg.exec())
-        finally:
-            dlg.deleteLater()
-
-    def scan_pattern(self) -> bool:
-        """Burn the test pattern through the normal start path (all job checks), with the scan offset switched
-        off for this job and at the place the user drove to, whatever the Laser panel says."""
-        if self.win is None or not self.scan_speeds or not self._burn_ready():
-            return False
-        if burn_place.over_pi(self.driver()):
-            self._scan_say(t("pattern.pi"), NOTE_STYLE)
-            return False
-        if (getattr(self.win, "rotary", None) or {}).get("enabled"):    # as pattern_ui.go: Y is the angle there
-            self._scan_say(t("pattern.rotary"), NOTE_STYLE)
-            return False
-        self._settle_profile()
-        doc = self.scan_doc()
-        from .pattern_place import height_word, leaves_height
-        if leaves_height(self.win, doc):
-            self._scan_say(height_word(self.win.device), NOTE_STYLE)
-            return False
-        was = doc.bounds()
-        if not self._scan_place(doc) or not self._burn_ready():     # that window was open for a while
-            return False
-        now = doc.bounds()
-        at = [sw.SCAN_FIELD["x"] + now[0] - was[0], sw.SCAN_FIELD["y"] + now[1] - was[1]]
-        dev0, box = self.win.device, getattr(getattr(self.win, "laser", None), "start_from", None)
-        before = box.currentIndex() if box is not None else -1
-        self.win.device = sw.device_for_scan_test(dev0)
-        try:
-            if box is not None:
-                box.setCurrentIndex(box.findData("absolute"))
-            self.win.run_test_doc(doc, "start", "Gravur-Feinschliff")
-        finally:
-            self.win.device = dev0
-            if box is not None:
-                box.setCurrentIndex(before)
-        d = self.driver()
-        if d is None or not getattr(d, "busy", False):
-            self._scan_say("Es wurde nichts gebrannt.", NOTE_STYLE)
-            return False
-        for sb in self.scan_spins:                  # a new pattern: old numbers do not belong to it
-            sb.setValue(self.NOT_MEASURED)
-        self.results.pop("scan_measured", None)
-        self.results.pop("scan_speeds_used", None)
-        self.results["scan_at"] = at                # the head camera looks for the fields there
-        self._scan_of = burn_place.ground(self.win, d)
-        last_values.keep(self.profile.name, "scan", max(self.scan_speeds), self.scan_power.value())
-        self._scan_tried = False
-        self.results["scan_step"] = 0
-        if hasattr(self, "_scan_off"):
-            self._scan_off.stop()                   # the word on the burn before it
-        self.scan_job.start(d)
-        self._update_nav_lock()
-        self._scan_refresh()
-        return True
-
-    def _scan_broken_off(self) -> None:
+    def _job_broken_off(self) -> None:
         """The test burn ended early. "The laser is off" is said only once the controller has confirmed it."""
-        if not hasattr(self, "_scan_off"):
-            self._scan_off = QTimer(self)
-            self._scan_off.setInterval(200)
-            self._scan_off.timeout.connect(self._scan_off_look)
-        self._scan_off_drv = self.driver()
-        self._scan_off.start()
-        self._scan_off_look()
+        if not hasattr(self, "_job_off"):
+            self._job_off = QTimer(self)
+            self._job_off.setInterval(200)
+            self._job_off.timeout.connect(self._job_off_look)
+        self._job_off_drv = self.driver()
+        self._job_off.start()
+        self._job_off_look()
 
-    def _scan_off_look(self) -> None:
+    def _job_off_look(self) -> None:
         from .head_pad import kept_back
-        d = self._scan_off_drv
+        d = self._job_off_drv
         if d is None or not getattr(d, "connected", False) or d is not self.driver():
-            self._scan_off.stop()                   # nobody will ever confirm it
-            self._scan_say(t("hint.lost.beam"), WARN_STYLE)
+            self._job_off.stop()                   # nobody will ever confirm it
+            self._job_notice(t("hint.lost.beam"), WARN_STYLE)
         elif getattr(d, "over_pi", False) is True:  # the Pi confirms the STOP, not the beam
-            self._scan_off.stop()
-            self._scan_say(t("pad.stop.unsure"), WARN_STYLE)
+            self._job_off.stop()
+            self._job_notice(t("pad.stop.unsure"), WARN_STYLE)
         elif kept_back(d):
-            self._scan_say(kept_back(d), WARN_STYLE)
+            self._job_notice(kept_back(d), WARN_STYLE)
         elif sw.stop_unsure(d):
-            self._scan_say(t("stopbar.beam"), WARN_STYLE)
+            self._job_notice(t("stopbar.beam"), WARN_STYLE)
         elif not getattr(d, "busy", False):
-            self._scan_off.stop()
-            self._scan_say("Der Testbrand wurde abgebrochen. Der Laser ist aus.", NOTE_STYLE)
-
-    def _scan_burnt(self, ok: bool) -> None:
-        self._update_nav_lock()
-        if not ok:
-            self._scan_broken_off()
-            self._scan_refresh()
-            return
-        self.results["scan_step"] = 1
-        self.save_state()
-        self._scan_refresh()
-        if self._scan_camera():
-            self.scan_measure_all()
-        else:
-            self._scan_say(t("scan.hand.now"), OK_STYLE)       # no head camera: straight to measuring by hand
-
-    def scan_measure_all(self, k: int = 0) -> None:
-        """Field after field with the head camera; what cannot be read stays "not measured"."""
-        if k >= len(self.scan_speeds):
-            n = len(self.scan_measurements())
-            self._scan_tried = not n
-            self._scan_say(f"{n} von {k} Feldern gemessen." if n else t("scan.manual.first"),
-                           OK_STYLE if n else notice_style("attention"))
-            if n:
-                self.scan_apply()
-            self._scan_refresh()
-            return
-        if k == 0:
-            why = self.ask_head_orient()
-            if why:
-                self._scan_say(why, NOTE_STYLE)
-                self._scan_refresh()
-                return
-        self._scan_say(f"Feld {k + 1} von {len(self.scan_speeds)} wird gemessen …")
-        if not self.scan_measure(k, lambda: self._scan_next(k)):
-            self._scan_refresh()
-
-    def _scan_next(self, k: int) -> None:
-        ""
-        if k == 0 and self.scan_spins and self.scan_spins[0].value() <= self.NOT_MEASURED + 1e-6:
-            self._scan_tried = True
-            self._scan_say(t("scan.camera.unsure"), WARN_STYLE)
-            self._scan_refresh()
-            return
-        self.scan_measure_all(k + 1)
-
-    def scan_measure(self, k: int, then=None) -> bool:
-        """Head camera: move over field k, take a picture, measure; then() afterwards. False = did not start."""
-        if self.moving or self.burning():
-            return False
-        cal, cam = self.head_calibration(), copy.deepcopy(self.head_cam())      # one state for the whole way
-        mm_per_px = getattr(cal, "mm_per_px", None) or self.head_scale
-        if not mm_per_px and self.grab_hook is None:
-            self._scan_say("Miss zuerst die Kopfkamera ein.", NOTE_STYLE)
-            return False
-        if not self._scan_holds():
-            self._scan_say(t("scan.place.gone"), NOTE_STYLE)
-            self._scan_refresh()
-            return False
-        at = self.results.get("scan_at")
-        cx, cy = sw.scan_field_target(k, self.profile, self._scan_offset(), {"x": at[0], "y": at[1]} if at else None)
-        st = sw.Step("move", f"Über Feld {self.scan_speeds[k]:g} mm/min", [sw.Move(cx, cy, self.feed)])
-
-        def moved(stopped):
-            if stopped:
-                self._scan_say("Die Messung wurde gestoppt.", NOTE_STYLE)
-                self._scan_refresh()
-                return
-            img, problem = self._photo_standing()
-            if self._closing:
-                return
-            if problem == t("headcal.photo.stopped"):       # a STOP during the photo ends the row as well
-                moved(True)
-                return
-            if img is not None and self.grab_hook is None:
-                from .camera_panel import head_measure_picture
-                img = head_measure_picture(cam, img)    # as when the head was measured in
-            scale = mm_per_px or 0.05
-            if img is not None and self.grab_hook is None and getattr(cal, "image_size", None):
-                from ..camera.head_board import scaled, BoardError
-                try:
-                    scale = scaled(cal, (img.shape[1], img.shape[0])).mm_per_px
-                except BoardError:
-                    self._scan_say(t("still.aspect"), WARN_STYLE)
-                    self._scan_refresh()
-                    return
-            d = None if img is None else sw.measure_scan_offset(img, scale)
-            self.scan_spins[k].setValue(self.NOT_MEASURED if d is None else d)
-            if then is not None:
-                then()
-        return self.run_step(st, moved)
-
-    def scan_measurements(self) -> list[tuple[float, float]]:
-        """Only what was measured: (speed, shift). An empty field is no zero (review F18)."""
-        return [(sp, round(sb.value(), 3)) for sp, sb in zip(self.scan_speeds, self.scan_spins)
-                if sb.value() > self.NOT_MEASURED + 1e-6]
-
-    def scan_apply(self) -> list:
-        """Measured shifts into the profile. All zero: nothing to correct, an old curve goes off (review F19).
-        Nothing measured: everything stays as it is."""
-        meas = self.scan_measurements()
-        if not meas:
-            return []
-        rows = sw.scan_offsets_from_measurements(meas)
-        flat = all(abs(r[1]) < 0.005 for r in rows)
-        if not self._set_scan_curve([] if flat else rows):
-            return []
-        self.results["scan_measured"] = [list(m) for m in meas]
-        self.results["scan_speeds_used"] = list(self.scan_speeds)
-        self.results["scan_offsets"] = rows
-        self.scan_done.setText("✓ Die Rückzeilen liegen genau. Eine Korrektur ist nicht nötig." if flat else
-                               "✓ Die Korrektur ist gespeichert und eingeschaltet.")
-        self.scan_done.setToolTip("\n".join(f"{v:g} mm/min: {d:+.2f} mm" for v, d in meas))
-        self.scan_done.setStyleSheet(_st(OK_STYLE))
-        self.save_state()
-        return rows
-
-    def _set_scan_curve(self, rows: list) -> bool:
-        old = (self.profile.scan_offsets, self.profile.scan_offset_enabled)
-        sw.apply_scan_offsets(self.profile, rows)
-        if not self._save_profile():
-            self.profile.scan_offsets, self.profile.scan_offset_enabled = old
-            self.scan_done.setText(SAVE_FAILED)
-            self.scan_done.setStyleSheet(_st(WARN_STYLE))
-            return False
-        return True
-
-    def scan_switch_off(self) -> None:
-        if self._set_scan_curve([]):
-            for k in ("scan_offsets", "scan_measured", "scan_speeds_used"):
-                self.results.pop(k, None)
-            for sb in self.scan_spins:
-                sb.setValue(self.NOT_MEASURED)
-            self.status["scan"] = "open"
-            self._refresh_nav()
-            self.scan_done.setText("Die Korrektur ist ausgeschaltet.")
-            self.scan_done.setStyleSheet(_st(NOTE_STYLE))
-            self.save_state()
-        self._scan_refresh()
+            self._job_off.stop()
+            self._job_notice("Der Testbrand wurde abgebrochen. Der Laser ist aus.", NOTE_STYLE)
 
     # ------------------------------------------------------------ summary page
     def origin_notes(self) -> list:
@@ -6797,11 +6371,8 @@ class SetupWizard(BoardPage, CrossPage, GlasBackground, QDialog):
                 st = self.status.get(k, "open")
                 if st != "done" and self.page_task_done(k):
                     st = "done"                 # really done (connected, homed ...), only never left with "Weiter" (S1)
-                if not first and k not in OPTIONAL and st not in ("done", "none"):
+                if not first and st not in ("done", "none"):
                     first = k
-                if k in OPTIONAL and st != "done":
-                    rows.append((PAGE_NAMES[k], "freiwillig, nicht gemacht", "none"))
-                    continue
                 rows.append((PAGE_NAMES[k], self._summary_text(k, st), {"done": "ok", "none": "none"}.get(st, "missing")))
                 missing = missing or st not in ("done", "none")
         self.summary.show_facts(rows)
