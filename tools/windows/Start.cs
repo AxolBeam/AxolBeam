@@ -19,8 +19,8 @@ class Start {
         using (var p = Process.Start(Command(mode))) { p.WaitForExit(); return p.ExitCode; }
     }
     static bool Download() {
-        string prompt = de ? "Beim ersten Start lädt AxolBeam einmalig 275 MB von PyPI und prüft die Dateien. Jetzt herunterladen?" :
-            "On first launch AxolBeam downloads 275 MB of libraries from PyPI and verifies the files. Download now?";
+        string prompt = de ? "AxolBeam benötigt einmalig etwa 275 MB für die Einrichtung. Jetzt herunterladen?" :
+            "AxolBeam needs a one-time download of about 275 MB to finish setup. Download now?";
         if (MessageBox.Show(prompt,"AxolBeam",MessageBoxButtons.OKCancel,MessageBoxIcon.Information)!=DialogResult.OK) return false;
         using (var form = new Form()) {
             form.Text="AxolBeam";
@@ -43,7 +43,7 @@ class Start {
                         p.BeginErrorReadLine();
                         string line;
                         while((line=await p.StandardOutput.ReadLineAsync())!=null)
-                            text.Text=(de?"Herunterladen und prüfen":"Downloading and verifying")+"   "+line;
+                            text.Text=(de?"AxolBeam wird vorbereitet":"Preparing AxolBeam")+"   "+line.Split(' ')[0];
                         p.WaitForExit(); ok=p.ExitCode==0;
                     }
                 } catch { ok=false; }
@@ -65,6 +65,9 @@ class Start {
             string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
             if(String.IsNullOrEmpty(local)) return 1;
             string mode=File.Exists(Path.Combine(root,"Uninstall.exe")) ? "Installed" : "Portable";
+#if ISOLATED_PROFILE
+            mode = "Desktop";
+#endif
             app.EnvironmentVariables["AXOLBEAM_CONFIG"]=Path.Combine(local,"AxolBeam",mode);
             if(args.Length==1 && File.Exists(args[0])) app.Arguments+=" \""+Path.GetFullPath(args[0])+"\"";
             Process.Start(app);

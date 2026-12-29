@@ -1,0 +1,42 @@
+<texts>
+<de>
+<title>AxolBeam einrichten</title><language>English</language>
+<stage>Installation</stage><welcome>Willkommen bei AxolBeam</welcome>
+<lead>Wähle den Speicherort für AxolBeam. Deine Projekte und Geräteprofile bleiben erhalten.</lead>
+<path>Installationsordner</path><browse>Durchsuchen …</browse>
+<choose>Wähle den übergeordneten Ordner. AxolBeam erhält dort einen eigenen Unterordner.</choose>
+<desktop>Verknüpfung auf dem Desktop erstellen</desktop>
+<note>Beim ersten Start benötigt AxolBeam eine Internetverbindung für einen einmaligen Download von etwa 275 MB.</note>
+<install>Installieren</install><cancel>Abbrechen</cancel><working>AxolBeam wird installiert</working>
+<wait>Die Programmdateien werden geprüft und in den gewählten Ordner kopiert.</wait>
+<done>AxolBeam ist installiert</done><next>Öffne AxolBeam über das Startmenü. Der Einrichtungsassistent hilft dir beim Anschließen deines Lasers.</next><finish>Fertig</finish>
+<invalid>Gib einen neuen Ordner auf einem lokalen Laufwerk an. Der übergeordnete Ordner muss vorhanden sein.</invalid>
+<taken>Dieser Ordner ist bereits belegt. Wähle einen neuen Ordner. Vorhandene Dateien bleiben erhalten.</taken>
+<exists>AxolBeam oder eine gleichnamige Verknüpfung ist bereits vorhanden. Es wurde nichts ersetzt.</exists>
+<error>Installation unterbrochen</error><retry>Erneut versuchen</retry>
+<failed>Prüfe den freien Speicherplatz und die Schreibrechte oder wähle einen anderen Ordner.</failed>
+<remove>AxolBeam entfernen? Schließe das Programm zuerst. Projekte, geänderte Dateien und Profile bleiben erhalten.</remove>
+<removed>AxolBeam wurde entfernt.</removed><locked>Die Installation konnte nicht entfernt werden. Prüfe den Installationsordner und schließe AxolBeam.</locked>
+<platform>Diese Ausgabe von AxolBeam benötigt Windows 10 ab Version 1809 oder Windows 11 auf einem 64-Bit-PC mit Intel- oder AMD-Prozessor.</platform>
+</de>
+<en>
+<title>AxolBeam Setup</title><language>Deutsch</language>
+<stage>Installation</stage><welcome>Welcome to AxolBeam</welcome>
+<lead>Choose where to install AxolBeam. Your projects and device profiles will be kept.</lead>
+<path>Installation folder</path><browse>Browse…</browse>
+<choose>Choose a parent folder. AxolBeam will have its own subfolder there.</choose>
+<desktop>Create a desktop shortcut</desktop>
+<note>When you first open AxolBeam, you’ll need an internet connection for a one-time download of about 275 MB.</note>
+<install>Install</install><cancel>Cancel</cancel><working>Installing AxolBeam</working>
+<wait>Checking and copying the application files to your chosen folder.</wait>
+<done>AxolBeam is installed</done><next>Open AxolBeam from the Start menu. The setup wizard will help you connect your laser.</next><finish>Finish</finish>
+<invalid>Enter a new folder on a local drive. The parent folder must already exist.</invalid>
+<taken>This folder is already in use. Choose a new folder. Existing files will be kept.</taken>
+<exists>AxolBeam or a shortcut with that name already exists. Nothing was replaced.</exists>
+<error>Installation interrupted</error><retry>Try again</retry>
+<failed>Check free space and write permissions or choose another folder.</failed>
+<remove>Remove AxolBeam? Close the app first. Projects, changed files and profiles will be kept.</remove>
+<removed>AxolBeam was removed.</removed><locked>Could not remove the installation. Check the installation folder and close AxolBeam.</locked>
+<platform>This edition of AxolBeam requires Windows 10 version 1809 or later or Windows 11 on a 64-bit Intel or AMD PC.</platform>
+</en>
+</texts>

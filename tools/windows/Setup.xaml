@@ -1,0 +1,37 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="886" Height="544" MinWidth="490" MinHeight="302" Background="#081526" Foreground="#FEF9EE" FontFamily="Segoe UI" WindowStartupLocation="CenterScreen">
+<Window.Resources>
+<Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="FontSize" Value="15"/></Style>
+<Style TargetType="Button"><Setter Property="Background" Value="#253B56"/><Setter Property="Foreground" Value="White"/><Setter Property="MinWidth" Value="106"/><Setter Property="FontSize" Value="15"/><Setter Property="Height" Value="40"/><Setter Property="Template"><Setter.Value>
+<ControlTemplate TargetType="Button"><Border CornerRadius="7" Background="{TemplateBinding Background}" Padding="18,0" BorderBrush="#5583C7DA" BorderThickness="1" Name="B"><ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/></Border><ControlTemplate.Triggers>
+<Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value=".83"/></Trigger>
+<Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="White"/></Trigger>
+</ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+</Window.Resources>
+<Viewbox Stretch="Uniform"><Grid Width="866" Height="497" Name="Surface">
+<Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#122B49" Offset="0"/><GradientStop Color="#0B192D" Offset=".55"/><GradientStop Color="#081426" Offset="1"/></LinearGradientBrush></Grid.Background>
+<Border Margin="18" HorizontalAlignment="Left" Width="275" BorderBrush="#345676" BorderThickness="1" CornerRadius="16">
+<Border.Background><RadialGradientBrush><GradientStop Color="#12415A" Offset="0"/><GradientStop Color="#081728" Offset="1"/></RadialGradientBrush></Border.Background>
+<Image Name="Mascot" Margin="14" Stretch="Uniform"/></Border>
+<Grid Margin="324,26,32,28">
+<Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+<DockPanel><Button Name="Language" DockPanel.Dock="Right" FontSize="13" Height="32" MinWidth="86" Background="#122B43"/>
+<TextBlock Name="Stage" Foreground="#62EAE7" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14"/></DockPanel>
+<StackPanel Grid.Row="1" Margin="0,19,0,0">
+<TextBlock Name="Heading" FontWeight="SemiBold" FontSize="28"/>
+<TextBlock Name="Description" Margin="0,10,0,20" LineHeight="22" Foreground="#D8E5EF"/>
+<StackPanel Name="Options">
+<TextBlock Name="Label" Foreground="#BBD0DE" FontWeight="SemiBold" FontSize="14"/>
+<DockPanel Margin="0,7,0,18">
+<Button Name="Browse" DockPanel.Dock="Right" Margin="9,0,0,0" FontSize="14"/>
+<TextBox Name="Location" Background="#10243B" Foreground="White" BorderBrush="#48677F" CaretBrush="White" VerticalContentAlignment="Center" FontSize="14" Padding="9,0" MaxLength="160"/>
+</DockPanel>
+<CheckBox Name="Shortcut" Foreground="#FEF9EE" FontSize="15" VerticalContentAlignment="Center"/>
+</StackPanel>
+<ProgressBar Name="Bar" Visibility="Collapsed" Foreground="#04FBFE" Height="9" Margin="0,18,0,12"/>
+<TextBlock Name="Hint" Margin="0,18,0,0" LineHeight="20" Foreground="#AFC9DB" FontSize="14"/>
+</StackPanel>
+<Border Grid.Row="2" Padding="0,19,0,0" BorderThickness="0,1,0,0" BorderBrush="#2D455E">
+<StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+<Button Name="Cancel" Margin="0,0,10,0" IsCancel="True"/>
+<Button Name="Go" Background="#04FBFE" Foreground="#051C2C" FontWeight="SemiBold"/>
+</StackPanel></Border></Grid></Grid></Viewbox></Window>
