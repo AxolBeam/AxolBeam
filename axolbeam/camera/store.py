@@ -16,7 +16,10 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
+import tempfile
 import time
+from urllib.parse import urlsplit
 from dataclasses import asdict, dataclass, field, fields
 
 import numpy as np
@@ -563,12 +566,55 @@ class CameraStore:
         self.ensure_main()
         return next((c for c in self.cameras if c.kind == "overview" and c.main), None)
 
+    def select_connection(self, spec: str) -> bool:
+        """Switch only confirmed USB/Pi pairs in this device profile."""
+        remote = spec.startswith("lwpi://")
+        if not remote and not re.fullmatch(r"COM\d+|/dev/(ttyUSB|ttyACM)\d+", spec, re.I):
+            return False
+        host = urlsplit(spec).hostname if remote else None
+        changes = []
+        targets = set()
+        for cam in self.cameras:
+            usb = cam.settings.get("usb_source", "")
+            pi = cam.settings.get("pi_stream", "")
+            target = cam.source
+            if (usb.startswith(("dshow:", "endoskop")) and pi.startswith("http://")
+                    and cam.source in (usb, pi) and cam.kind in ("overview", "head")):
+                if remote and urlsplit(pi).hostname != host:
+                    return False
+                target = pi if remote else usb
+            key = target.split("@", 1)[0] if target.startswith("dshow:") else target
+            if key in targets:
+                return False
+            targets.add(key)
+            if target != cam.source:
+                changes.append((cam, cam.source, target))
+        if not changes:
+            return False
+        for cam, _, target in changes:
+            cam.source = target
+        try:
+            self.save()
+        except Exception:
+            for cam, old, _ in changes:
+                cam.source = old
+            raise
+        return True
+
     def save(self) -> None:
         os.makedirs(os.path.dirname(self.path), exist_ok=True)
         data = {"cameras": [c.to_dict() for c in self.cameras]}
         data.update({k: getattr(self, k) for k in self.OPTIONS})
-        with open(self.path, "w", encoding="utf-8") as f:
-            json.dump(data, f, indent=1)
+        # A failed write during a connection change must not truncate calibration data.
+        tmp = tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=os.path.dirname(self.path),
+                                          prefix=".cameras-", delete=False)
+        try:
+            with tmp:
+                json.dump(data, tmp, indent=1)
+            os.replace(tmp.name, self.path)
+        finally:
+            if os.path.exists(tmp.name):
+                os.unlink(tmp.name)
 
 
 def default_cameras() -> list[CameraConfig]:

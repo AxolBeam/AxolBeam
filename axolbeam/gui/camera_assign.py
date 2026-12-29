@@ -337,7 +337,13 @@ class CameraAssign(QWidget):
             self.discovery_note.show()
 
     def camera_of(self, source: str) -> CameraConfig | None:
-        return next((c for c in self.cams if base_source(c.source) == base_source(source)), None)
+        key = base_source(source)
+        direct = next((c for c in self.cams if base_source(c.source) == key), None)
+        if direct is not None:
+            return direct
+        linked = [c for c in self.cams if c.source in (c.settings.get("usb_source"), c.settings.get("pi_stream"))
+                  and key in (base_source(c.settings.get("usb_source", "")), c.settings.get("pi_stream"))]
+        return linked[0] if len(linked) == 1 else None
 
     def fill(self) -> None:
         from .texts import t as text

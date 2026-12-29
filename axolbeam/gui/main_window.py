@@ -1585,6 +1585,8 @@ class MainWindow(PiMixin, WorkpieceMixin, ResumeMixin, EditOpsMixin, LaserOpsMix
         else:
             self.laser.state.setText(f"Verbunden: {spec}  (Grbl {drv.version})")
         self._pi_connected(drv)
+        if not sim and hasattr(self, "camera_panel"):
+            self.camera_panel.select_connection(spec)
         # asked before anything is on its way: an order under way counts as driving
         home = (by_itself and self.device.auto_home and not getattr(self.device, "no_limit_switches", False)
                 and not getattr(self, "_no_auto_home", False))

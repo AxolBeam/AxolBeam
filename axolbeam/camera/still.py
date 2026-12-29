@@ -12,6 +12,13 @@ _hosts = set()
 _LIMIT = 32 * 1024 * 1024
 
 
+def register_host(spec):
+    if spec.startswith("lwpi://"):
+        host = urlsplit(spec).hostname
+        if host:
+            _hosts.add(host)
+
+
 def register_device(device):
     if getattr(device, "connection", "") in ("axolbeam_pi", "laserwerk_pi"):
         host = urlsplit(getattr(device, "address", "")).hostname
@@ -27,8 +34,7 @@ def available(source):
 def full_frame(source):
     if not available(source):
         return None
-    import cv2
-    import numpy as np
+    from .live import _decode_jpeg
     host = address(source)[0]
     number = camera_number(source)
     url = f"http://{host}:{PORT}/snapshot4k?cam={number}"
@@ -39,7 +45,9 @@ def full_frame(source):
                 data = response.read(_LIMIT + 1)
             if len(data) > _LIMIT or not data.startswith(b"\xff\xd8") or not data.endswith(b"\xff\xd9"):
                 return None
-            bgr = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
-            return cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB) if bgr is not None else None
-        except (OSError, ValueError, cv2.error, HTTPException):
+            try:
+                return _decode_jpeg(data)
+            except Exception:
+                return None  # The regular stream is still available if the JPEG decoder fails.
+        except (OSError, ValueError, HTTPException):
             return None

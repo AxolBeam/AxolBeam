@@ -1109,7 +1109,17 @@ class PiSetupWizard(QDialog):
         self._check_action()
         usb = any(pc.is_usb(c) for c in pc.configured(getattr(self.win, "camera_panel", None)))
         host, user, folder = self._check_host, self._check_user, self.key_dir()
-        self._thread(lambda: provision.check_peripherals(host, user, folder, usb), "peripherals")
+        def check():
+            from ..camera import pi_controls
+            result = provision.check_peripherals(host, user, folder, usb)
+            for stream in result[1]:
+                if pi_controls.camera_number(stream["url"]) is not None:
+                    try:
+                        stream["camera_id"] = pi_controls.camera_id(pi_controls.read(stream["url"], timeout=3))
+                    except Exception:
+                        pass  # Keep the manual live comparison available.
+            return result
+        self._thread(check, "peripherals")
 
     def _on_peripherals(self, result, err):
         self._busy = False

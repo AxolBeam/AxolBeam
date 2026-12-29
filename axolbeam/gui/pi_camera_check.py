@@ -26,6 +26,13 @@ def suggestion(cam, streams):
     """No assumptions about port order. Even a name match needs visual confirmation."""
     if not is_usb(cam):
         return cam.source
+    saved = cam.settings.get("pi_controls", {}).get("_camera_id")
+    if saved:
+        matches = [s["url"] for s in streams if s.get("camera_id") == saved]
+        return matches[0] if len(matches) == 1 else ""
+    if cam.settings.get("usb_source") == "endoskop":
+        matches = [s["url"] for s in streams if s["port"] == 8081]
+        return matches[0] if len(matches) == 1 else ""
     if cam.source.startswith("http:"):
         # A reinstalled Pi can enumerate identical cameras differently.
         return ""
@@ -57,6 +64,7 @@ class CameraCheck(QWidget):
 
     def populate(self, cameras, streams):
         self.clear()
+        self.identities = {s["url"]: s.get("camera_id") for s in streams}
         for i, cam in enumerate(cameras):
             box = QWidget()
             layout = QVBoxLayout(box)
@@ -100,6 +108,8 @@ class CameraCheck(QWidget):
         cam, _, live, state = row
         if not live.source:
             state.setText(t("pi.check.choose"))
+        elif not self.compatible(cam, live.source):
+            state.setText(t("pi.check.mismatch"))
         elif live.has_picture and live.view.img is not None:
             img = live.view.img
             size = [img.width(), img.height()]
@@ -111,11 +121,22 @@ class CameraCheck(QWidget):
             state.setText(t("pi.check.wait"))
         self.changed.emit()
 
+    def compatible(self, cam, source):
+        if not is_usb(cam) or not (cam.lens or cam.alignments):
+            return True
+        usb = cam.settings.get("usb_source", cam.source)
+        head_driver = source.rstrip("/").endswith(":8081/stream")
+        if usb.startswith(("endoskop", "dshow:")) and usb.startswith("endoskop") != head_driver:
+            return False
+        expected = cam.settings.get("pi_controls", {}).get("_camera_id")
+        actual = self.identities.get(source)
+        return not expected or expected == actual
+
     def ready(self):
         urls = [live.source for _, _, live, _ in self.rows]
         return bool(urls) and len(set(urls)) == len(urls) and all(
-            live.source and live.has_picture and live.view.img is not None
-            for _, _, live, _ in self.rows)
+            live.source and live.has_picture and live.view.img is not None and self.compatible(cam, live.source)
+            for cam, _, live, _ in self.rows)
 
     def transfers(self):
         from ..camera.pi_controls import camera_number
@@ -127,10 +148,17 @@ class CameraCheck(QWidget):
         if not self.ready() or [id(c) for c in configured(panel)] != [id(r[0]) for r in self.rows]:
             return False
         changes = [(cam, live) for cam, _, live, _ in self.rows if is_usb(cam)]
+        for cam, live in changes:
+            previous_id = cam.settings.get("pi_controls", {}).get("_camera_id")
+            current_id = (verified or {}).get(live.source, {}).get("_camera_id")
+            if previous_id and previous_id != current_id and (cam.lens or cam.alignments):
+                return False  # Never silently reuse a calibrated role on replacement hardware.
         if changes:
             previous = [(cam, cam.source, copy.deepcopy(cam.alignments), cam.settings.copy()) for cam, _ in changes]
             try:
                 for cam, live in changes:
+                    if cam.source.startswith(("dshow:", "endoskop")):
+                        cam.settings["usb_source"] = cam.source
                     cam.source = live.source
                     cam.settings["pi_stream"] = live.source
                     if verified and live.source in verified:
@@ -143,8 +171,7 @@ class CameraCheck(QWidget):
                 for cam, source, alignments, settings in previous:
                     cam.source, cam.alignments, cam.settings = source, alignments, settings
                 raise
-            panel._grid_cache.clear()
-            panel._fill_rows()
+            panel.refresh_sources()
         return True
 
 

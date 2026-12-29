@@ -1,4 +1,5 @@
 {
+  "pi.check.mismatch": "Diese Quelle passt nicht zur gespeicherten Kalibrierung. Bitte prüfe die Kameraauswahl.",
   "pi.transfer.running": "Kameraeinstellungen werden übertragen und geprüft …",
   "pi.transfer.failed": "Nicht alle Einstellungen wurden bestätigt. Bitte prüfe das Bild für {names}.",
   "pi.transfer.ok": "Kameraeinstellungen übertragen und geprüft.",

@@ -2769,6 +2769,34 @@ class CameraPanel(QWidget):
         """The main overhead camera, else the first camera."""
         return self.main_cam() or (self.store.cameras[0] if self.store.cameras else None)
 
+    def select_connection(self, spec):
+        from ..camera.still import register_host
+        register_host(spec)
+        try:
+            if self.store.select_connection(spec):
+                self.refresh_sources()
+        except OSError as exc:
+            self._say(str(exc))
+
+    def refresh_sources(self):
+        expanded = [row.cam for row in self.rows if row.feed is not None]
+        self.settings_changed()
+        self._fill_rows()
+        for row in self.rows:
+            if any(row.cam is c for c in expanded):
+                row.arrow.setChecked(True)
+        if self.live is not None and self.live.store is self.store:
+            self.live.switch()
+            self.live.switch_pip()
+        if self._live_feed is not None and self.main_cam() is not None:
+            self._live_feed.release()
+            self._live_feed = feed(self.main_cam().source).start()
+            self._live_last = self._live_feed.count
+        if self.stream_server is not None:
+            self.stream_server.stop()
+            self.stream_server = None
+            self.set_streaming(True)
+
     def _fill_rows(self, *_):
         from ..camera.still import register_device
         register_device(getattr(self.host, "device", None))

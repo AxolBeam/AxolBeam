@@ -536,7 +536,11 @@ class EditCameraDialog(QDialog):
         c.name = self.name.text().strip() or c.name
         new_kind = self.role.currentData()
         c.set_role(new_kind)
-        c.source = self.source.text().strip() or c.source
+        source = self.source.text().strip() or c.source
+        if source != c.source and source not in (c.settings.get("usb_source"), c.settings.get("pi_stream")):
+            for key in ("usb_source", "pi_stream", "pi_controls"):
+                c.settings.pop(key, None)
+        c.source = source
         c.main = self.main.isChecked() and c.kind == "overview"
         c.settings["warmup"] = self.warm.value()
         if abs(c.cam_height - self.cam_h.value()) > 0.05:      # typed by hand
