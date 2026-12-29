@@ -27,7 +27,7 @@ from ..pi_setup import customize, disks, flash, images, provision, writer
 from .texts import t
 from . import pi_camera_check as pc
 from .fresh_button import FreshButton
-from .glas_dialog import NoticeLabel
+from .glas_dialog import NoticeLabel, notice_style
 from .setup_wizard_ui import NOTE_STYLE, OK_STYLE, WARN_STYLE, _info_button, _label, _st
 
 PAGES = (("start", "Start"), ("card", "Karte"), ("settings", "Einstellungen"), ("write", "Schreiben"),
@@ -273,7 +273,11 @@ class PiSetupWizard(QDialog):
         self._poll.start()
         self._check_host = ""
         self._check_user = ""
-        self._checked = False
+        self._controller_online = False
+        self._controller_seen = False
+        self._cameras_done = False
+        self._watch_stop = threading.Event()
+        self.finished.connect(self._stop_watch)
         self._build()
         fit_resize(self, 920, 640)
         self.go_to("start")
@@ -508,7 +512,10 @@ class PiSetupWizard(QDialog):
         self.done_label = _label("Noch nicht fertig. Hier steht die Zusammenfassung, sobald der Pi eingerichtet ist: "
                                  "Name, Adresse und wie du ihn verbindest.")
         v.addWidget(self.done_label)
-        self.check_note = _label("", style=NOTE_STYLE)
+        self.laser_note = _label()
+        self.laser_note.hide()
+        v.addWidget(self.laser_note)
+        self.check_note = _label()
         self.check_note.hide()
         v.addWidget(self.check_note)
         self.check_grid = pc.CameraCheck()
@@ -558,7 +565,7 @@ class PiSetupWizard(QDialog):
     def _refresh_nav(self) -> None:
         k = self.current_key()
         self.b_back.setEnabled(k != "start" and not self._busy and not (k == "done"))
-        checking = k == "done" and bool(self._check_host) and not self._checked
+        checking = k == "done" and bool(self._check_host) and not self._cameras_done
         done = k == "done" and not checking
         self.b_check.setVisible(checking)
         self.b_check.setEnabled(checking and not self._busy and
@@ -1036,15 +1043,57 @@ class PiSetupWizard(QDialog):
         self.result = res
         self._take_over(res.get("spec", ""))
         self._check_host = res.get("host", "")
-        self._checked = False
         panel = getattr(self.win, "camera_panel", None)
-        usb = any(pc.is_usb(c) for c in pc.configured(panel))
+        cameras = pc.configured(panel)
+        usb = any(pc.is_usb(c) for c in cameras)
+        self._cameras_done = not cameras
+        self._controller_online = False
+        self._controller_seen = False
         self.done_label.setStyleSheet(_st(OK_STYLE))
         summary = t("pi.check.paired", host=self._check_host, ip=res.get("ip", ""))
         self.done_label.setText("\n".join([summary] + [c["url"] for c in res.get("cameras", [])]))
-        self.check_note.setText(t("pi.check.usb" if usb else "pi.check.laser"))
-        self.check_note.show()
+        self._camera_note(t("pi.check.usb" if usb else "pi.check.review"))
+        self.check_note.setVisible(bool(cameras))
         self.go_to("done")
+        if self._check_host:
+            self._start_watch()
+
+    def _camera_note(self, text, kind="note"):
+        self.check_note.setStyleSheet(notice_style(kind))
+        self.check_note.setText(text)
+
+    @property
+    def _checked(self):
+        return self._controller_online and self._cameras_done
+
+    def _stop_watch(self):
+        self._watch_stop.set()
+
+    def _start_watch(self):
+        self._stop_watch()
+        stop = self._watch_stop = threading.Event()
+        self.destroyed.connect(stop.set)
+        self._on_laser((stop, "waiting"), None)
+        out = self._q
+
+        def report(state):
+            out.put(("laser", (stop, state), None))
+
+        threading.Thread(target=provision.watch_controller, args=(self._check_host, stop, report),
+                         daemon=True, name="pi-laser-status").start()
+
+    def _on_laser(self, result, err):
+        stop, state = result
+        if stop is not self._watch_stop or stop.is_set():
+            return
+        if state == "waiting" and self._controller_seen:
+            state = "lost"
+        self._controller_online = state == "online"
+        self._controller_seen |= self._controller_online
+        kind = {"online": "ok", "waiting": "note"}.get(state, "attention")
+        self.laser_note.setStyleSheet(notice_style(kind))
+        self.laser_note.setText(t("pi.controller." + state))
+        self.laser_note.show()
 
     def _check_action(self):
         saving = bool(self.check_grid.rows)
@@ -1053,7 +1102,7 @@ class PiSetupWizard(QDialog):
         self._refresh_nav()
 
     def _check_or_save(self):
-        if self._busy or self._checked:
+        if self._busy or self._cameras_done:
             return
         if not self.check_grid.rows:
             self._check_devices()
@@ -1064,7 +1113,7 @@ class PiSetupWizard(QDialog):
         if jobs:
             self.check_grid.setEnabled(False)
             self.b_retry.setEnabled(False)
-            self.check_note.setText(t("pi.transfer.running"))
+            self._camera_note(t("pi.transfer.running"))
             self._thread(lambda: pc.transfer_all(jobs), "controls")
         else:
             self._on_controls(({}, []), None)
@@ -1075,28 +1124,24 @@ class PiSetupWizard(QDialog):
         self.b_retry.setEnabled(True)
         self._refresh_nav()
         if err or not self.check_grid.ready():
-            self.check_note.setText(t("pi.check.review"))
+            self._camera_note(t("pi.check.review"), "attention")
             return
         verified, failed = result
         try:
             if not self.check_grid.apply(self.win.camera_panel, verified):
-                self.check_note.setText(t("pi.check.review"))
+                self._camera_note(t("pi.check.review"), "attention")
                 return
         except OSError:
-            self.check_note.setText(t("pi.check.save_error"))
+            self._camera_note(t("pi.check.save_error"), "attention")
             return
-        self._checked = self._serial_found
+        self._cameras_done = True
         notes = [t("pi.check.saved")]
         if failed:
             notes.append(t("pi.transfer.failed", names=", ".join(failed)))
         elif any(set(values) - {"_camera_id"} for values in verified.values()):
             notes.append(t("pi.transfer.ok"))
-        if not self._checked:
-            notes.append(t("pi.check.no_serial"))
-        self.check_note.setText("\n".join(notes))
+        self._camera_note("\n".join(notes), "attention" if failed else "ok")
         self.b_retry.hide()
-        if not self._checked:
-            self.check_grid.clear()
         self._check_action()
 
     def _check_devices(self):
@@ -1105,14 +1150,16 @@ class PiSetupWizard(QDialog):
         self.check_grid.clear()
         self.b_retry.hide()
         self.done_anim.hide()
-        self.check_note.setText(t("pi.check.running"))
+        self._camera_note(t("pi.check.running"))
         self._check_action()
         usb = any(pc.is_usb(c) for c in pc.configured(getattr(self.win, "camera_panel", None)))
         host, user, folder = self._check_host, self._check_user, self.key_dir()
         def check():
             from ..camera import pi_controls
-            result = provision.check_peripherals(host, user, folder, usb)
-            for stream in result[1]:
+            if not usb:
+                return [], False
+            result = provision.setup_camera_streams(host, user, folder)
+            for stream in result[0]:
                 if pi_controls.camera_number(stream["url"]) is not None:
                     try:
                         stream["camera_id"] = pi_controls.camera_id(pi_controls.read(stream["url"], timeout=3))
@@ -1124,22 +1171,15 @@ class PiSetupWizard(QDialog):
     def _on_peripherals(self, result, err):
         self._busy = False
         if err:
-            self.check_note.setText(t("pi.check.failed"))
+            self._camera_note(t("pi.check.failed"), "attention")
             self._refresh_nav()
             return
-        serial, streams, failed = result
-        self._serial_found = serial
+        streams, failed = result
         cameras = pc.configured(getattr(self.win, "camera_panel", None))
-        info = [t("pi.check.serial" if serial else "pi.check.no_serial")]
-        if failed:
-            info.append(t("pi.check.install_error"))
-        if cameras:
-            self.check_grid.populate(cameras, streams)
-            info.append(t("pi.check.review"))
-            self.b_retry.show()
-        elif serial:
-            self._checked = True
-        self.check_note.setText("\n".join(info))
+        self.check_grid.populate(cameras, streams)
+        self._camera_note(t("pi.check.install_error" if failed else "pi.check.review"),
+                          "attention" if failed else "note")
+        self.b_retry.show()
         self._check_action()
 
     def _take_over(self, spec: str) -> None:

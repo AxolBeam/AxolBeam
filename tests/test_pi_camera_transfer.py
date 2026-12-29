@@ -31,7 +31,7 @@ class Transfer(unittest.TestCase):
         panel = Mock()
         panel.store.cameras = [overview, head]
         w.win = SimpleNamespace(camera_panel=panel)
-        w._serial_found = True
+        w._controller_online = True
         w._check_host = "pi.local"
         w.go_to("done")
         w.check_grid.populate([overview, head], [

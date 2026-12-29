@@ -218,18 +218,60 @@ def provision(host: str, user: str, key: str, known_hosts: str, log=print, stop=
     return {"ip": ip, "host": host, "spec": spec_of(host, DEFAULT_PORT), "cameras": cams, "code": code}
 
 
-def check_peripherals(host, user, key_dir, usb_cameras, runner=None):
-    """After pairing. Only inspect USB device nodes, never open a controller."""
+def watch_controller(host, stop, report):
+    """Observe the paired service only. Never open a serial port or request control."""
+    from ..pi.client import PiClient, PiError
+    from ..remote import pairing
+
+    previous = None
+
+    def publish(state):
+        nonlocal previous
+        if state != previous and not stop.is_set():
+            previous = state
+            report(state)
+
+    while not stop.is_set():
+        client = None
+        try:
+            entry = pairing.get(host, DEFAULT_PORT)
+            if not entry or not entry.get("fingerprint"):
+                publish("offline")
+                return
+            client = PiClient(host, DEFAULT_PORT, fingerprint=entry["fingerprint"], timeout=4, keepalive=False)
+            client.connect()
+            welcome = client.login(entry["client_id"], entry["token"], entry.get("name") or "AxolBeam-PC")
+            if welcome.get("simulated") is not False:
+                publish("unverified")
+                return
+            # A welcome can predate a cable change. Require a live status and
+            # expire it if the service stops sending its twice-a-second updates.
+            while not stop.is_set() and not client.closed.is_set():
+                status = client.wait_event(lambda e: e.get("type") == "status", timeout=2.5)
+                if client.closed.is_set():
+                    break
+                if status is None:
+                    publish("waiting")
+                    break
+                fresh = time.monotonic() - status["_t"] < 2.5
+                publish("online" if fresh and status.get("laser_ok") is True else "waiting")
+                # Discard only consumed events, preserving newer disconnects.
+                del client.events[:client.events.index(status) + 1]
+            if client.closed.is_set():
+                publish("offline")
+        except (OSError, ValueError, KeyError, RuntimeError, PiError):
+            publish("offline")
+        finally:
+            if client is not None:
+                client.close()
+        stop.wait(2)
+
+
+def setup_camera_streams(host, user, key_dir, runner=None):
+    """Configure camera streams independently of the laser connection."""
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9.-]*", host) or not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_-]*", user):
         raise ValueError("Invalid host or user")
     ssh = Ssh(host, user, os.path.join(key_dir, "id_ed25519"), os.path.join(key_dir, "known_hosts"), runner)
     ssh.strict = True
-    rc, out = ssh.run("ls /dev/ttyUSB* /dev/ttyACM* /dev/serial/by-id/* 2>/dev/null || true", 20)
-    if rc:
-        raise ConnectionError("Pi")
-    serial = any(line.startswith(("/dev/ttyUSB", "/dev/ttyACM", "/dev/serial/by-id/"))
-                 for line in out.splitlines())
-    if not usb_cameras:
-        return serial, [], False
     rc, out = ssh.run(f"sudo -n bash ~/{REMOTE_DIR}/install/pi/cameras.sh 2>&1", 900)
-    return serial, parse_cameras(out, host), bool(rc)
+    return parse_cameras(out, host), bool(rc)
